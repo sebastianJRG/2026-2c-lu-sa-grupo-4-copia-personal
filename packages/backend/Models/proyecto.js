@@ -1,4 +1,4 @@
-import {EstadoProyecto} from "./estadoProyecto"
+import {EstadoProyecto} from "./estadoProyecto.js"
 
 export class Proyecto {
     constructor(titulo, descripcion, unidadCompromiso, cantidadHoras, modalidadesColaboracion, fechaAlta, fechaCierre, colectivo, habilidadesRequeridas) {
