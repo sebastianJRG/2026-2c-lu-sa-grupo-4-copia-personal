@@ -3,7 +3,9 @@ import { Router } from "express";
 export function habilidadRoutes(habilidadController) {
   const router = Router();
 
-  router.post("/", habilidadController.crearHabilidad);
+  router.route("/")
+    .get(habilidadController.obtenerHabilidades)
+    .post(habilidadController.crearHabilidad);
 
   return router;
 }

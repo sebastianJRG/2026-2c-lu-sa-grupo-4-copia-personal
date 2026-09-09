@@ -31,4 +31,8 @@ export class PersonaColaboradoraService {
 
         return this.personaColaboradoraRepository.crear(personaColaboradora);
     }
+
+    obtenerPersonasColaboradoras() {
+        return this.personaColaboradoraRepository.obtenerTodos();
+    }
 }

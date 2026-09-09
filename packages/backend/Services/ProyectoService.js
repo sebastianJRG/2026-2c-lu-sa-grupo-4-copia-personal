@@ -34,4 +34,8 @@ export class ProyectoService {
 
         return this.proyectoRepository.crear(proyecto);
     }
+
+    obtenerProyectos() {
+        return this.proyectoRepository.obtenerTodos();
+    }
 }

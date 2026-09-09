@@ -27,4 +27,10 @@ export class HabilidadController {
             return res.status(400).json({ error: error.message });
         }
     }
+
+    obtenerHabilidades = (req, res) => {
+        res.status(200).json({
+            data: this.habilidadService.obtenerHabilidades()
+        })
+    }
 }

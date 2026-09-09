@@ -38,4 +38,10 @@ export class PersonaColaboradoraController {
             return res.status(400).json({ error: error.message });
         }
     }
+
+    obtenerPersonasColaboradoras = (req, res) => {
+        res.status(200).json({
+            data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
+        })
+    }
 }

@@ -1,0 +1,252 @@
+{
+  "info": {
+    "_postman_id": "3bd564de-1602-4e39-9c45-c1da12b22f92",
+    "name": "Consultas de prueba 1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "23650128",
+    "_collection_link": "https://go.postman.co/collection/23650128-3bd564de-1602-4e39-9c45-c1da12b22f92?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Crear colectivo",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "strictSSL": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Colectivo Cultural\",\r\n  \"descripcion\": \"Espacio de trabajo colaborativo\",\r\n  \"tipoColectivo\": \"ONG\",\r\n  \"pais\": \"Argentina\",\r\n  \"provincia\": \"Buenos Aires\",\r\n  \"ciudad\": \"La Plata\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/colectivo",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "colectivo"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Health check",
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "strictSSL": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/hello",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "hello"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener todos los colectivos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/colectivo",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "colectivo"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear habilidad",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Programación en JavaScript\",\r\n  \"codigo\": \"JS-101\",\r\n  \"descripcion\": \"Habilidad en desarrollo web backend con Node.js y Express\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "habilidad"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear habilidad Copy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Programación en JavaScript\",\r\n  \"codigo\": \"JS-101\",\r\n  \"descripcion\": \"Habilidad en desarrollo web backend con Node.js y Express\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "habilidad"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener todas las habilidades",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "habilidad"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear persona colaboradora",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Ana\",\r\n  \"apellido\": \"Pérez\",\r\n  \"nombreFantasia\": \"DevStudio\",\r\n  \"pronombres\": \"SHE/HER\",\r\n  \"presentacion\": \"Desarrolladora Full Stack\",\r\n  \"cuentas\": [\r\n    {\r\n      \"nombreUsuario\": \"anaperez_dev\",\r\n      \"tipoCuenta\": \"GITHUB\"\r\n    },\r\n    {\r\n      \"nombreUsuario\": \"anaperez_lab\",\r\n      \"tipoCuenta\": \"GITLAB\"\r\n    }\r\n  ],\r\n  \"habilidadesIds\": [1, 2]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "persona-colaboradora"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener todas las personas colaboradoras",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Ana\",\r\n  \"apellido\": \"Pérez\",\r\n  \"nombreFantasia\": \"DevStudio\",\r\n  \"pronombres\": \"SHE/HER\",\r\n  \"presentacion\": \"Desarrolladora Full Stack\",\r\n  \"cuentas\": [\r\n    {\r\n      \"nombreUsuario\": \"anaperez_dev\",\r\n      \"tipoCuenta\": \"GITHUB\"\r\n    },\r\n    {\r\n      \"nombreUsuario\": \"anaperez_lab\",\r\n      \"tipoCuenta\": \"GITLAB\"\r\n    }\r\n  ],\r\n  \"habilidadesIds\": [1, 2]\r\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "persona-colaboradora"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear proyecto",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Plataforma Web Comunitaria\",\r\n  \"descripcion\": \"Desarrollo de portal web para la gestión de iniciativas locales.\",\r\n  \"unidadCompromiso\": \"HORAS_TOTALES\",\r\n  \"cantidadHoras\": 10,\r\n  \"modalidadesColaboracion\": [\"GRATUITA\"],\r\n  \"fechaAlta\": \"2026-09-09\",\r\n  \"colectivoId\": 1,\r\n  \"habilidadesRequeridasIds\": [1, 2]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/proyecto",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "proyecto"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener todos los proyectos",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}

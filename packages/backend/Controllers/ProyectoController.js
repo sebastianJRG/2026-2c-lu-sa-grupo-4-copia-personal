@@ -38,4 +38,31 @@ export class ProyectoController {
             return res.status(400).json({ error: error.message });
         }
     }
+
+    obtenerProyectos = (req, res) => {
+        const proyectos = this.proyectoService.obtenerProyectos();
+
+        const data = proyectos.map((proyecto) => ({
+            id: proyecto.id,
+            titulo: proyecto.titulo,
+            descripcion: proyecto.descripcion,
+            unidadCompromiso: proyecto.unidadCompromiso,
+            cantidadHoras: proyecto.cantidadHoras,
+            modalidadesColaboracion: proyecto.modalidadesColaboracion,
+            estado: proyecto.estado,
+            fechaAlta: proyecto.fechaAlta,
+            fechaCierre: proyecto.fechaCierre,
+            colectivo: { 
+                id: proyecto.colectivo.id, 
+                nombre: proyecto.colectivo.nombre 
+            },
+            habilidadesRequeridas: proyecto.habilidadesRequeridas.map((habilidad) => ({
+                id: habilidad.id,
+                titulo: habilidad.titulo,
+                codigo: habilidad.codigo,
+            })),
+        }));
+
+        return res.status(200).json({ data });
+    }
 }

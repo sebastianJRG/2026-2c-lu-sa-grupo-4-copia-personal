@@ -19,4 +19,8 @@ export class HabilidadService {
 
         return this.habilidadRepository.crear(habilidad);
     }
+
+    obtenerHabilidades() {
+        return this.habilidadRepository.obtenerTodos();
+    }
 }

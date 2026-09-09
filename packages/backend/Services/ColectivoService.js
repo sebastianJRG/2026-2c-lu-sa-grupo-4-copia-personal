@@ -21,4 +21,8 @@ export class ColectivoService {
 
         return this.colectivoRepository.crear(colectivo);
     }
+
+    obtenerColectivos() {
+        return this.colectivoRepository.obtenerTodos();
+    }
 }

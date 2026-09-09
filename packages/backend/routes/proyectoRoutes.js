@@ -3,7 +3,9 @@ import { Router } from "express";
 export function proyectoRoutes(proyectoController) {
   const router = Router();
 
-  router.post("/", proyectoController.crearProyecto);
+  router.route("/")
+    .get(proyectoController.obtenerProyectos)
+    .post(proyectoController.crearProyecto);
 
   return router;
 }

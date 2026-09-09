@@ -14,4 +14,8 @@ export class RepositorioEnMemoria {
     buscarPorId(id) {
         return this.elementos.find((elemento) => elemento.id === id) ?? null;
     }
+
+    obtenerTodos() {
+        return this.elementos;
+    }
 }

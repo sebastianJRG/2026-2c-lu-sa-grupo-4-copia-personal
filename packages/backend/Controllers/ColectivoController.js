@@ -30,4 +30,10 @@ export class ColectivoController {
             return res.status(400).json({ error: error.message });
         }
     }
+
+    obtenerColectivos = (req, res) => {
+        res.status(200).json({
+            data: this.colectivoService.obtenerColectivos()
+        })
+    }
 }
