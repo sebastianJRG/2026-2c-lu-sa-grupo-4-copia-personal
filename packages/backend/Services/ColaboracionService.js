@@ -19,7 +19,10 @@ export class ColaboracionService {
         const proyectoExistente = this.proyectoRepository.buscarPorId(proyectoId)
         if (!proyectoExistente) throw new Error(`no existe proyecto con id ${request.proyectoId}`);
 
-        
+        const habilidadRequerida = proyectoExistente.habilidadesRequeridas.some(habRequerida =>
+            colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
+        );
+        if (!habilidadRequerida) throw new Error(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
 
         const colaboracion = new Colaboracion(
             request.fechaInscripcion,
