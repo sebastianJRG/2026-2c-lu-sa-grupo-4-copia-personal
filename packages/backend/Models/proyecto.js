@@ -14,4 +14,9 @@ export class Proyecto {
         this.habilidadesRequeridas = habilidadesRequeridas;
         this.colaboraciones = [];
     }
+
+    agregarColaboracion(colaboracion) {
+        this.colaboraciones.push(colaboracion);
+        return this;
+    }
 }
