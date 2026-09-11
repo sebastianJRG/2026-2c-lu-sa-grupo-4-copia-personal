@@ -1,4 +1,4 @@
-import {EstadoProyecto} from "./estadoProyecto"
+import {EstadoProyecto} from "./estadoProyecto.js"
 
 export class Proyecto {
     constructor(titulo, descripcion, unidadCompromiso, cantidadHoras, modalidadesColaboracion, fechaAlta, fechaCierre, colectivo, habilidadesRequeridas) {
@@ -13,5 +13,10 @@ export class Proyecto {
         this.colectivo = colectivo;
         this.habilidadesRequeridas = habilidadesRequeridas;
         this.colaboraciones = [];
+    }
+
+    agregarColaboracion(colaboracion) {
+        this.colaboraciones.push(colaboracion);
+        return this;
     }
 }
