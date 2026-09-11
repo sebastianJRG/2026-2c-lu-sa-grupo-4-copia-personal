@@ -90,7 +90,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"titulo\": \"Programación en JavaScript\",\r\n  \"codigo\": \"JS-101\",\r\n  \"descripcion\": \"Habilidad en desarrollo web backend con Node.js y Express\"\r\n}",
+          "raw": "{\r\n  \"titulo\": \"Desarrollo Web React\",\r\n  \"codigo\": \"desarrolloWebReact\",\r\n  \"descripcion\": \"Habilidad en desarrollo web frontend con React\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -118,7 +118,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"titulo\": \"Programación en JavaScript\",\r\n  \"codigo\": \"JS-101\",\r\n  \"descripcion\": \"Habilidad en desarrollo web backend con Node.js y Express\"\r\n}",
+          "raw": "{\r\n  \"titulo\": \"Desarrollo Backend Springboot\",\r\n  \"codigo\": \"desarrolloBackendSpringboot\",\r\n  \"descripcion\": \"Habilidad en desarrollo web backend con Springboot\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -165,7 +165,63 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"nombre\": \"Ana\",\r\n  \"apellido\": \"Pérez\",\r\n  \"nombreFantasia\": \"DevStudio\",\r\n  \"pronombres\": \"SHE/HER\",\r\n  \"presentacion\": \"Desarrolladora Full Stack\",\r\n  \"cuentas\": [\r\n    {\r\n      \"nombreUsuario\": \"anaperez_dev\",\r\n      \"tipoCuenta\": \"GITHUB\"\r\n    },\r\n    {\r\n      \"nombreUsuario\": \"anaperez_lab\",\r\n      \"tipoCuenta\": \"GITLAB\"\r\n    }\r\n  ],\r\n  \"habilidadesIds\": [1, 2]\r\n}",
+          "raw": "{\r\n  \"nombre\": \"Mike\",\r\n  \"apellido\": \"Shinoda\",\r\n  \"nombreFantasia\": \"DevItOut\",\r\n  \"pronombres\": \"HE/HIM\",\r\n  \"presentacion\": \"Desarrollador Full Stack\",\r\n  \"cuentas\": [\r\n    {\r\n      \"nombreUsuario\": \"mike_dev\",\r\n      \"tipoCuenta\": \"GITHUB\"\r\n    },\r\n    {\r\n      \"nombreUsuario\": \"mike_lab\",\r\n      \"tipoCuenta\": \"GITLAB\"\r\n    }\r\n  ],\r\n  \"habilidadesIds\": [1, 2]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "persona-colaboradora"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear persona colaboradora Copy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Axl\",\r\n  \"apellido\": \"Rose\",\r\n  \"nombreFantasia\": \"NvmbrRain\",\r\n  \"pronombres\": \"HE/HIM\",\r\n  \"presentacion\": \"Estudiante universitario de Sistemas\",\r\n  \"cuentas\": [\r\n    {\r\n      \"nombreUsuario\": \"SweetDevOMine\",\r\n      \"tipoCuenta\": \"GITHUB\"\r\n    }\r\n  ],\r\n  \"habilidadesIds\": [1]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "persona-colaboradora"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear persona colaboradora Copy 2",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Jonathan\",\r\n  \"apellido\": \"Davis\",\r\n  \"nombreFantasia\": \"DevOnALeash\",\r\n  \"pronombres\": \"HE/HIM\",\r\n  \"presentacion\": \"Plomero\",\r\n  \"cuentas\": [],\r\n  \"habilidadesIds\": []\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -242,9 +298,111 @@
     },
     {
       "name": "Obtener todos los proyectos",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
       "request": {
         "method": "GET",
-        "header": []
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Plataforma Web Comunitaria\",\r\n  \"descripcion\": \"Desarrollo de portal web para la gestión de iniciativas locales.\",\r\n  \"unidadCompromiso\": \"HORAS_TOTALES\",\r\n  \"cantidadHoras\": 10,\r\n  \"modalidadesColaboracion\": [\"GRATUITA\"],\r\n  \"fechaAlta\": \"2026-09-09\",\r\n  \"fechaCierre\": \"2026-12-31\",\r\n  \"colectivoId\": 1,\r\n  \"habilidadesRequeridasIds\": [1, 2]\r\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/proyecto",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "proyecto"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear colaboracion",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"personaColaboradoraId\": \"1\",\r\n  \"proyectoId\": \"1\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/colaboracion",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "colaboracion"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear colaboracion Copy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"personaColaboradoraId\": \"2\",\r\n  \"proyectoId\": \"1\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/colaboracion",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "colaboracion"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener todas las colaboraciones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Plataforma Web Comunitaria\",\r\n  \"descripcion\": \"Desarrollo de portal web para la gestión de iniciativas locales.\",\r\n  \"unidadCompromiso\": \"HORAS_TOTALES\",\r\n  \"cantidadHoras\": 10,\r\n  \"modalidadesColaboracion\": [\"GRATUITA\"],\r\n  \"fechaAlta\": \"2026-09-09\",\r\n  \"fechaCierre\": \"2026-12-31\",\r\n  \"colectivoId\": 1,\r\n  \"habilidadesRequeridasIds\": [1, 2]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/colaboracion",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "colaboracion"
+          ]
+        }
       },
       "response": []
     }
