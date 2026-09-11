@@ -9,4 +9,9 @@ export class PersonaColaboradora {
         this.habilidades = habilidades;
         this.colaboraciones = [];
     }
+
+    agregarColaboracion(colaboracion) {
+        this.colaboraciones.push(colaboracion);
+        return this;
+    }
 }

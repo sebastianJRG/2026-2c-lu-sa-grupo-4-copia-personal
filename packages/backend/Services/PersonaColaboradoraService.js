@@ -35,4 +35,8 @@ export class PersonaColaboradoraService {
     obtenerPersonasColaboradoras() {
         return this.personaColaboradoraRepository.obtenerTodos();
     }
+
+    agregarColaboracion(colaboracion) {
+        
+    }
 }

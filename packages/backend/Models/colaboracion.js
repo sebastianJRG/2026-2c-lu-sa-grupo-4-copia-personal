@@ -1,6 +1,6 @@
 export class Colaboracion {
-    constructor(fechaInscripcion, personaColaboradoraId, proyectoId) {
-        this.fechaInscripcion = fechaInscripcion;
+    constructor(personaColaboradoraId, proyectoId) {
+        this.fechaInscripcion = new Date().toISOString();
         this.personaColaboradoraId = personaColaboradoraId;
         this.proyectoId = proyectoId;
     }

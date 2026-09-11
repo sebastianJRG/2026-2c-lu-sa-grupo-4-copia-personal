@@ -28,4 +28,10 @@ export class ColaboracionController {
             return res.status(400).json({ error: error.message });
         }
     }
+
+    obtenerColaboraciones = (req, res) => {
+        res.status(200).json({
+            data: this.colaboracionService.obtenerColaboraciones()
+        })
+    }
 }
