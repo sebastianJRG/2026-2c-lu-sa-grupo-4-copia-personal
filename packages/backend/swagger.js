@@ -1,0 +1,247 @@
+import swaggerDOC from 'swagger-jsdoc';
+import { serve, setup } from 'swagger-ui-express';
+
+const options = {
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'TP Desarrollo de Software - Docu',
+      version: '1.0.0',
+      description: 'Documentación del trabajo practico de Desarrollo de Softeare UTN',
+    },
+    servers: [
+      {
+        url: `http://localhost:${process.env.SERVER_PORT || 3000}`,
+      },
+    ],
+    tags: [
+      { name: 'Habilidades', description: 'Gestión de habilidades' },
+      { name: 'Colectivos', description: 'Gestión de colectivos' },
+      { name: 'Proyectos', description: 'Gestión de proyectos' },
+      { name: 'Personas Colaboradoras', description: 'Gestión de personas colaboradoras' },
+      { name: 'Colaboraciones', description: 'Inscripción de personas colaboradoras a proyectos' },
+    ],
+    components: {
+      schemas: {
+        ErrorResponse: {
+          type: 'object',
+          properties: {
+            error: { type: 'string', example: 'titulo es requerido' },
+          },
+        },
+
+        HabilidadResumen: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            titulo: { type: 'string', example: 'JavaScript' },
+            codigo: { type: 'string', example: 'JS' },
+          },
+        },
+        Habilidad: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            titulo: { type: 'string', example: 'JavaScript' },
+            codigo: { type: 'string', example: 'JS' },
+            descripcion: { type: 'string', example: 'Conocimientos de JavaScript' },
+          },
+        },
+        CrearHabilidadRequest: {
+          type: 'object',
+          required: ['titulo', 'codigo'],
+          properties: {
+            titulo: { type: 'string', example: 'JavaScript' },
+            codigo: { type: 'string', example: 'JS' },
+            descripcion: { type: 'string', example: 'Conocimientos de JavaScript' },
+          },
+        },
+
+        ColectivoResumen: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            nombre: { type: 'string', example: 'ONG Ejemplo' },
+          },
+        },
+        Colectivo: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            nombre: { type: 'string', example: 'ONG Ejemplo' },
+            descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
+            tipoColectivo: { type: 'string', example: 'ONG' },
+            pais: { type: 'string', example: 'Argentina' },
+            provincia: { type: 'string', example: 'Buenos Aires' },
+            ciudad: { type: 'string', example: 'La Plata' },
+          },
+        },
+        CrearColectivoRequest: {
+          type: 'object',
+          required: ['nombre', 'tipoColectivo', 'pais', 'provincia', 'ciudad'],
+          properties: {
+            nombre: { type: 'string', example: 'ONG Ejemplo' },
+            descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
+            tipoColectivo: { type: 'string', example: 'ONG' },
+            pais: { type: 'string', example: 'Argentina' },
+            provincia: { type: 'string', example: 'Buenos Aires' },
+            ciudad: { type: 'string', example: 'La Plata' },
+          },
+        },
+
+        Proyecto: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            titulo: { type: 'string', example: 'Sitio web institucional' },
+            descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', example: 10 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+            estado: { type: 'string', enum: ['PUBLICADO', 'CERRADO'], example: 'PUBLICADO' },
+            fechaAlta: { type: 'string', format: 'date-time' },
+            fechaCierre: { type: 'string', format: 'date-time', nullable: true },
+            colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
+            habilidadesRequeridas: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/HabilidadResumen' },
+            },
+          },
+        },
+        CrearProyectoRequest: {
+          type: 'object',
+          required: ['titulo', 'unidadCompromiso', 'cantidadHoras', 'modalidadesColaboracion', 'colectivoId'],
+          properties: {
+            titulo: { type: 'string', example: 'Sitio web institucional' },
+            descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', example: 10 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+            fechaAlta: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Si no se especifica, se usa la fecha actual',
+            },
+            fechaCierre: {
+              type: 'string',
+              format: 'date-time',
+              nullable: true,
+              description: 'Debe ser posterior a fechaAlta',
+            },
+            colectivoId: { type: 'integer', example: 1 },
+            habilidadesRequeridasIds: {
+              type: 'array',
+              items: { type: 'integer' },
+              example: [1, 2],
+            },
+          },
+        },
+
+        Cuenta: {
+          type: 'object',
+          properties: {
+            nombreUsuario: { type: 'string', example: 'santiRagnar' },
+            tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
+          },
+        },
+        PersonaColaboradora: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+            nombre: { type: 'string', example: 'Santiago' },
+            apellido: { type: 'string', example: 'Barrios' },
+            pronombres: { type: 'string', enum: ['HE/HIM', 'SHE/HER', 'OTHERS'], example: 'HE/HIM' },
+            presentacion: { type: 'string', example: 'Desarrollador de software' },
+            cuentas: { type: 'array', items: { $ref: '#/components/schemas/Cuenta' } },
+            habilidades: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/HabilidadResumen' },
+            },
+          },
+        },
+        CrearPersonaColaboradoraRequest: {
+          type: 'object',
+          required: ['nombre', 'apellido'],
+          properties: {
+            nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+            nombre: { type: 'string', example: 'Santiago' },
+            apellido: { type: 'string', example: 'Barrios' },
+            pronombres: {
+              type: 'string',
+              enum: ['HE/HIM', 'SHE/HER', 'OTHERS'],
+              description: 'Por defecto OTHERS',
+              example: 'HE/HIM',
+            },
+            presentacion: { type: 'string', example: 'Desarrollador de software' },
+            cuentas: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['nombreUsuario', 'tipoCuenta'],
+                properties: {
+                  nombreUsuario: { type: 'string', example: 'santiRagnar' },
+                  tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
+                },
+              },
+            },
+            habilidadesIds: {
+              type: 'array',
+              items: { type: 'integer' },
+              example: [1, 2],
+            },
+          },
+        },
+
+        Colaboracion: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            fechaInscripcion: { type: 'string', format: 'date-time' },
+            personaColaboradoraId: { type: 'string', example: '1' },
+            proyectoId: { type: 'string', example: '1' },
+          },
+        },
+        CrearColaboracionRequest: {
+          type: 'object',
+          required: ['personaColaboradoraId', 'proyectoId'],
+          properties: {
+            personaColaboradoraId: { type: 'string', example: '1' },
+            proyectoId: { type: 'string', example: '1' },
+          },
+        },
+      },
+    },
+  },
+  apis: ['./routes/*.js', './index.js'],
+};
+
+const swaggerSpec = swaggerDOC(options);
+
+function swaggerDocs(app) {
+  app.use('/api-docs', serve, setup(swaggerSpec));
+}
+
+export default swaggerDocs;

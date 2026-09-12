@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import swaggerDocs from "./swagger.js";
 
 import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
 import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
@@ -27,6 +28,7 @@ import { proyectoRoutes } from "./routes/proyectoRoutes.js";
 import { colaboracionRoutes } from "./routes/colaboracionRoutes.js";
 
 const app = express();
+
 app.use(express.json());
 app.use(
   cors({
@@ -39,6 +41,8 @@ app.use(
 app.get("/hello", (req, res) => {
   res.json({ message: "hello world" });
 });
+
+swaggerDocs(app);
 
 // cableado de dependencias: repositories -> services -> controllers -> routers
 const personaColaboradoraRepository = new PersonaColaboradoraRepository();
@@ -81,6 +85,12 @@ app.use(
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Error interno del servidor" });
+});
+
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
+
