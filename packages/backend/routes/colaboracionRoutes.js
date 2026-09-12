@@ -1,5 +1,58 @@
 import { Router } from "express";
 
+/**
+ * @swagger
+ * /colaboracion:
+ *   post:
+ *     summary: Inscribe a una persona colaboradora en un proyecto
+ *     tags: [Colaboraciones]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CrearColaboracionRequest'
+ *     responses:
+ *       201:
+ *         description: Colaboración creada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Colaboracion'
+ *       400:
+ *         description: Datos inválidos (persona/proyecto inexistente, sin habilidad requerida, etc.)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *   get:
+ *     summary: Obtiene todas las colaboraciones
+ *     tags: [Colaboraciones]
+ *     responses:
+ *       200:
+ *         description: Listado de colaboraciones
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Colaboracion'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 export function colaboracionRoutes(colaboracionController) {
   const router = Router();
 
