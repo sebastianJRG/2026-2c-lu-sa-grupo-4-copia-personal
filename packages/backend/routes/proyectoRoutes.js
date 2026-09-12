@@ -7,5 +7,10 @@ export function proyectoRoutes(proyectoController) {
     .get(proyectoController.obtenerProyectos)
     .post(proyectoController.crearProyecto);
 
+  router.patch(
+    "/:id/cerrar",
+    proyectoController.cerrarProyecto
+  );
+
   return router;
 }
