@@ -38,4 +38,16 @@ export class ProyectoService {
     obtenerProyectos() {
         return this.proyectoRepository.obtenerTodos();
     }
+
+    cerrar(id) {
+        const proyecto = this.proyectoRepository.buscarPorId(Number(id));
+
+        if(!proyecto) {
+            throw new Error(`no existe el proyecto con id: ${id}`);
+        }
+
+        proyecto.cerrar();
+
+        return proyecto;
+    }
 }

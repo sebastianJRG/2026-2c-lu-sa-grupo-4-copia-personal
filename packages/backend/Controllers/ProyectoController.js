@@ -7,6 +7,8 @@ export class ProyectoController {
     }
 
     crearProyecto = (req, res) => {
+        console.log("BODY RECIBIDO:", req.body);
+
         let proyecto;
         try {
             proyecto = new CrearProyectoRequest(req.body ?? {});
@@ -65,4 +67,24 @@ export class ProyectoController {
 
         return res.status(200).json({ data });
     }
+
+    cerrarProyecto = (req, res) => {
+        try {
+            const proyectoCerrado = this.proyectoService.cerrar(req.params.id);
+
+            return res.status(200).json({
+                id: proyectoCerrado.id,
+                titulo: proyectoCerrado.titulo,
+                estado: proyectoCerrado.estado,
+                fechaCierre: proyectoCerrado.fechaCierre
+            });
+
+
+        } catch (error) {
+            return res.status(400).json({
+                error: error.message
+            });
+        }
+    }
+
 }
