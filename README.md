@@ -88,3 +88,58 @@ Para iniciar el backend en modo `dev` y el frontend simultáneamente, usá:
 ```bash
 npm run start:dev
 ```
+
+## Despliegue en la VM de Azure
+
+El despliegue es automático: al pushear un tag con formato `entrega-N` se dispara
+el workflow `.github/workflows/deploy.yml`, que corre el lint y, si pasa, copia el
+código a la VM por `rsync` y levanta los contenedores con `docker-compose.prod.yml`.
+
+```bash
+git tag entrega-1
+git push origin entrega-1
+```
+
+Para re-desplegar la misma entrega hay que mover el tag:
+
+```bash
+git tag -f entrega-1
+git push -f origin entrega-1
+```
+
+En producción **solo se expone el puerto 80** (nginx). El backend no publica
+puertos: se accede a través del proxy `/api/` del nginx, dentro de la red de Docker.
+
+- `http://<ip-de-la-vm>/` → frontend
+- `http://<ip-de-la-vm>/api/hello` → backend
+- `http://<ip-de-la-vm>/api/health` → estado del backend
+- `http://<ip-de-la-vm>/api/api-docs` → Swagger UI
+
+### Healthchecks
+
+Ambos servicios tienen `healthcheck` en el compose. El backend se chequea contra
+`/health` y el frontend contra `/`. Para ver el estado:
+
+```bash
+docker compose -f docker-compose.prod.yml ps
+# NAME                 STATUS
+# dds-app-backend-1    Up 2 minutes (healthy)
+# dds-app-frontend-1   Up 2 minutes (healthy)
+```
+
+El frontend declara `depends_on: backend: condition: service_healthy`, así que si el
+backend no llega a estar sano, el `docker compose up` falla y el deploy se corta.
+
+### Secrets y variables de GitHub
+
+En *Settings → Secrets and variables → Actions*:
+
+| Nombre | Tipo | Valor |
+| --- | --- | --- |
+| `VM_HOST` | secret | IP pública o DNS de la VM |
+| `VM_USER` | secret | usuario SSH (ej. `azureuser`) |
+| `VM_SSH_KEY` | secret | clave privada completa, incluyendo `-----BEGIN ... KEY-----` |
+| `VM_SSH_KNOWN_HOSTS` | secret | salida de `ssh-keyscan -H <ip>` |
+| `VM_SSH_PORT` | secret (opcional) | solo si el puerto SSH no es 22 |
+| `ALLOWED_ORIGINS` | variable | `http://<ip-o-dns>` |
+

@@ -15,6 +15,7 @@ const options = {
       },
     ],
     tags: [
+      { name: 'Sistema', description: 'Estado del servicio' },
       { name: 'Habilidades', description: 'Gestión de habilidades' },
       { name: 'Colectivos', description: 'Gestión de colectivos' },
       { name: 'Proyectos', description: 'Gestión de proyectos' },

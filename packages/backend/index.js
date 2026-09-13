@@ -42,6 +42,39 @@ app.get("/hello", (req, res) => {
   res.json({ message: "hello world" });
 });
 
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Verifica que el backend este operativo
+ *     tags: [Sistema]
+ *     responses:
+ *       200:
+ *         description: El backend responde correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: ok
+ *                 uptime:
+ *                   type: number
+ *                   description: Segundos desde que arranco el proceso
+ *                   example: 128.45
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ */
+app.get("/health", (req, res) => {
+  res.json({
+    status: "ok",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 swaggerDocs(app);
 
 // cableado de dependencias: repositories -> services -> controllers -> routers

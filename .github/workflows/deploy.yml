@@ -1,0 +1,84 @@
+name: Deploy a VM Azure
+
+on:
+  push:
+    tags:
+      - "entrega-*"
+
+# Un deploy a la vez. No cancelamos el que ya esta corriendo para no dejar
+# la VM a mitad de un docker compose up.
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  deploy:
+    name: Deploy
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+      VM_SSH_PORT: ${{ secrets.VM_SSH_PORT || 22 }}
+      REMOTE_DIR: /opt/dds-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar clave SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          if [ -n "${{ secrets.VM_SSH_KNOWN_HOSTS }}" ]; then
+            printf '%s\n' "${{ secrets.VM_SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            echo "::warning::VM_SSH_KNOWN_HOSTS no esta seteado; usando ssh-keyscan (trust on first use)"
+            ssh-keyscan -p "$VM_SSH_PORT" -H "$VM_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Copiar codigo a la VM
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$VM_SSH_PORT" "$VM_USER@$VM_HOST" \
+            "mkdir -p '$REMOTE_DIR'"
+          rsync -az --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            -e "ssh -i ~/.ssh/deploy_key -p $VM_SSH_PORT" \
+            ./ "$VM_USER@$VM_HOST:$REMOTE_DIR/"
+
+      - name: Levantar contenedores
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$VM_SSH_PORT" "$VM_USER@$VM_HOST" \
+            "ALLOWED_ORIGINS='${{ vars.ALLOWED_ORIGINS }}' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/dds-app
+          export ALLOWED_ORIGINS
+          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+          docker image prune -f
+          docker compose -f docker-compose.prod.yml ps
+          REMOTE
+
+      - name: Limpiar credenciales
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
