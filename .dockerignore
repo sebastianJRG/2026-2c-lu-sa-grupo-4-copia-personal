@@ -1,0 +1,28 @@
+# Dependencias (se instalan dentro del contenedor)
+node_modules
+**/node_modules
+
+# Builds previos
+**/build
+**/dist
+
+# Control de versiones
+.git
+.gitignore
+
+# Entorno y secretos
+.env
+**/.env
+.env.local
+**/.env.local
+
+# Editor / OS
+.vscode
+.idea
+*.log
+.DS_Store
+
+# Docker mismo
+Dockerfile
+docker-compose.yml
+.dockerignore
