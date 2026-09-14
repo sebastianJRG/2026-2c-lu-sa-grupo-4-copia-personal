@@ -11,7 +11,8 @@ const options = {
     },
     servers: [
       {
-        url: `http://localhost:${process.env.SERVER_PORT || 3000}`,
+        // En produccion se sirve detras de nginx en /api, en local es el puerto directo
+        url: process.env.SWAGGER_SERVER_URL || `http://localhost:${process.env.SERVER_PORT || 3000}`,
       },
     ],
     tags: [
