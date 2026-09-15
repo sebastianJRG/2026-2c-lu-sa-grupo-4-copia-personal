@@ -1,4 +1,5 @@
 import { CrearHabilidadRequest } from "../Dto/crearHabilidadRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class HabilidadController {
 
@@ -10,11 +11,7 @@ export class HabilidadController {
         let habilidad;
         try {
             habilidad = new CrearHabilidadRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const habilidadCreada = this.habilidadService.crear(habilidad);
 
             return res.status(201).json({
@@ -24,7 +21,15 @@ export class HabilidadController {
                 descripcion: habilidadCreada.descripcion,
             });
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+
+            if(error instanceof AppError) {
+                return res.status(error.status).json({
+                    error: error.message,
+                    timestamp: error.timestamp
+                });
+            }
+
+            return res.status(500).json({ error: error.message });
         }
     }
 

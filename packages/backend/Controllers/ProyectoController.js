@@ -1,4 +1,5 @@
 import { CrearProyectoRequest } from "../Dto/crearProyectoRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class ProyectoController {
 
@@ -12,11 +13,7 @@ export class ProyectoController {
         let proyecto;
         try {
             proyecto = new CrearProyectoRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const proyectoCreado = this.proyectoService.crear(proyecto);
 
             return res.status(201).json({
@@ -37,7 +34,15 @@ export class ProyectoController {
                 })),
             });
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+
+            if (error instanceof AppError) {
+                return res.status(error.status).json({
+                    error: error.message,
+                    timestamp: error.timestamp
+                });
+            }
+
+            return res.status(500).json({ error: error.message });
         }
     }
 

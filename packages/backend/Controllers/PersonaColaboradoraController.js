@@ -1,4 +1,5 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class PersonaColaboradoraController {
 
@@ -10,11 +11,7 @@ export class PersonaColaboradoraController {
         let colaborador;
         try {
             colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const colaboradorCreado = this.personaColaboradoraService.crear(colaborador);
 
             return res.status(201).json({
@@ -35,7 +32,15 @@ export class PersonaColaboradoraController {
                 })),
             });
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+
+            if (error instanceof AppError) {
+                return res.status(error.status).json({
+                    error: error.message,
+                    timestamp: error.timestamp
+                });
+            }
+
+            return res.status(500).json({ error: error.message });
         }
     }
 

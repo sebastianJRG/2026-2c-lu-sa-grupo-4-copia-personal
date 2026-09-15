@@ -1,3 +1,4 @@
+import { NotFoundError } from "../errors/AppError.js";
 import { Proyecto } from "../Models/proyecto.js";
 
 export class ProyectoService {
@@ -10,11 +11,11 @@ export class ProyectoService {
 
     crear(request) {
         const colectivo = this.colectivoRepository.buscarPorId(request.colectivoId);
-        if (!colectivo) throw new Error(`no existe el colectivo con id ${request.colectivoId}`);
+        if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${request.colectivoId}`);
 
         const habilidadesRequeridas = request.habilidadesRequeridasIds.map((id) => {
             const habilidad = this.habilidadRepository.buscarPorId(id);
-            if (!habilidad) throw new Error(`no existe la habilidad con id ${id}`);
+            if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
             return habilidad;
         });
 
@@ -43,7 +44,7 @@ export class ProyectoService {
         const proyecto = this.proyectoRepository.buscarPorId(Number(id));
 
         if(!proyecto) {
-            throw new Error(`no existe el proyecto con id: ${id}`);
+            throw new NotFoundError(`no existe el proyecto con id: ${id}`);
         }
 
         proyecto.cerrar();
