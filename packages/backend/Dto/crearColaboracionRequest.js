@@ -1,11 +1,16 @@
 import { BadRequestError } from "../errors/AppError.js";
+import { z } from "zod";
+import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
+
+const colaboracionSchema = z.object({
+    personaColaboradoraId: campoTextoRequerido("personaColaboradoraId"),
+    proyectoId: campoTextoRequerido("proyectoId")
+}).strict()
 
 export class CrearColaboracionRequest {
-    constructor({ personaColaboradoraId, proyectoId }) {
-        if (!personaColaboradoraId?.trim()) throw new BadRequestError('id de colaborador es requerido');
-        if (!proyectoId?.trim()) throw new BadRequestError('el id del proyecto es requerido');
-
-        this.personaColaboradoraId = personaColaboradoraId.trim();
-        this.proyectoId = proyectoId.trim();
+    constructor(data) {
+        const resultado = colaboracionSchema.safeParse(data ?? {});
+        if (!resultado.success) throw new BadRequestError(resultado.error.issues[0].message);
+        Object.assign(this, resultado.data)
     }
 }

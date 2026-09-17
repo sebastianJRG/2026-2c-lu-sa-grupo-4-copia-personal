@@ -1,12 +1,18 @@
 import { BadRequestError } from "../errors/AppError.js";
+import { z } from "zod";
+import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
+
+const habilidadSchema = z.object({
+    titulo: campoTextoRequerido("titulo"),
+    codigo: campoTextoRequerido("codigo"),
+    descripcion: z.string().trim().default("")
+}).strict()
+
 
 export class CrearHabilidadRequest {
-    constructor({ titulo, codigo, descripcion }) {
-        if (!titulo?.trim()) throw new BadRequestError('titulo es requerido');
-        if (!codigo?.trim()) throw new BadRequestError('codigo es requerido');
-
-        this.titulo = titulo.trim();
-        this.codigo = codigo.trim();
-        this.descripcion = descripcion ?? '';
+    constructor(data) {
+        const resultado = habilidadSchema.safeParse(data ?? {});                
+        if (!resultado.success) throw new BadRequestError(resultado.error.issues[0].message);
+        Object.assign(this, resultado.data)
     }
 }
