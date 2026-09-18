@@ -1,7 +1,4 @@
 import { Colectivo } from "../Models/colectivo.js";
-import { TipoColectivo } from "../Models/tipoColectivo.js";
-import { Pais } from "../Models/pais.js";
-import { Provincia } from "../Models/provincia.js";
 import { NotFoundError } from "../errors/AppError.js";
 
 export class ColectivoService {
