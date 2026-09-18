@@ -6,7 +6,7 @@ export class ColectivoService {
     constructor(colectivoRepository, paisService, proviciaService, tipoColectivoService) {
         this.colectivoRepository = colectivoRepository;
         this.paisService = paisService;
-        this.proviciaService = proviciaService;
+        this.provinciaService = proviciaService;
         this.tipoColectivoService = tipoColectivoService;
     }
 
