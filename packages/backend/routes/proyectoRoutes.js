@@ -57,13 +57,11 @@ export function proyectoRoutes(proyectoController) {
   const router = Router();
 
   router.route("/")
-    .get(proyectoController.obtenerProyectos)
-    .post(proyectoController.crearProyecto);
+    .get((req, res, next) => proyectoController.obtenerProyectos(req, res, next))
+    .post((req, res, next) => proyectoController.crearProyecto(req, res, next))
 
-  router.patch(
-    "/:id/cerrar",
-    proyectoController.cerrarProyecto
-  );
+  router.route("/:id/cerrar")
+    .patch((req, res, next) => proyectoController.cerrarProyecto(req, res, next))
 
   return router;
 }

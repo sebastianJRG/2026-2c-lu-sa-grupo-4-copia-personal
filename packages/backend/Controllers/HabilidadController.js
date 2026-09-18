@@ -7,7 +7,7 @@ export class HabilidadController {
         this.habilidadService = habilidadService;
     }
 
-    crearHabilidad = (req, res) => {
+    crearHabilidad = (req, res, next) => {
         let habilidad;
         try {
             habilidad = new CrearHabilidadRequest(req.body ?? {});
@@ -21,21 +21,17 @@ export class HabilidadController {
                 descripcion: habilidadCreada.descripcion,
             });
         } catch (error) {
-
-            if(error instanceof AppError) {
-                return res.status(error.status).json({
-                    error: error.message,
-                    timestamp: error.timestamp
-                });
-            }
-
-            return res.status(500).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerHabilidades = (req, res) => {
-        res.status(200).json({
-            data: this.habilidadService.obtenerHabilidades()
-        })
+    obtenerHabilidades = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.habilidadService.obtenerHabilidades()
+            })
+        } catch (error) {
+            return next(error)
+        }
     }
 }

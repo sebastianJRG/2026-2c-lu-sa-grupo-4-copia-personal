@@ -7,7 +7,7 @@ export class PersonaColaboradoraController {
         this.personaColaboradoraService = personaColaboradoraService;
     }
 
-    crearPersonaColaboradora = (req, res) => {
+    crearPersonaColaboradora = (req, res, next) => {
         let colaborador;
         try {
             colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
@@ -32,21 +32,17 @@ export class PersonaColaboradoraController {
                 })),
             });
         } catch (error) {
-
-            if (error instanceof AppError) {
-                return res.status(error.status).json({
-                    error: error.message,
-                    timestamp: error.timestamp
-                });
-            }
-
-            return res.status(500).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerPersonasColaboradoras = (req, res) => {
-        res.status(200).json({
-            data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
-        })
+    obtenerPersonasColaboradoras = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
+            })
+        } catch (error) {
+            return next(error)
+        }
     }
 }

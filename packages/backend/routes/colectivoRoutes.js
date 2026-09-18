@@ -57,8 +57,8 @@ export function colectivoRoutes(colectivoController) {
   const router = Router();
 
   router.route("/")
-    .get(colectivoController.obtenerColectivos)
-    .post(colectivoController.crearColectivo);
+    .get((req, res, next) => colectivoController.obtenerColectivos(req, res, next))
+    .post((req, res, next) => colectivoController.crearColectivo(req, res, next))
 
   return router;
 }

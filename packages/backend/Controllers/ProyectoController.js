@@ -7,7 +7,7 @@ export class ProyectoController {
         this.proyectoService = proyectoService;
     }
 
-    crearProyecto = (req, res) => {
+    crearProyecto = (req, res, next) => {
         console.log("BODY RECIBIDO:", req.body);
 
         let proyecto;
@@ -34,46 +34,42 @@ export class ProyectoController {
                 })),
             });
         } catch (error) {
-
-            if (error instanceof AppError) {
-                return res.status(error.status).json({
-                    error: error.message,
-                    timestamp: error.timestamp
-                });
-            }
-
-            return res.status(500).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerProyectos = (req, res) => {
-        const proyectos = this.proyectoService.obtenerProyectos();
+    obtenerProyectos = (req, res, next) => {
+        try {
+            const proyectos = this.proyectoService.obtenerProyectos();
 
-        const data = proyectos.map((proyecto) => ({
-            id: proyecto.id,
-            titulo: proyecto.titulo,
-            descripcion: proyecto.descripcion,
-            unidadCompromiso: proyecto.unidadCompromiso,
-            cantidadHoras: proyecto.cantidadHoras,
-            modalidadesColaboracion: proyecto.modalidadesColaboracion,
-            estado: proyecto.estado,
-            fechaAlta: proyecto.fechaAlta,
-            fechaCierre: proyecto.fechaCierre,
-            colectivo: { 
-                id: proyecto.colectivo.id, 
-                nombre: proyecto.colectivo.nombre 
-            },
-            habilidadesRequeridas: proyecto.habilidadesRequeridas.map((habilidad) => ({
-                id: habilidad.id,
-                titulo: habilidad.titulo,
-                codigo: habilidad.codigo,
-            })),
-        }));
+            const data = proyectos.map((proyecto) => ({
+                id: proyecto.id,
+                titulo: proyecto.titulo,
+                descripcion: proyecto.descripcion,
+                unidadCompromiso: proyecto.unidadCompromiso,
+                cantidadHoras: proyecto.cantidadHoras,
+                modalidadesColaboracion: proyecto.modalidadesColaboracion,
+                estado: proyecto.estado,
+                fechaAlta: proyecto.fechaAlta,
+                fechaCierre: proyecto.fechaCierre,
+                colectivo: { 
+                    id: proyecto.colectivo.id, 
+                    nombre: proyecto.colectivo.nombre 
+                },
+                habilidadesRequeridas: proyecto.habilidadesRequeridas.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                })),
+            }));
 
-        return res.status(200).json({ data });
+            return res.status(200).json({ data });
+        } catch (error) {
+            return next(error)
+        }
     }
 
-    cerrarProyecto = (req, res) => {
+    cerrarProyecto = (req, res, next) => {
         try {
             const proyectoCerrado = this.proyectoService.cerrar(req.params.id);
 
@@ -83,12 +79,8 @@ export class ProyectoController {
                 estado: proyectoCerrado.estado,
                 fechaCierre: proyectoCerrado.fechaCierre
             });
-
-
         } catch (error) {
-            return res.status(400).json({
-                error: error.message
-            });
+            return next(error)
         }
     }
 

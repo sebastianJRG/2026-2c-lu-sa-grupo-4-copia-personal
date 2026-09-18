@@ -7,7 +7,7 @@ export class ColaboracionController {
         this.colaboracionService = colaboracionService;
     }
 
-    crearColaboracion = (req, res) => {
+    crearColaboracion = (req, res, next) => {
         let colaboracion;
         try {
             
@@ -24,20 +24,17 @@ export class ColaboracionController {
 
         } catch (error) {
 
-            if(error instanceof AppError) {
-                return res.status(error.status).json({
-                    error: error.message,
-                    timestamp: error.timestamp
-                });
-            }
-
-            return res.status(500).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerColaboraciones = (req, res) => {
-        res.status(200).json({
-            data: this.colaboracionService.obtenerColaboraciones()
-        })
+    obtenerColaboraciones = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.colaboracionService.obtenerColaboraciones()
+            })
+        } catch(error) {
+            return next(error)
+        }
     }
 }

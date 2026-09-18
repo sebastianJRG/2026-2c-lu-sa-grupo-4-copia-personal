@@ -57,8 +57,8 @@ export function habilidadRoutes(habilidadController) {
   const router = Router();
 
   router.route("/")
-    .get(habilidadController.obtenerHabilidades)
-    .post(habilidadController.crearHabilidad);
+    .get((req, res, next) => habilidadController.obtenerHabilidades(req, res, next))
+    .post((req, res, next) => habilidadController.crearHabilidad(req, res, next))
 
   return router;
 }
