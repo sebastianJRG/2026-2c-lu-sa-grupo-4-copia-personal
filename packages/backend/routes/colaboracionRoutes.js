@@ -57,8 +57,8 @@ export function colaboracionRoutes(colaboracionController) {
   const router = Router();
 
   router.route("/")
-    .post(colaboracionController.crearColaboracion)
-    .get(colaboracionController.obtenerColaboraciones);
+    .get((req, res, next) => colaboracionController.obtenerColaboraciones(req, res, next))
+    .post((req, res, next) => colaboracionController.crearColaboracion(req, res, next))
 
   return router;
 }

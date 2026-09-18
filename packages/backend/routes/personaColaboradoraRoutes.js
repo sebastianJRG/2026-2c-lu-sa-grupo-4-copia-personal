@@ -57,8 +57,8 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
   const router = Router();
 
   router.route("/")
-    .get(personaColaboradoraController.obtenerPersonasColaboradoras)
-    .post(personaColaboradoraController.crearPersonaColaboradora);
+    .get((req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
+    .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
 
   return router;
 }

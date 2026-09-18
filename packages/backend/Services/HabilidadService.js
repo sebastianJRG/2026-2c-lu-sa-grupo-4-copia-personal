@@ -1,3 +1,4 @@
+import { ConflictError } from "../errors/AppError.js";
 import { Habilidad } from "../Models/habilidad.js";
 
 export class HabilidadService {
@@ -8,7 +9,7 @@ export class HabilidadService {
 
     crear(request) {
         if (this.habilidadRepository.buscarPorCodigo(request.codigo)) {
-            throw new Error(`ya existe una habilidad con el codigo ${request.codigo}`);
+            throw new ConflictError(`ya existe una habilidad con el codigo ${request.codigo}`);
         }
 
         const habilidad = new Habilidad(

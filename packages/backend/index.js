@@ -21,6 +21,10 @@ import { HabilidadController } from "./Controllers/HabilidadController.js";
 import { ProyectoController } from "./Controllers/ProyectoController.js";
 import { ColaboracionController } from "./Controllers/ColaboracionController.js";
 
+import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
+import { errorLogger } from "./middlewares/ErrorLogger.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
+
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
 import { colectivoRoutes } from "./routes/colectivoRoutes.js";
 import { habilidadRoutes } from "./routes/habilidadRoutes.js";
@@ -118,10 +122,16 @@ app.use(
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 
+app.use(notFoundHandler)
+app.use(errorLogger)
+app.use(errorHandler)
+
+/*
 app.use((err, req, res, _next) => {
   console.error(err);
   res.status(500).json({ error: "Error interno del servidor" });
 });
+*/
 
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);

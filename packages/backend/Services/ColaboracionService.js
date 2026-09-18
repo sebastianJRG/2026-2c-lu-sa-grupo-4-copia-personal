@@ -1,3 +1,4 @@
+import { NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 import { Colaboracion } from "../Models/colaboracion.js";
 
 export class ColaboracionService {
@@ -14,15 +15,15 @@ export class ColaboracionService {
         const proyectoId = Number(request.proyectoId);
 
         const colaboradorExistente = this.personaColaboradoraRepository.buscarPorId(personaId)
-        if (!colaboradorExistente) throw new Error(`no existe colaborador con id ${request.personaColaboradoraId}`);
+        if (!colaboradorExistente) throw new NotFoundError(`no existe colaborador con id ${request.personaColaboradoraId}`);
 
         const proyectoExistente = this.proyectoRepository.buscarPorId(proyectoId)
-        if (!proyectoExistente) throw new Error(`no existe proyecto con id ${request.proyectoId}`);
+        if (!proyectoExistente) throw new NotFoundError(`no existe proyecto con id ${request.proyectoId}`);
 
         const habilidadRequerida = proyectoExistente.habilidadesRequeridas.some(habRequerida =>
             colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
         );
-        if (!habilidadRequerida) throw new Error(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
+        if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
 
         const colaboracion = new Colaboracion(
             request.personaColaboradoraId,

@@ -1,5 +1,6 @@
 import { PersonaColaboradora } from "../Models/personaColaboradora.js";
 import { Cuenta } from "../Models/cuenta.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 export class PersonaColaboradoraService {
 
@@ -11,7 +12,7 @@ export class PersonaColaboradoraService {
     crear(request) {
         const habilidades = request.habilidadesIds.map((id) => {
             const habilidad = this.habilidadRepository.buscarPorId(id);
-            if (!habilidad) throw new Error(`no existe la habilidad con id ${id}`);
+            if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
             return habilidad;
         });
 

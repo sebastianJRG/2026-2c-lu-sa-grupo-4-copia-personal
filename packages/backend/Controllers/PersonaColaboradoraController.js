@@ -1,4 +1,5 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class PersonaColaboradoraController {
 
@@ -6,15 +7,11 @@ export class PersonaColaboradoraController {
         this.personaColaboradoraService = personaColaboradoraService;
     }
 
-    crearPersonaColaboradora = (req, res) => {
+    crearPersonaColaboradora = (req, res, next) => {
         let colaborador;
         try {
             colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const colaboradorCreado = this.personaColaboradoraService.crear(colaborador);
 
             return res.status(201).json({
@@ -35,13 +32,17 @@ export class PersonaColaboradoraController {
                 })),
             });
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerPersonasColaboradoras = (req, res) => {
-        res.status(200).json({
-            data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
-        })
+    obtenerPersonasColaboradoras = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
+            })
+        } catch (error) {
+            return next(error)
+        }
     }
 }

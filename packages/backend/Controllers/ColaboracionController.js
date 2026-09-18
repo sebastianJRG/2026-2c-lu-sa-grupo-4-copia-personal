@@ -1,4 +1,5 @@
 import { CrearColaboracionRequest } from "../Dto/crearColaboracionRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class ColaboracionController {
 
@@ -6,32 +7,34 @@ export class ColaboracionController {
         this.colaboracionService = colaboracionService;
     }
 
-    crearColaboracion = (req, res) => {
+    crearColaboracion = (req, res, next) => {
         let colaboracion;
         try {
+            
             colaboracion = new CrearColaboracionRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const colaboracionCreada = this.colaboracionService.crear(colaboracion);
 
-            
             return res.status(201).json({
                 id: colaboracionCreada.id,
                 fechaInscripcion: colaboracionCreada.fechaInscripcion,
                 personaColaboradoraId: colaboracionCreada.personaColaboradoraId,
                 proyectoId: colaboracionCreada.proyectoId,
             });
+
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+
+            return next(error)
         }
     }
 
-    obtenerColaboraciones = (req, res) => {
-        res.status(200).json({
-            data: this.colaboracionService.obtenerColaboraciones()
-        })
+    obtenerColaboraciones = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.colaboracionService.obtenerColaboraciones()
+            })
+        } catch(error) {
+            return next(error)
+        }
     }
 }

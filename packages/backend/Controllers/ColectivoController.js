@@ -1,4 +1,5 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class ColectivoController {
 
@@ -6,15 +7,11 @@ export class ColectivoController {
         this.colectivoService = colectivoService;
     }
 
-    crearColectivo = (req, res) => {
+    crearColectivo = (req, res, next) => {
         let colectivo;
         try {
             colectivo = new CrearColectivoRequest(req.body ?? {});
-        } catch (error) {
-            return res.status(400).json({ error: error.message });
-        }
 
-        try {
             const colectivoCreado = this.colectivoService.crear(colectivo);
 
             return res.status(201).json({
@@ -27,13 +24,17 @@ export class ColectivoController {
                 ciudad: colectivoCreado.ciudad,
             });
         } catch (error) {
-            return res.status(400).json({ error: error.message });
+            return next(error)
         }
     }
 
-    obtenerColectivos = (req, res) => {
-        res.status(200).json({
-            data: this.colectivoService.obtenerColectivos()
-        })
+    obtenerColectivos = (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: this.colectivoService.obtenerColectivos()
+            })
+        } catch (error) {
+            return next(error)
+        }
     }
 }
