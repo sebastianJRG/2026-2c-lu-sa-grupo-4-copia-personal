@@ -8,18 +8,27 @@ import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
 import { HabilidadRepository } from "./Repositories/HabilidadRepository.js";
 import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
 import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
+import { PaisRepository } from "./Repositories/PaisRepository.js";
+import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
+import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
 import { HabilidadService } from "./Services/HabilidadService.js";
 import { ProyectoService } from "./Services/ProyectoService.js";
 import { ColaboracionService } from "./Services/ColaboracionService.js";
+import { PaisService } from "./Services/PaisService.js";
+import { ProvinciaService } from "./Services/ProvinciaService.js";
+import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
 import { HabilidadController } from "./Controllers/HabilidadController.js";
 import { ProyectoController } from "./Controllers/ProyectoController.js";
 import { ColaboracionController } from "./Controllers/ColaboracionController.js";
+import { PaisController } from "./Controllers/PaisController.js";
+import { ProvinciaController } from "./Controllers/ProvinciaController.js";
+import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 
 import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
 import { errorLogger } from "./middlewares/ErrorLogger.js";
@@ -30,6 +39,9 @@ import { colectivoRoutes } from "./routes/colectivoRoutes.js";
 import { habilidadRoutes } from "./routes/habilidadRoutes.js";
 import { proyectoRoutes } from "./routes/proyectoRoutes.js";
 import { colaboracionRoutes } from "./routes/colaboracionRoutes.js";
+import { paisRoutes } from "./routes/paisRoutes.js";
+import { provinciaRoutes } from "./routes/provinciaRoutes.js";
+import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 
 const app = express();
 
@@ -87,9 +99,20 @@ const colectivoRepository = new ColectivoRepository();
 const habilidadRepository = new HabilidadRepository();
 const proyectoRepository = new ProyectoRepository();
 const colaboracionRepository = new ColaboracionRepository();
+const paisRepository = new PaisRepository();
+const provinciaRepository = new ProvinciaRepository();
+const tipoColectivoRepository = new TipoColectivoRepository();
 
 const habilidadService = new HabilidadService(habilidadRepository);
-const colectivoService = new ColectivoService(colectivoRepository);
+const paisService = new PaisService(paisRepository);
+const provinciaService = new ProvinciaService(provinciaRepository);
+const tipoColectivoService = new TipoColectivoService(tipoColectivoRepository);
+const colectivoService = new ColectivoService(
+    colectivoRepository,
+    paisService,
+    provinciaService,
+    tipoColectivoService,
+);
 const proyectoService = new ProyectoService(
   proyectoRepository,
   colectivoRepository,
@@ -106,6 +129,9 @@ const colaboracionService = new ColaboracionService(
 );
 
 const habilidadController = new HabilidadController(habilidadService);
+const paisController = new PaisController(paisService);
+const provinciaController = new ProvinciaController(provinciaService);
+const tipoColectivoController = new TipoColectivoController(tipoColectivoService);
 const colectivoController = new ColectivoController(colectivoService);
 const proyectoController = new ProyectoController(proyectoService);
 const personaColaboradoraController = new PersonaColaboradoraController(
@@ -114,6 +140,9 @@ const personaColaboradoraController = new PersonaColaboradoraController(
 const colaboracionController = new ColaboracionController(colaboracionService);
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
+app.use("/pais", paisRoutes(paisController));
+app.use("/provincia", provinciaRoutes(provinciaController));
+app.use("/tipo-colectivo", tipoColectivoRoutes(tipoColectivoController));
 app.use("/colectivo", colectivoRoutes(colectivoController));
 app.use("/proyecto", proyectoRoutes(proyectoController));
 app.use(
