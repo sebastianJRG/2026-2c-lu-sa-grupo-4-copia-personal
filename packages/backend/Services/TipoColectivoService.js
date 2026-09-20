@@ -1,5 +1,5 @@
-import { ConflictError } from "../errors/AppError";
-import { TipoColectivo } from "../Models/tipoColectivo";
+import { ConflictError } from "../errors/AppError.js";
+import { TipoColectivo } from "../Models/tipoColectivo.js";
 
 export class TipoColectivoService {
     constructor(tipoColectivoRepository) {

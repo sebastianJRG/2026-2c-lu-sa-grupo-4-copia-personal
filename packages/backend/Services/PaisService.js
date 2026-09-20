@@ -1,5 +1,5 @@
-import { ConflictError } from "../errors/AppError";
-import { Pais } from "../Models/pais";
+import { ConflictError } from "../errors/AppError.js";
+import { Pais } from "../Models/pais.js";
 
 export class PaisService {
     constructor(paisRepository) {

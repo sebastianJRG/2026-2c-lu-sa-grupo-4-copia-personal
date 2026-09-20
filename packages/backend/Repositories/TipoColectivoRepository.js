@@ -1,4 +1,4 @@
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria";
+import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
 
 export class TipoColectivoRepository extends RepositorioEnMemoria{
 }

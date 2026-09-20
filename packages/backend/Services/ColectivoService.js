@@ -3,10 +3,10 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export class ColectivoService {
 
-    constructor(colectivoRepository, paisService, proviciaService, tipoColectivoService) {
+    constructor(colectivoRepository, paisService, provinciaService, tipoColectivoService) {
         this.colectivoRepository = colectivoRepository;
         this.paisService = paisService;
-        this.provinciaService = proviciaService;
+        this.provinciaService = provinciaService;
         this.tipoColectivoService = tipoColectivoService;
     }
 

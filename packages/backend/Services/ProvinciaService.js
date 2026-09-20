@@ -1,5 +1,5 @@
-import { ConflictError } from "../errors/AppError";
-import { Provincia } from "../Models/provincia";
+import { ConflictError } from "../errors/AppError.js";
+import { Provincia } from "../Models/provincia.js";
 
 export class ProvinciaService {
     constructor(provinciaRepository) {
@@ -16,7 +16,7 @@ export class ProvinciaService {
         return this.provinciaRepository.crear(nuevaProvincia);
     }
 
-    obtenerProvincia() {
+    obtenerProvincias() {
         return this.provinciaRepository.obtenerTodos();
     }
 
