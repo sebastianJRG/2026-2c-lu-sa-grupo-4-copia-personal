@@ -60,7 +60,7 @@ export function proyectoRoutes(proyectoController) {
     .get((req, res, next) => proyectoController.obtenerProyectos(req, res, next))
     .post((req, res, next) => proyectoController.crearProyecto(req, res, next))
 
-  router.route("/:id/cerrar")
+  router.route("/:id/cierre")
     .patch((req, res, next) => proyectoController.cerrarProyecto(req, res, next))
 
   return router;
