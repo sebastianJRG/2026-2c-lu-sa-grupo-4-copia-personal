@@ -1,5 +1,4 @@
 import { CrearProyectoRequest } from "../Dto/crearProyectoRequest.js";
-import { AppError } from "../errors/AppError.js";
 
 export class ProyectoController {
 
@@ -20,18 +19,28 @@ export class ProyectoController {
                 id: proyectoCreado.id,
                 titulo: proyectoCreado.titulo,
                 descripcion: proyectoCreado.descripcion,
-                unidadCompromiso: proyectoCreado.unidadCompromiso,
-                cantidadHoras: proyectoCreado.cantidadHoras,
-                modalidadesColaboracion: proyectoCreado.modalidadesColaboracion,
                 estado: proyectoCreado.estado,
                 fechaAlta: proyectoCreado.fechaAlta,
                 fechaCierre: proyectoCreado.fechaCierre,
                 colectivo: { id: proyectoCreado.colectivo.id, nombre: proyectoCreado.colectivo.nombre },
-                habilidadesRequeridas: proyectoCreado.habilidadesRequeridas.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
+                perfiles: proyectoCreado.perfiles.map((perfil) => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre,
+                    descripcion: perfil.descripcion,
+                    unidadCompromiso: perfil.unidadCompromiso,
+                    cantidadHoras: perfil.cantidadHoras,
+                    modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map((habilidad) => ({
+                        id: habilidad.id,
+                        titulo: habilidad.titulo,
+                        codigo: habilidad.codigo,
+                    })),
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map((habilidad) => ({
+                        id: habilidad.id,
+                        titulo: habilidad.titulo,
+                        codigo: habilidad.codigo,
+                    }))
+                }))
             });
         } catch (error) {
             return next(error)
@@ -46,21 +55,28 @@ export class ProyectoController {
                 id: proyecto.id,
                 titulo: proyecto.titulo,
                 descripcion: proyecto.descripcion,
-                unidadCompromiso: proyecto.unidadCompromiso,
-                cantidadHoras: proyecto.cantidadHoras,
-                modalidadesColaboracion: proyecto.modalidadesColaboracion,
                 estado: proyecto.estado,
                 fechaAlta: proyecto.fechaAlta,
                 fechaCierre: proyecto.fechaCierre,
-                colectivo: { 
-                    id: proyecto.colectivo.id, 
-                    nombre: proyecto.colectivo.nombre 
-                },
-                habilidadesRequeridas: proyecto.habilidadesRequeridas.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
+                colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
+                perfiles: proyecto.perfiles.map((perfil) => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre,
+                    descripcion: perfil.descripcion,
+                    unidadCompromiso: perfil.unidadCompromiso,
+                    cantidadHoras: perfil.cantidadHoras,
+                    modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map((habilidad) => ({
+                        id: habilidad.id,
+                        titulo: habilidad.titulo,
+                        codigo: habilidad.codigo,
+                    })),
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map((habilidad) => ({
+                        id: habilidad.id,
+                        titulo: habilidad.titulo,
+                        codigo: habilidad.codigo,
+                    }))
+                }))
             }));
 
             return res.status(200).json({ data });

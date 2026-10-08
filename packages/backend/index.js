@@ -121,7 +121,7 @@ const colectivoService = new ColectivoService(
 const proyectoService = new ProyectoService(
   proyectoRepository,
   colectivoRepository,
-  habilidadRepository,
+  perfilRepository,
 );
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,

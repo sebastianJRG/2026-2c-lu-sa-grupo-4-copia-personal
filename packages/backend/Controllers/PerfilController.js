@@ -16,13 +16,21 @@ export class PerfilController {
 
             return res.status(201).json({
                 id: perfilCreado.id,
-                nombre: perfilCreado.titulo,
+                nombre: perfilCreado.nombre,
                 descripcion: perfilCreado.descripcion,
                 unidadCompromiso: perfilCreado.unidadCompromiso,
                 cantidadHoras: perfilCreado.cantidadHoras,
                 modalidadesColaboracion: perfilCreado.modalidadesColaboracion,
-                habilidadesRequeridas: perfilCreado.habilidadesRequerdidas,
-                habilidadesOpcionales: perfilCreado.habilidadesOpcionales
+                habilidadesRequeridas: perfilCreado.habilidadesRequeridas.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                })),
+                habilidadesOpcionales: perfilCreado.habilidadesOpcionales.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                }))
             })
         } catch (error) {
             return next(error)
@@ -35,13 +43,21 @@ export class PerfilController {
 
             const data = perfiles.map((perfil) => ({
                 id: perfil.id,
-                nombre: perfil.titulo,
+                nombre: perfil.nombre,
                 descripcion: perfil.descripcion,
                 unidadCompromiso: perfil.unidadCompromiso,
                 cantidadHoras: perfil.cantidadHoras,
                 modalidadesColaboracion: perfil.modalidadesColaboracion,
-                habilidadesRequeridasIds: perfil.habilidadesRequerdidasIds,
-                habilidadesOpcionales: perfil.habilidadesOpcionales
+                habilidadesRequeridas: perfil.habilidadesRequeridas.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                })),
+                habilidadesOpcionales: perfil.habilidadesOpcionales.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                }))
             }));
 
             return res.status(200).json({ data });

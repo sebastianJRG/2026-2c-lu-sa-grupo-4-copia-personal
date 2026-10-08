@@ -1,4 +1,5 @@
 import { Perfil } from "../Models/perfil.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 export class PerfilService {
 
