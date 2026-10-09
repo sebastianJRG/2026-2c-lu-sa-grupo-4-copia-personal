@@ -3,32 +3,29 @@ import { Proyecto } from "../Models/proyecto.js";
 
 export class ProyectoService {
 
-    constructor(proyectoRepository, colectivoRepository, habilidadRepository) {
+    constructor(proyectoRepository, colectivoRepository, perfilRepository) {
         this.proyectoRepository = proyectoRepository;
         this.colectivoRepository = colectivoRepository;
-        this.habilidadRepository = habilidadRepository;
+        this.perfilRepository = perfilRepository;
     }
 
     crear(request) {
         const colectivo = this.colectivoRepository.buscarPorId(request.colectivoId);
         if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${request.colectivoId}`);
 
-        const habilidadesRequeridas = request.habilidadesRequeridasIds.map((id) => {
-            const habilidad = this.habilidadRepository.buscarPorId(id);
-            if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
-            return habilidad;
+        const perfiles = request.perfiles.map((id) => {
+            const perfil = this.perfilRepository.buscarPorId(id);
+            if (!perfil) throw new NotFoundError(`no existe el perfil con id ${id}`);
+            return perfil;
         });
 
         const proyecto = new Proyecto(
             request.titulo,
             request.descripcion,
-            request.unidadCompromiso,
-            request.cantidadHoras,
-            request.modalidadesColaboracion,
             request.fechaAlta,
             request.fechaCierre,
             colectivo,
-            habilidadesRequeridas,
+            perfiles
         );
 
         colectivo.proyectos.push(proyecto);

@@ -11,6 +11,7 @@ import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js
 import { PaisRepository } from "./Repositories/PaisRepository.js";
 import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
 import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
+import { PerfilRepository } from "./Repositories/PerfilRepository.js";
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
@@ -20,6 +21,7 @@ import { ColaboracionService } from "./Services/ColaboracionService.js";
 import { PaisService } from "./Services/PaisService.js";
 import { ProvinciaService } from "./Services/ProvinciaService.js";
 import { TipoColectivoService } from "./Services/TipoColectivoService.js";
+import { PerfilService } from "./Services/PerfilService.js";
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
@@ -29,6 +31,7 @@ import { ColaboracionController } from "./Controllers/ColaboracionController.js"
 import { PaisController } from "./Controllers/PaisController.js";
 import { ProvinciaController } from "./Controllers/ProvinciaController.js";
 import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
+import { PerfilController } from "./Controllers/PerfilController.js";
 
 import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
 import { errorLogger } from "./middlewares/ErrorLogger.js";
@@ -42,6 +45,7 @@ import { colaboracionRoutes } from "./routes/colaboracionRoutes.js";
 import { paisRoutes } from "./routes/paisRoutes.js";
 import { provinciaRoutes } from "./routes/provinciaRoutes.js";
 import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
+import { perfilRoutes } from "./routes/perfilRoutes.js";
 
 const app = express();
 
@@ -102,6 +106,7 @@ const colaboracionRepository = new ColaboracionRepository();
 const paisRepository = new PaisRepository();
 const provinciaRepository = new ProvinciaRepository();
 const tipoColectivoRepository = new TipoColectivoRepository();
+const perfilRepository = new PerfilRepository();
 
 const habilidadService = new HabilidadService(habilidadRepository);
 const paisService = new PaisService(paisRepository);
@@ -116,7 +121,7 @@ const colectivoService = new ColectivoService(
 const proyectoService = new ProyectoService(
   proyectoRepository,
   colectivoRepository,
-  habilidadRepository,
+  perfilRepository,
 );
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,
@@ -126,6 +131,10 @@ const colaboracionService = new ColaboracionService(
   proyectoRepository,
   colaboracionRepository,
   personaColaboradoraRepository,
+);
+const perfilService = new PerfilService(
+  perfilRepository,
+  habilidadRepository,
 );
 
 const habilidadController = new HabilidadController(habilidadService);
@@ -138,6 +147,7 @@ const personaColaboradoraController = new PersonaColaboradoraController(
   personaColaboradoraService,
 );
 const colaboracionController = new ColaboracionController(colaboracionService);
+const perfilController = new PerfilController(perfilService);
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
@@ -150,17 +160,11 @@ app.use(
   personaColaboradoraRoutes(personaColaboradoraController),
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
+app.use("/perfil", perfilRoutes(perfilController));
 
 app.use(notFoundHandler)
 app.use(errorLogger)
 app.use(errorHandler)
-
-/*
-app.use((err, req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: "Error interno del servidor" });
-});
-*/
 
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
