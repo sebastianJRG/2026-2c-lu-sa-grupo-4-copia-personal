@@ -22,6 +22,7 @@ const options = {
       { name: 'Proyectos', description: 'Gestión de proyectos' },
       { name: 'Personas Colaboradoras', description: 'Gestión de personas colaboradoras' },
       { name: 'Colaboraciones', description: 'Inscripción de personas colaboradoras a proyectos' },
+      { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
     ],
     components: {
       schemas: {
@@ -232,6 +233,75 @@ const options = {
           properties: {
             personaColaboradoraId: { type: 'string', example: '1' },
             proyectoId: { type: 'string', example: '1' },
+          },
+        },
+
+        Perfil: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            nombre: { type: 'string', example: 'Desarrollador Frontend' },
+            descripcion: { type: 'string', example: 'Perfil enfocado en desarrollo web' },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', example: 10 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+            habilidadesRequeridas: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/HabilidadResumen' },
+            },
+            habilidadesOpcionales: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/HabilidadResumen' },
+            },
+          },
+        },
+        CrearPerfilRequest: {
+          type: 'object',
+          required: [
+            'nombre',
+            'unidadCompromiso',
+            'cantidadHoras',
+            'modalidadesColaboracion',
+            'habilidadesRequeridas',
+          ],
+          properties: {
+            nombre: { type: 'string', example: 'Desarrollador Frontend' },
+            descripcion: { type: 'string', example: 'Perfil enfocado en desarrollo web' },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', example: 10 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+            habilidadesRequeridas: {
+              type: 'array',
+              items: { type: 'integer' },
+              example: [1, 2],
+            },
+            habilidadesOpcionales: {
+              type: 'array',
+              items: { type: 'integer' },
+              example: [3],
+            },
           },
         },
       },
