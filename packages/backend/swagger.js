@@ -23,6 +23,7 @@ const options = {
       { name: 'Personas Colaboradoras', description: 'Gestión de personas colaboradoras' },
       { name: 'Colaboraciones', description: 'Inscripción de personas colaboradoras a proyectos' },
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
+      { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
     ],
     components: {
       schemas: {
@@ -301,6 +302,94 @@ const options = {
               type: 'array',
               items: { type: 'integer' },
               example: [3],
+            },
+          },
+        },
+
+        Hito: {
+          type: 'object',
+          properties: {
+            id: {
+              type: 'integer',
+              example: 1,
+            },
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-14',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 40,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Se completó la primera versión del backend',
+            },
+            proyecto: {
+              type: 'object',
+              properties: {
+                id: {
+                  type: 'integer',
+                  example: 1,
+                },
+                titulo: {
+                  type: 'string',
+                  example: 'Sitio web institucional',
+                },
+              },
+            },
+          },
+        },
+        CrearHitoRequest: {
+          type: 'object',
+          required: [
+            'fecha',
+            'porcentajeConcrecion',
+            'descripcion',
+            'proyectoId',
+          ],
+          properties: {
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-14',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 40,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Se completó la primera versión del backend',
+            },
+            proyectoId: {
+              type: 'integer',
+              example: 1,
+            },
+          },
+        },
+        ActualizarHitoRequest: {
+          type: 'object',
+          properties: {
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-20',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 60,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Backend completado y desplegado',
             },
           },
         },
