@@ -1,6 +1,7 @@
 import { BadRequestError } from "../errors/AppError.js";
 import { Pronombres } from "../Models/pronombres.js";
 import { TipoCuenta } from "../Models/tipoCuenta.js";
+import { TipoMedioContacto } from "../Models/tipoMedioContacto.js";
 import { z } from "zod";
 import { campoTextoRequerido, enumRequerido, validarArray } from "../validadoresZod/zodHelpers.js";
 
@@ -15,6 +16,11 @@ const Cuenta = z.object({
     return undefined
 }});
 
+const MedioContactoSchema = z.object({
+    tipo: enumRequerido(TipoMedioContacto, "tipo"),
+    valor: campoTextoRequerido("valor")
+});
+
 const personaColaboradoraSchema = z.object({
     nombreFantasia: z.string("nombreFantasia debe ser string").optional(),
     nombre: campoTextoRequerido("nombre"),
@@ -22,9 +28,13 @@ const personaColaboradoraSchema = z.object({
     pronombres: z.enum(Pronombres, `pronombres debe ser uno de ${Object.values(Pronombres).join(', ')}`).default(Pronombres.OTHERS),
     presentacion: z.string("presentacion debe ser un string").default(""),
     cuentas: validarArray(Cuenta, "cuentas").default([]),
-    habilidadesIds: validarArray(z.number("habilidadesIds deben ser numeros"), "habilidadesIds")
+    habilidadesIds: validarArray(z.number("habilidadesIds deben ser numeros"), "habilidadesIds"),
+    mediosContacto: validarArray(
+        MedioContactoSchema,
+        "mediosContacto"
+    ).default([]),
+    aceptaMensajeriaInterna: z.boolean().default(false)
 }).strict()
-
 
 export class CrearPersonaColaboradoraRequest {
     constructor(data) {
