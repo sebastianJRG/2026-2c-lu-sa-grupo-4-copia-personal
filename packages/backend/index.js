@@ -1,51 +1,51 @@
+import cors from "cors";
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import swaggerDocs from "./swagger.js";
 
-import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
+import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
 import { HabilidadRepository } from "./Repositories/HabilidadRepository.js";
-import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
-import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { PaisRepository } from "./Repositories/PaisRepository.js";
-import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
-import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 import { PerfilRepository } from "./Repositories/PerfilRepository.js";
+import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
+import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
+import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
+import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 
-import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
+import { ColaboracionService } from "./Services/ColaboracionService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
 import { HabilidadService } from "./Services/HabilidadService.js";
-import { ProyectoService } from "./Services/ProyectoService.js";
-import { ColaboracionService } from "./Services/ColaboracionService.js";
 import { PaisService } from "./Services/PaisService.js";
-import { ProvinciaService } from "./Services/ProvinciaService.js";
-import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 import { PerfilService } from "./Services/PerfilService.js";
+import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
+import { ProvinciaService } from "./Services/ProvinciaService.js";
+import { ProyectoService } from "./Services/ProyectoService.js";
+import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 
-import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
+import { ColaboracionController } from "./Controllers/ColaboracionController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
 import { HabilidadController } from "./Controllers/HabilidadController.js";
-import { ProyectoController } from "./Controllers/ProyectoController.js";
-import { ColaboracionController } from "./Controllers/ColaboracionController.js";
 import { PaisController } from "./Controllers/PaisController.js";
-import { ProvinciaController } from "./Controllers/ProvinciaController.js";
-import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 import { PerfilController } from "./Controllers/PerfilController.js";
+import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
+import { ProvinciaController } from "./Controllers/ProvinciaController.js";
+import { ProyectoController } from "./Controllers/ProyectoController.js";
+import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 
-import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
-import { errorLogger } from "./middlewares/ErrorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import { errorLogger } from "./middlewares/errorLogger.js";
+import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 
-import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
+import { colaboracionRoutes } from "./routes/colaboracionRoutes.js";
 import { colectivoRoutes } from "./routes/colectivoRoutes.js";
 import { habilidadRoutes } from "./routes/habilidadRoutes.js";
-import { proyectoRoutes } from "./routes/proyectoRoutes.js";
-import { colaboracionRoutes } from "./routes/colaboracionRoutes.js";
 import { paisRoutes } from "./routes/paisRoutes.js";
-import { provinciaRoutes } from "./routes/provinciaRoutes.js";
-import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 import { perfilRoutes } from "./routes/perfilRoutes.js";
+import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
+import { provinciaRoutes } from "./routes/provinciaRoutes.js";
+import { proyectoRoutes } from "./routes/proyectoRoutes.js";
+import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 
 const app = express();
 
