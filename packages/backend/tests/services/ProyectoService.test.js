@@ -1,12 +1,11 @@
 import { jest } from "@jest/globals";
 import { ProyectoService } from "../../services/ProyectoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
-import { EstadoProyecto } from "../../models/estadoProyecto.js";
 
 describe("ProyectoService", () => {
     let proyectoRepository;
     let colectivoRepository;
-    let habilidadRepository;
+    let perfilRepository;
     let service;
 
     beforeEach(() => {
@@ -20,14 +19,14 @@ describe("ProyectoService", () => {
             buscarPorId: jest.fn()
         };
 
-        habilidadRepository = {
+        perfilRepository = {
             buscarPorId: jest.fn()
         };
 
         service = new ProyectoService(
             proyectoRepository,
             colectivoRepository,
-            habilidadRepository
+            perfilRepository
         );
     });
 
@@ -36,7 +35,7 @@ describe("ProyectoService", () => {
 
         const request = {
             colectivoId: 10,
-            habilidadesRequeridasIds: []
+            perfiles: []
         };
 
         expect(() => service.crear(request))
@@ -46,41 +45,41 @@ describe("ProyectoService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("no permite crear un proyecto si una habilidad requerida no existe", () => {
+    test("no permite crear un proyecto si un perfil no existe", () => {
         const colectivo = {
             proyectos: []
         };
 
         colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        habilidadRepository.buscarPorId.mockReturnValue(null);
+        perfilRepository.buscarPorId.mockReturnValue(null);
 
         const request = {
             colectivoId: 10,
-            habilidadesRequeridasIds: [5]
+            perfiles: [5]
         };
 
         expect(() => service.crear(request))
             .toThrow(NotFoundError);
 
-        expect(habilidadRepository.buscarPorId)
+        expect(perfilRepository.buscarPorId)
             .toHaveBeenCalledWith(5);
 
         expect(proyectoRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("crea un proyecto cuando el colectivo y las habilidades existen", () => {
+    test("crea un proyecto cuando el colectivo y los perfiles existen", () => {
         const colectivo = {
             proyectos: []
         };
 
-        const habilidad = {
-            codigo: "REACT",
-            titulo: "React"
+        const perfil = {
+            nombre: "Desarrollador Frontend",
+            descripcion: "Perfil frontend"
         };
 
         colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        habilidadRepository.buscarPorId.mockReturnValue(habilidad);
+        perfilRepository.buscarPorId.mockReturnValue(perfil);
 
         proyectoRepository.crear.mockImplementation(
             proyecto => proyecto
@@ -89,13 +88,10 @@ describe("ProyectoService", () => {
         const request = {
             titulo: "Página web",
             descripcion: "Desarrollo de una página web",
-            unidadCompromiso: "SEMANAL",
-            cantidadHoras: 5,
-            modalidadesColaboracion: [],
             fechaAlta: new Date(),
             fechaCierre: null,
             colectivoId: 10,
-            habilidadesRequeridasIds: [5]
+            perfiles: [5]
         };
 
         const resultado = service.crear(request);
@@ -103,10 +99,11 @@ describe("ProyectoService", () => {
         expect(proyectoRepository.crear)
             .toHaveBeenCalledTimes(1);
 
-        expect(resultado.titulo).toBe("Página web");
+        expect(resultado.titulo)
+            .toBe("Página web");
 
-        expect(resultado.habilidadesRequeridas)
-            .toContain(habilidad);
+        expect(resultado.perfiles)
+            .toContain(perfil);
 
         expect(colectivo.proyectos)
             .toContain(resultado);
@@ -124,7 +121,8 @@ describe("ProyectoService", () => {
         expect(proyecto.cerrar)
             .toHaveBeenCalledTimes(1);
 
-        expect(resultado).toBe(proyecto);
+        expect(resultado)
+            .toBe(proyecto);
     });
 
     test("no permite cerrar un proyecto inexistente", () => {

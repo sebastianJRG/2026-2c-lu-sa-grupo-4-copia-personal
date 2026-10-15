@@ -12,6 +12,9 @@
   "author": "",
   "license": "ISC",
   "description": "",
+  "jest": {
+    "testEnvironment": "node"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^17.2.0",
@@ -22,6 +25,6 @@
   },
   "type": "module",
   "devDependencies": {
-    "jest": "^25.0.0"
+    "jest": "^25.5.4"
   }
 }
