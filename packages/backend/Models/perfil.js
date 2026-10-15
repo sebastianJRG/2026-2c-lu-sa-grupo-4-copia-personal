@@ -23,9 +23,6 @@ export class Perfil {
      * @returns bool
      */
     esCompatible(habilidades) {
-        console.log('habilidades: ', habilidades);
-        console.log('habilidadesRequeridas: ', this.habilidadesRequeridas.map(habilidad=> habilidad.codigo));
-
         return this.habilidadesRequeridas.every(habilidad =>
             habilidades.some(codigoHabilidad => codigoHabilidad === habilidad.codigo)
         )
