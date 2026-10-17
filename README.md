@@ -107,13 +107,16 @@ git tag -f entrega-1
 git push -f origin entrega-1
 ```
 
-En producción **solo se expone el puerto 80** (nginx). El backend no publica
-puertos: se accede a través del proxy `/api/` del nginx, dentro de la red de Docker.
+En producción se exponen el **puerto 80** (nginx) y el **8080** (MongoDB Compass Web,
+protegido con usuario y contraseña). El backend y Mongo no publican puertos: el backend
+se accede a través del proxy `/api/` del nginx, dentro de la red de Docker.
 
 - `http://<ip-de-la-vm>/` → frontend
 - `http://<ip-de-la-vm>/api/hello` → backend
 - `http://<ip-de-la-vm>/api/health` → estado del backend
 - `http://<ip-de-la-vm>/api/api-docs` → Swagger UI
+- `http://<ip-de-la-vm>:8080` → MongoDB Compass Web (credenciales en los secrets
+  `COMPASS_USER` y `COMPASS_PASSWORD` del environment `production` de GitHub)
 
 ### Healthchecks
 

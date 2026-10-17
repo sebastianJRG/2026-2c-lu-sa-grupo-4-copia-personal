@@ -1,23 +1,28 @@
 import { Provincia } from "../Models/provincia.js";
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
+import { ProvinciaModelo } from "../Schemas/provincia.js";
+import { MongoRepositorio } from "./MongoRepositorio.js";
 
-export class ProvinciaRepository extends RepositorioEnMemoria{
+export class ProvinciaRepository extends MongoRepositorio {
 
     constructor() {
-        super();
+        super(ProvinciaModelo);
+    }
 
+    async sembrar() {
         // Provincias de ejemplo (Argentina)
-        this.crear(new Provincia("BUENOS AIRES"));
-        this.crear(new Provincia("CIUDAD AUTÓNOMA DE BUENOS AIRES"));
-        this.crear(new Provincia("CÓRDOBA"));
-        this.crear(new Provincia("SANTA FE"));
-        this.crear(new Provincia("MENDOZA"));
-        this.crear(new Provincia("TUCUMÁN"));
-        this.crear(new Provincia("ENTRE RÍOS"));
-        this.crear(new Provincia("SALTA"));
-        this.crear(new Provincia("MISIONES"));
-        this.crear(new Provincia("NEUQUÉN"));
-        this.crear(new Provincia("RÍO NEGRO"));
-        this.crear(new Provincia("CHUBUT"));
+        await this.sembrarSiVacio([
+            new Provincia("BUENOS AIRES"),
+            new Provincia("CIUDAD AUTÓNOMA DE BUENOS AIRES"),
+            new Provincia("CÓRDOBA"),
+            new Provincia("SANTA FE"),
+            new Provincia("MENDOZA"),
+            new Provincia("TUCUMÁN"),
+            new Provincia("ENTRE RÍOS"),
+            new Provincia("SALTA"),
+            new Provincia("MISIONES"),
+            new Provincia("NEUQUÉN"),
+            new Provincia("RÍO NEGRO"),
+            new Provincia("CHUBUT"),
+        ]);
     }
 }

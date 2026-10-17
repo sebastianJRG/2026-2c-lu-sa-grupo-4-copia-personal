@@ -7,15 +7,8 @@ const proyectoSchema = z.object({
     descripcion: z.string().trim().default(""),
     fechaAlta: z.iso.date("fechaAlta debe ser en formato aaaa-mm-dd").default(() => new Date().toISOString().split('T')[0]),
     fechaCierre: z.iso.date().optional(),
-    colectivoId: z.number({
-        error: (iss) => {
-            if (iss.code === "invalid_type") {
-                return iss.input === undefined ? `colectivoId es requerido` : `colectivoId debe ser un numero`
-            }
-            return undefined;
-        }
-    }),
-    perfiles: validarArray(z.number("perfiles deben ser numeros"), "perfiles").min(1,"perfiles debe tener por lo menos un elemento"),
+    colectivoId: campoTextoRequerido("colectivoId"),
+    perfiles: validarArray(campoTextoRequerido("perfiles"), "perfiles").min(1,"perfiles debe tener por lo menos un elemento"),
 }).strict()
 
 

@@ -1,19 +1,24 @@
 import { TipoColectivo } from "../Models/tipoColectivo.js";
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
+import { TipoColectivoModelo } from "../Schemas/tipoColectivo.js";
+import { MongoRepositorio } from "./MongoRepositorio.js";
 
-export class TipoColectivoRepository extends RepositorioEnMemoria{
+export class TipoColectivoRepository extends MongoRepositorio {
 
     constructor() {
-        super();
+        super(TipoColectivoModelo);
+    }
 
+    async sembrar() {
         //Tipos de colectivo de ejemplo
-        this.crear(new TipoColectivo("ONG"));
-        this.crear(new TipoColectivo("COOPERATIVA"));
-        this.crear(new TipoColectivo("ASOCIACION CIVIL"));
-        this.crear(new TipoColectivo("FUNDACION"));
-        this.crear(new TipoColectivo("CENTRO CULTURAL"));
-        this.crear(new TipoColectivo("AGRUPACION ESTUDIANTIL"));
-        this.crear(new TipoColectivo("SINDICATO"));
-        this.crear(new TipoColectivo("GREMIO"));
+        await this.sembrarSiVacio([
+            new TipoColectivo("ONG"),
+            new TipoColectivo("COOPERATIVA"),
+            new TipoColectivo("ASOCIACION CIVIL"),
+            new TipoColectivo("FUNDACION"),
+            new TipoColectivo("CENTRO CULTURAL"),
+            new TipoColectivo("AGRUPACION ESTUDIANTIL"),
+            new TipoColectivo("SINDICATO"),
+            new TipoColectivo("GREMIO"),
+        ]);
     }
 }

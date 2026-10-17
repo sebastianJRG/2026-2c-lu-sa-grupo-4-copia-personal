@@ -1,125 +1,129 @@
 import { jest } from "@jest/globals";
-import { ProyectoService } from "../../services/ProyectoService.js";
+import { ProyectoService } from "../../Services/ProyectoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
-import { EstadoProyecto } from "../../models/estadoProyecto.js";
+import { EstadoProyecto } from "../../Models/estadoProyecto.js";
 
 describe("ProyectoService", () => {
     let proyectoRepository;
     let colectivoRepository;
-    let habilidadRepository;
+    let perfilRepository;
     let service;
 
     beforeEach(() => {
         proyectoRepository = {
             crear: jest.fn(),
             buscarPorId: jest.fn(),
-            obtenerTodos: jest.fn()
+            obtenerTodos: jest.fn(),
+            actualizar: jest.fn()
         };
 
         colectivoRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
-        habilidadRepository = {
+        perfilRepository = {
             buscarPorId: jest.fn()
         };
 
         service = new ProyectoService(
             proyectoRepository,
             colectivoRepository,
-            habilidadRepository
+            perfilRepository
         );
     });
 
-    test("no permite crear un proyecto si el colectivo no existe", () => {
-        colectivoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite crear un proyecto si el colectivo no existe", async () => {
+        colectivoRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             colectivoId: 10,
-            habilidadesRequeridasIds: []
+            perfiles: []
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(proyectoRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("no permite crear un proyecto si una habilidad requerida no existe", () => {
+    test("no permite crear un proyecto si un perfil no existe", async () => {
         const colectivo = {
             proyectos: []
         };
 
-        colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        habilidadRepository.buscarPorId.mockReturnValue(null);
+        colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+        perfilRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             colectivoId: 10,
-            habilidadesRequeridasIds: [5]
+            perfiles: [5]
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
-        expect(habilidadRepository.buscarPorId)
+        expect(perfilRepository.buscarPorId)
             .toHaveBeenCalledWith(5);
 
         expect(proyectoRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("crea un proyecto cuando el colectivo y las habilidades existen", () => {
+    test("crea un proyecto cuando el colectivo y los perfiles existen", async () => {
         const colectivo = {
             proyectos: []
         };
 
-        const habilidad = {
-            codigo: "REACT",
-            titulo: "React"
+        const perfil = {
+            nombre: "Frontend"
         };
 
-        colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        habilidadRepository.buscarPorId.mockReturnValue(habilidad);
+        colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+        perfilRepository.buscarPorId.mockResolvedValue(perfil);
 
         proyectoRepository.crear.mockImplementation(
-            proyecto => proyecto
+            async proyecto => proyecto
         );
 
         const request = {
             titulo: "Página web",
             descripcion: "Desarrollo de una página web",
-            unidadCompromiso: "SEMANAL",
-            cantidadHoras: 5,
-            modalidadesColaboracion: [],
             fechaAlta: new Date(),
             fechaCierre: null,
             colectivoId: 10,
-            habilidadesRequeridasIds: [5]
+            perfiles: [5]
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(proyectoRepository.crear)
             .toHaveBeenCalledTimes(1);
 
         expect(resultado.titulo).toBe("Página web");
 
-        expect(resultado.habilidadesRequeridas)
-            .toContain(habilidad);
+        expect(resultado.perfiles)
+            .toContain(perfil);
 
         expect(colectivo.proyectos)
             .toContain(resultado);
+
+        expect(colectivoRepository.actualizar)
+            .toHaveBeenCalledWith(colectivo);
     });
 
-    test("cierra un proyecto existente", () => {
+    test("cierra un proyecto existente", async () => {
         const proyecto = {
             cerrar: jest.fn()
         };
 
-        proyectoRepository.buscarPorId.mockReturnValue(proyecto);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        proyectoRepository.actualizar.mockImplementation(
+            async proyecto => proyecto
+        );
 
-        const resultado = service.cerrar(10);
+        const resultado = await service.cerrar(10);
 
         expect(proyecto.cerrar)
             .toHaveBeenCalledTimes(1);
@@ -127,10 +131,10 @@ describe("ProyectoService", () => {
         expect(resultado).toBe(proyecto);
     });
 
-    test("no permite cerrar un proyecto inexistente", () => {
-        proyectoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite cerrar un proyecto inexistente", async () => {
+        proyectoRepository.buscarPorId.mockResolvedValue(null);
 
-        expect(() => service.cerrar(99))
-            .toThrow(NotFoundError);
+        await expect(service.cerrar(99))
+            .rejects.toThrow(NotFoundError);
     });
 });

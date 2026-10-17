@@ -9,15 +9,15 @@ export class ProyectoService {
         this.perfilRepository = perfilRepository;
     }
 
-    crear(request) {
-        const colectivo = this.colectivoRepository.buscarPorId(request.colectivoId);
+    async crear(request) {
+        const colectivo = await this.colectivoRepository.buscarPorId(request.colectivoId);
         if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${request.colectivoId}`);
 
-        const perfiles = request.perfiles.map((id) => {
-            const perfil = this.perfilRepository.buscarPorId(id);
+        const perfiles = await Promise.all(request.perfiles.map(async (id) => {
+            const perfil = await this.perfilRepository.buscarPorId(id);
             if (!perfil) throw new NotFoundError(`no existe el perfil con id ${id}`);
             return perfil;
-        });
+        }));
 
         const proyecto = new Proyecto(
             request.titulo,
@@ -28,17 +28,20 @@ export class ProyectoService {
             perfiles
         );
 
-        colectivo.proyectos.push(proyecto);
+        const proyectoCreado = await this.proyectoRepository.crear(proyecto);
 
-        return this.proyectoRepository.crear(proyecto);
+        colectivo.proyectos.push(proyectoCreado);
+        await this.colectivoRepository.actualizar(colectivo);
+
+        return proyectoCreado;
     }
 
-    obtenerProyectos() {
-        return this.proyectoRepository.obtenerTodos();
+    async obtenerProyectos() {
+        return await this.proyectoRepository.obtenerTodos();
     }
 
-    cerrar(id) {
-        const proyecto = this.proyectoRepository.buscarPorId(Number(id));
+    async cerrar(id) {
+        const proyecto = await this.proyectoRepository.buscarPorId(id);
 
         if(!proyecto) {
             throw new NotFoundError(`no existe el proyecto con id: ${id}`);
@@ -46,6 +49,6 @@ export class ProyectoService {
 
         proyecto.cerrar();
 
-        return proyecto;
+        return await this.proyectoRepository.actualizar(proyecto);
     }
 }

@@ -37,7 +37,7 @@ const options = {
         HabilidadResumen: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             titulo: { type: 'string', example: 'JavaScript' },
             codigo: { type: 'string', example: 'JS' },
           },
@@ -45,7 +45,7 @@ const options = {
         Habilidad: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             titulo: { type: 'string', example: 'JavaScript' },
             codigo: { type: 'string', example: 'JS' },
             descripcion: { type: 'string', example: 'Conocimientos de JavaScript' },
@@ -64,14 +64,14 @@ const options = {
         ColectivoResumen: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombre: { type: 'string', example: 'ONG Ejemplo' },
           },
         },
         Colectivo: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombre: { type: 'string', example: 'ONG Ejemplo' },
             descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
             tipoColectivo: { type: 'string', example: 'ONG' },
@@ -96,7 +96,7 @@ const options = {
         Proyecto: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             titulo: { type: 'string', example: 'Sitio web institucional' },
             descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
             unidadCompromiso: {
@@ -154,11 +154,11 @@ const options = {
               nullable: true,
               description: 'Debe ser posterior a fechaAlta',
             },
-            colectivoId: { type: 'integer', example: 1 },
+            colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             habilidadesRequeridasIds: {
               type: 'array',
-              items: { type: 'integer' },
-              example: [1, 2],
+              items: { type: 'string' },
+              example: ['665f1c2e8b3a4d0012345678', '665f1c2e8b3a4d0012345679'],
             },
           },
         },
@@ -173,7 +173,7 @@ const options = {
         PersonaColaboradora: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
             nombre: { type: 'string', example: 'Santiago' },
             apellido: { type: 'string', example: 'Barrios' },
@@ -248,8 +248,8 @@ const options = {
             },
             habilidadesIds: {
               type: 'array',
-              items: { type: 'integer' },
-              example: [1, 2],
+              items: { type: 'string' },
+              example: ['665f1c2e8b3a4d0012345678', '665f1c2e8b3a4d0012345679'],
             },
             mediosContacto: {
               type: 'array',
@@ -290,25 +290,25 @@ const options = {
         Colaboracion: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             fechaInscripcion: { type: 'string', format: 'date-time' },
-            personaColaboradoraId: { type: 'string', example: '1' },
-            proyectoId: { type: 'string', example: '1' },
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            proyectoId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
           },
         },
         CrearColaboracionRequest: {
           type: 'object',
           required: ['personaColaboradoraId', 'proyectoId'],
           properties: {
-            personaColaboradoraId: { type: 'string', example: '1' },
-            proyectoId: { type: 'string', example: '1' },
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            proyectoId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
           },
         },
 
         Perfil: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombre: { type: 'string', example: 'Desarrollador Frontend' },
             descripcion: { type: 'string', example: 'Perfil enfocado en desarrollo web' },
             unidadCompromiso: {
@@ -363,13 +363,13 @@ const options = {
             },
             habilidadesRequeridas: {
               type: 'array',
-              items: { type: 'integer' },
-              example: [1, 2],
+              items: { type: 'string' },
+              example: ['665f1c2e8b3a4d0012345678', '665f1c2e8b3a4d0012345679'],
             },
             habilidadesOpcionales: {
               type: 'array',
-              items: { type: 'integer' },
-              example: [3],
+              items: { type: 'string' },
+              example: ['665f1c2e8b3a4d0012345678', '665f1c2e8b3a4d0012345679'],
             },
           },
         },
@@ -378,8 +378,8 @@ const options = {
           type: 'object',
           properties: {
             id: {
-              type: 'integer',
-              example: 1,
+              type: 'string',
+              example: '665f1c2e8b3a4d0012345678',
             },
             fecha: {
               type: 'string',
@@ -400,8 +400,8 @@ const options = {
               type: 'object',
               properties: {
                 id: {
-                  type: 'integer',
-                  example: 1,
+                  type: 'string',
+                  example: '665f1c2e8b3a4d0012345678',
                 },
                 titulo: {
                   type: 'string',
@@ -436,8 +436,8 @@ const options = {
               example: 'Se completó la primera versión del backend',
             },
             proyectoId: {
-              type: 'integer',
-              example: 1,
+              type: 'string',
+              example: '665f1c2e8b3a4d0012345678',
             },
           },
         },

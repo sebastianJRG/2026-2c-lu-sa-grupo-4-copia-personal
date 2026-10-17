@@ -10,12 +10,12 @@ export class PersonaColaboradoraService {
         this.habilidadRepository = habilidadRepository;
     }
 
-    crear(request) {
-        const habilidades = request.habilidadesIds.map((id) => {
-            const habilidad = this.habilidadRepository.buscarPorId(id);
+    async crear(request) {
+        const habilidades = await Promise.all(request.habilidadesIds.map(async (id) => {
+            const habilidad = await this.habilidadRepository.buscarPorId(id);
             if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
             return habilidad;
-        });
+        }));
 
         const cuentas = request.cuentas.map(
             (cuenta) => new Cuenta(cuenta.nombreUsuario, cuenta.tipoCuenta),
@@ -37,11 +37,11 @@ export class PersonaColaboradoraService {
             request.aceptaMensajeriaInterna
         );
 
-        return this.personaColaboradoraRepository.crear(personaColaboradora);
+        return await this.personaColaboradoraRepository.crear(personaColaboradora);
     }
 
-    obtenerPersonasColaboradoras() {
-        return this.personaColaboradoraRepository.obtenerTodos();
+    async obtenerPersonasColaboradoras() {
+        return await this.personaColaboradoraRepository.obtenerTodos();
     }
 
     agregarColaboracion(colaboracion) {

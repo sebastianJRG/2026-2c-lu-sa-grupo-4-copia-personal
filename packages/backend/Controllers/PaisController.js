@@ -6,11 +6,11 @@ export class PaisController {
         this.paisService = paisService;
     }
 
-    crearPais = (req, res, next) => {
+    crearPais = async (req, res, next) => {
         try {
             const request = new CrearPaisRequest(req.body ?? {});
 
-            const paisCreado = this.paisService.crear(request);
+            const paisCreado = await this.paisService.crear(request);
 
             return res.status(201).json({
                 id: paisCreado.id,
@@ -21,10 +21,10 @@ export class PaisController {
         }
     }
 
-    obtenerPaises = (req, res, next) => {
+    obtenerPaises = async (req, res, next) => {
         try {
             return res.status(200).json({
-                data: this.paisService.obtenerPaises()
+                data: await this.paisService.obtenerPaises()
             });
         } catch (error) {
             return next(error);

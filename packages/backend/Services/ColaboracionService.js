@@ -9,18 +9,17 @@ export class ColaboracionService {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
-    crear(request) {
+    async crear(request) {
 
-        const personaId = Number(request.personaColaboradoraId);
-        const proyectoId = Number(request.proyectoId);
-
-        const colaboradorExistente = this.personaColaboradoraRepository.buscarPorId(personaId)
+        const colaboradorExistente = await this.personaColaboradoraRepository.buscarPorId(request.personaColaboradoraId)
         if (!colaboradorExistente) throw new NotFoundError(`no existe colaborador con id ${request.personaColaboradoraId}`);
 
-        const proyectoExistente = this.proyectoRepository.buscarPorId(proyectoId)
+        const proyectoExistente = await this.proyectoRepository.buscarPorId(request.proyectoId)
         if (!proyectoExistente) throw new NotFoundError(`no existe proyecto con id ${request.proyectoId}`);
 
-        const habilidadRequerida = proyectoExistente.habilidadesRequeridas.some(habRequerida =>
+        const habilidadesRequeridas = proyectoExistente.perfiles.flatMap(perfil => perfil.habilidadesRequeridas);
+
+        const habilidadRequerida = habilidadesRequeridas.some(habRequerida =>
             colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
         );
         if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
@@ -30,15 +29,18 @@ export class ColaboracionService {
             request.proyectoId
         )
 
-        const resultado = this.colaboracionRepository.crear(colaboracion);
+        const resultado = await this.colaboracionRepository.crear(colaboracion);
 
         colaboradorExistente.agregarColaboracion(resultado);
         proyectoExistente.agregarColaboracion(resultado);
-        
+
+        await this.personaColaboradoraRepository.actualizar(colaboradorExistente);
+        await this.proyectoRepository.actualizar(proyectoExistente);
+
         return resultado;
     }
 
-    obtenerColaboraciones() {
-        return this.colaboracionRepository.obtenerTodos();
+    async obtenerColaboraciones() {
+        return await this.colaboracionRepository.obtenerTodos();
     }
 }

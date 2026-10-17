@@ -7,8 +7,8 @@ export class HabilidadService {
         this.habilidadRepository = habilidadRepository;
     }
 
-    crear(request) {
-        if (this.habilidadRepository.buscarPorCodigo(request.codigo)) {
+    async crear(request) {
+        if (await this.habilidadRepository.buscarPorCodigo(request.codigo)) {
             throw new ConflictError(`ya existe una habilidad con el codigo ${request.codigo}`);
         }
 
@@ -18,10 +18,10 @@ export class HabilidadService {
             request.descripcion,
         );
 
-        return this.habilidadRepository.crear(habilidad);
+        return await this.habilidadRepository.crear(habilidad);
     }
 
-    obtenerHabilidades() {
-        return this.habilidadRepository.obtenerTodos();
+    async obtenerHabilidades() {
+        return await this.habilidadRepository.obtenerTodos();
     }
 }
