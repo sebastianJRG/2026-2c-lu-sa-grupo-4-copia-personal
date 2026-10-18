@@ -3,6 +3,7 @@ import { BadRequestError } from "../errors/AppError.js";
 import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 
 const notificacionSchema = z.object({
+    personaColaboradoraId: campoTextoRequerido("personaColaboradoraId"),
     colectivoId: campoTextoRequerido("colectivoId"),
     perfilId: campoTextoRequerido("perfilId").optional(),
     contenido: campoTextoRequerido("contenido"),

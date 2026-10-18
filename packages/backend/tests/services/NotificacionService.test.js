@@ -51,7 +51,7 @@ describe("NotificacionService", () => {
             const persona = crearPersona(true);
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
 
-            const resultado = await service.enviar("pc5", { colectivoId: "c1", perfilId: "p2", contenido: "Hola" });
+            const resultado = await service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", perfilId: "p2", contenido: "Hola" });
 
             expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith("pc5");
             expect(colectivoRepository.buscarPorId).toHaveBeenCalledWith("c1");
@@ -75,7 +75,7 @@ describe("NotificacionService", () => {
         test("el perfil es opcional", async () => {
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(crearPersona(true));
 
-            const resultado = await service.enviar("pc5", { colectivoId: "c1", contenido: "Hola" });
+            const resultado = await service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", contenido: "Hola" });
 
             expect(perfilRepository.buscarPorId).not.toHaveBeenCalled();
             expect(resultado.perfil).toBeNull();
@@ -85,7 +85,7 @@ describe("NotificacionService", () => {
             const persona = crearPersona(false);
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
 
-            await expect(service.enviar("pc5", { colectivoId: "c1", contenido: "Hola" }))
+            await expect(service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", contenido: "Hola" }))
                 .rejects.toThrow(UnprocessableEntityError);
             expect(notificacionRepository.crear).not.toHaveBeenCalled();
             expect(personaColaboradoraRepository.actualizar).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe("NotificacionService", () => {
         test("falla si la persona destinataria no existe", async () => {
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
 
-            await expect(service.enviar("noexiste", { colectivoId: "c1", contenido: "Hola" }))
+            await expect(service.enviar({ personaColaboradoraId: "noexiste", colectivoId: "c1", contenido: "Hola" }))
                 .rejects.toThrow(NotFoundError);
             expect(notificacionRepository.crear).not.toHaveBeenCalled();
         });
@@ -106,7 +106,7 @@ describe("NotificacionService", () => {
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(crearPersona(true));
             colectivoRepository.buscarPorId.mockResolvedValue(null);
 
-            await expect(service.enviar("pc5", { colectivoId: "noexiste", contenido: "Hola" }))
+            await expect(service.enviar({ personaColaboradoraId: "pc5", colectivoId: "noexiste", contenido: "Hola" }))
                 .rejects.toThrow(NotFoundError);
             expect(notificacionRepository.crear).not.toHaveBeenCalled();
         });
@@ -115,7 +115,7 @@ describe("NotificacionService", () => {
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(crearPersona(true));
             perfilRepository.buscarPorId.mockResolvedValue(null);
 
-            await expect(service.enviar("pc5", { colectivoId: "c1", perfilId: "noexiste", contenido: "Hola" }))
+            await expect(service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", perfilId: "noexiste", contenido: "Hola" }))
                 .rejects.toThrow(NotFoundError);
             expect(notificacionRepository.crear).not.toHaveBeenCalled();
         });

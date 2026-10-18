@@ -10,8 +10,8 @@ export class NotificacionService {
         this.perfilRepository = perfilRepository;
     }
 
-    async enviar(personaColaboradoraId, request) {
-        const personaColaboradora = await this.buscarPersonaColaboradora(personaColaboradoraId);
+    async enviar(request) {
+        const personaColaboradora = await this.buscarPersonaColaboradora(request.personaColaboradoraId);
 
         const colectivo = await this.colectivoRepository.buscarPorId(request.colectivoId);
         if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${request.colectivoId}`);
@@ -23,7 +23,7 @@ export class NotificacionService {
         }
 
         if (!personaColaboradora.puedeSerContactada()) {
-            throw new UnprocessableEntityError(`la persona colaboradora con id ${personaColaboradoraId} no acepta ser contactada por mensajeria interna`);
+            throw new UnprocessableEntityError(`la persona colaboradora con id ${request.personaColaboradoraId} no acepta ser contactada por mensajeria interna`);
         }
 
         const notificacion = await this.notificacionRepository.crear(

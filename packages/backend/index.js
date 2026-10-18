@@ -45,6 +45,7 @@ import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
+import { notificacionRoutes } from "./routes/notificacionRoutes.js";
 import { colectivoRoutes } from "./routes/colectivoRoutes.js";
 import { habilidadRoutes } from "./routes/habilidadRoutes.js";
 import { proyectoRoutes } from "./routes/proyectoRoutes.js";
@@ -181,10 +182,11 @@ app.use("/colectivo", colectivoRoutes(colectivoController));
 app.use("/proyecto", proyectoRoutes(proyectoController));
 app.use(
   "/persona-colaboradora",
-  personaColaboradoraRoutes(personaColaboradoraController, notificacionController),
+  personaColaboradoraRoutes(personaColaboradoraController),
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 app.use("/perfil", perfilRoutes(perfilController));
+app.use("/notificaciones", notificacionRoutes(notificacionController));
 app.use("/hito", hitoRoutes(hitoController));
 
 app.use(notFoundHandler)

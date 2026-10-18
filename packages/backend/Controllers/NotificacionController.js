@@ -1,4 +1,5 @@
 import { CrearNotificacionRequest } from "../Dto/crearNotificacionRequest.js";
+import { ObtenerNotificacionesRequest } from "../Dto/obtenerNotificacionesRequest.js";
 
 const toResponse = (notificacion) => ({
     id: notificacion.id,
@@ -28,7 +29,7 @@ export class NotificacionController {
         try {
             const request = new CrearNotificacionRequest(req.body ?? {});
 
-            const notificacion = await this.notificacionService.enviar(req.params.id, request);
+            const notificacion = await this.notificacionService.enviar(request);
 
             return res.status(201).json(toResponse(notificacion));
         } catch (error) {
@@ -38,7 +39,9 @@ export class NotificacionController {
 
     obtenerNotificaciones = async (req, res, next) => {
         try {
-            const notificaciones = await this.notificacionService.obtenerRecibidas(req.params.id);
+            const filtro = new ObtenerNotificacionesRequest(req.query ?? {});
+
+            const notificaciones = await this.notificacionService.obtenerRecibidas(filtro.personaColaboradoraId);
 
             return res.status(200).json({ data: notificaciones.map(toResponse) });
         } catch (error) {

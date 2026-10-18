@@ -431,8 +431,9 @@ const options = {
         },
         CrearNotificacionRequest: {
           type: 'object',
-          required: ['colectivoId', 'contenido'],
+          required: ['personaColaboradoraId', 'colectivoId', 'contenido'],
           properties: {
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Persona colaboradora destinataria' },
             colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Colectivo que envía la notificación' },
             perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Perfil por el cual se contacta (opcional)' },
             contenido: { type: 'string', example: 'Hola! Vimos tu perfil y nos interesa que sumes al proyecto.' },
