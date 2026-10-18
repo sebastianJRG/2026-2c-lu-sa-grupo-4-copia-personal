@@ -4,9 +4,10 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export class PersonaColaboradoraService {
 
-    constructor(personaColaboradoraRepository, habilidadRepository) {
+    constructor(personaColaboradoraRepository, habilidadRepository, proyectoRepository) {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
         this.habilidadRepository = habilidadRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
     crear(request) {
@@ -39,5 +40,14 @@ export class PersonaColaboradoraService {
 
     agregarColaboracion(colaboracion) {
         
+    }
+
+    obtenerProyectosCompatibles(personaColaboradoraId) {
+        const persona = this.personaColaboradoraRepository.buscarPorId(Number(personaColaboradoraId));
+        if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${personaColaboradoraId}`);
+
+        return this.proyectoRepository.obtenerTodos()
+            .filter((proyecto) => proyecto.esCompatibleCon(persona))
+            .map((proyecto) => ({ proyecto, perfilesCompatibles: proyecto.perfilesCompatiblesCon(persona) }));
     }
 }

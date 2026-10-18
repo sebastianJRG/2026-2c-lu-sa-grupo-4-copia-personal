@@ -1,26 +1,35 @@
 import { jest } from "@jest/globals";
-import { PersonaColaboradoraService } from "../../services/PersonaColaboradoraService.js";
+import { PersonaColaboradoraService } from "../../Services/PersonaColaboradoraService.js";
 import { NotFoundError } from "../../errors/AppError.js";
 import { Cuenta } from "../../Models/cuenta.js";
+import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
+import { Proyecto } from "../../Models/proyecto.js";
 
 describe("PersonaColaboradoraService", () => {
     let personaColaboradoraRepository;
     let habilidadRepository;
+    let proyectoRepository;
     let service;
 
     beforeEach(() => {
         personaColaboradoraRepository = {
             crear: jest.fn(),
-            obtenerTodos: jest.fn()
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn()
         };
 
         habilidadRepository = {
             buscarPorId: jest.fn()
         };
 
+        proyectoRepository = {
+            obtenerTodos: jest.fn()
+        };
+
         service = new PersonaColaboradoraService(
             personaColaboradoraRepository,
-            habilidadRepository
+            habilidadRepository,
+            proyectoRepository
         );
     });
 
@@ -110,5 +119,42 @@ describe("PersonaColaboradoraService", () => {
 
         expect(personaColaboradoraRepository.crear)
             .not.toHaveBeenCalled();
+    });
+
+    describe("obtenerProyectosCompatibles", () => {
+        const react = { id: 1, codigo: "REACT" };
+        const node = { id: 2, codigo: "NODE" };
+        const perfilFront = { id: 1, nombre: "Frontend", habilidadesRequeridas: [react] };
+        const perfilFullstack = { id: 2, nombre: "Fullstack", habilidadesRequeridas: [react, node] };
+        const colectivo = { id: 1, nombre: "ONG" };
+
+        const crearProyecto = (id, perfiles) => {
+            const proyecto = new Proyecto("titulo", "descripcion", new Date(), null, colectivo, perfiles);
+            proyecto.id = id;
+            return proyecto;
+        };
+
+        test("falla si la persona colaboradora no existe", () => {
+            personaColaboradoraRepository.buscarPorId.mockReturnValue(null);
+
+            expect(() => service.obtenerProyectosCompatibles("99"))
+                .toThrow(NotFoundError);
+        });
+
+        test("devuelve los proyectos abiertos con al menos un perfil compatible y cuales perfiles lo son", () => {
+            const persona = new PersonaColaboradora("dev", "Juan", "Perez", "OTHERS", "", [], [react]);
+            const compatible = crearProyecto(1, [perfilFront, perfilFullstack]);
+            const incompatible = crearProyecto(2, [perfilFullstack]);
+            const cerrado = crearProyecto(3, [perfilFront]);
+            cerrado.cerrar();
+
+            personaColaboradoraRepository.buscarPorId.mockReturnValue(persona);
+            proyectoRepository.obtenerTodos.mockReturnValue([compatible, incompatible, cerrado]);
+
+            const resultado = service.obtenerProyectosCompatibles("1");
+
+            expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith(1);
+            expect(resultado).toEqual([{ proyecto: compatible, perfilesCompatibles: [perfilFront] }]);
+        });
     });
 });

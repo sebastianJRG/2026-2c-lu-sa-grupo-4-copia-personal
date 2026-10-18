@@ -43,4 +43,12 @@ export class Proyecto {
         return this;
     }
 
+    perfilesCompatiblesCon(personaColaboradora) {
+        return this.perfiles.filter((perfil) => personaColaboradora.cumplePerfil(perfil));
+    }
+
+    esCompatibleCon(personaColaboradora) {
+        return !this.estaCerrado() && this.perfilesCompatiblesCon(personaColaboradora).length > 0;
+    }
+
 }

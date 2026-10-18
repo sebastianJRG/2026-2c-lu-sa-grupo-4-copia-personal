@@ -12,6 +12,7 @@ import { PaisRepository } from "./Repositories/PaisRepository.js";
 import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
 import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 import { PerfilRepository } from "./Repositories/PerfilRepository.js";
+import { NotificacionRepository } from "./Repositories/NotificacionRepository.js";
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
@@ -22,6 +23,7 @@ import { PaisService } from "./Services/PaisService.js";
 import { ProvinciaService } from "./Services/ProvinciaService.js";
 import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 import { PerfilService } from "./Services/PerfilService.js";
+import { NotificacionService } from "./Services/NotificacionService.js";
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
@@ -32,9 +34,10 @@ import { PaisController } from "./Controllers/PaisController.js";
 import { ProvinciaController } from "./Controllers/ProvinciaController.js";
 import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 import { PerfilController } from "./Controllers/PerfilController.js";
+import { NotificacionController } from "./Controllers/NotificacionController.js";
 
-import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
-import { errorLogger } from "./middlewares/ErrorLogger.js";
+import { notFoundHandler } from "./middlewares/notFoundHandler.js";
+import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
@@ -107,6 +110,7 @@ const paisRepository = new PaisRepository();
 const provinciaRepository = new ProvinciaRepository();
 const tipoColectivoRepository = new TipoColectivoRepository();
 const perfilRepository = new PerfilRepository();
+const notificacionRepository = new NotificacionRepository();
 
 const habilidadService = new HabilidadService(habilidadRepository);
 const paisService = new PaisService(paisRepository);
@@ -126,6 +130,7 @@ const proyectoService = new ProyectoService(
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,
   habilidadRepository,
+  proyectoRepository,
 );
 const colaboracionService = new ColaboracionService(
   proyectoRepository,
@@ -135,6 +140,13 @@ const colaboracionService = new ColaboracionService(
 const perfilService = new PerfilService(
   perfilRepository,
   habilidadRepository,
+  personaColaboradoraRepository,
+);
+const notificacionService = new NotificacionService(
+  notificacionRepository,
+  personaColaboradoraRepository,
+  colectivoRepository,
+  perfilRepository,
 );
 
 const habilidadController = new HabilidadController(habilidadService);
@@ -148,6 +160,7 @@ const personaColaboradoraController = new PersonaColaboradoraController(
 );
 const colaboracionController = new ColaboracionController(colaboracionService);
 const perfilController = new PerfilController(perfilService);
+const notificacionController = new NotificacionController(notificacionService);
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
@@ -157,7 +170,7 @@ app.use("/colectivo", colectivoRoutes(colectivoController));
 app.use("/proyecto", proyectoRoutes(proyectoController));
 app.use(
   "/persona-colaboradora",
-  personaColaboradoraRoutes(personaColaboradoraController),
+  personaColaboradoraRoutes(personaColaboradoraController, notificacionController),
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 app.use("/perfil", perfilRoutes(perfilController));

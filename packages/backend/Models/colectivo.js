@@ -7,5 +7,11 @@ export class Colectivo {
         this.provincia = provincia;
         this.ciudad = ciudad;
         this.proyectos = [];
+        this.notificacionesEnviadas = [];
+    }
+
+    registrarNotificacionEnviada(notificacion) {
+        this.notificacionesEnviadas.push(notificacion);
+        return this;
     }
 }

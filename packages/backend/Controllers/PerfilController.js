@@ -65,4 +65,29 @@ export class PerfilController {
             return next(error)
         }
     }
+
+    obtenerColaboradoresCompatibles = (req, res, next) => {
+        try {
+            const colaboradores = this.perfilService.obtenerColaboradoresCompatibles(req.params.id);
+
+            const data = colaboradores.map((persona) => ({
+                id: persona.id,
+                nombreFantasia: persona.nombreFantasia,
+                nombre: persona.nombre,
+                apellido: persona.apellido,
+                pronombres: persona.pronombres,
+                presentacion: persona.presentacion,
+                aceptaMensajeriaInterna: persona.puedeSerContactada(),
+                habilidades: persona.habilidades.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                })),
+            }));
+
+            return res.status(200).json({ data });
+        } catch (error) {
+            return next(error)
+        }
+    }
 }

@@ -8,10 +8,28 @@ export class PersonaColaboradora {
         this.cuentas = cuentas;
         this.habilidades = habilidades;
         this.colaboraciones = [];
+        this.notificacionesRecibidas = [];
     }
 
     agregarColaboracion(colaboracion) {
         this.colaboraciones.push(colaboracion);
+        return this;
+    }
+
+    tieneHabilidad(habilidad) {
+        return this.habilidades.some((propia) => propia.codigo === habilidad.codigo);
+    }
+
+    cumplePerfil(perfil) {
+        return perfil.habilidadesRequeridas.every((habilidad) => this.tieneHabilidad(habilidad));
+    }
+
+    puedeSerContactada() {
+        return this.aceptaMensajeriaInterna === true;
+    }
+
+    recibirNotificacion(notificacion) {
+        this.notificacionesRecibidas.push(notificacion);
         return this;
     }
 }
