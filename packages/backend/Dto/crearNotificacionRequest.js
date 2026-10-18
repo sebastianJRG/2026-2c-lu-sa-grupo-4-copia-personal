@@ -3,10 +3,8 @@ import { BadRequestError } from "../errors/AppError.js";
 import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 
 const notificacionSchema = z.object({
-    colectivoId: z.number({
-        error: (iss) => iss.input === undefined ? "colectivoId es requerido" : "colectivoId debe ser un numero"
-    }),
-    perfilId: z.number("perfilId debe ser un numero").optional(),
+    colectivoId: campoTextoRequerido("colectivoId"),
+    perfilId: campoTextoRequerido("perfilId").optional(),
     contenido: campoTextoRequerido("contenido"),
 }).strict()
 

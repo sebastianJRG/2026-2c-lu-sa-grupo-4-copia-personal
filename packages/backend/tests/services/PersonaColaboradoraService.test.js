@@ -128,7 +128,7 @@ describe("PersonaColaboradoraService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea una persona colaboradora con sus medios de contacto", () => {
+    test("crea una persona colaboradora con sus medios de contacto", async () => {
         const habilidad = {
             codigo: "NODE",
             titulo: "Node.js"
@@ -161,7 +161,7 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: true
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado.mediosContacto).toHaveLength(2);
 
@@ -181,7 +181,7 @@ describe("PersonaColaboradoraService", () => {
             .toHaveBeenCalledTimes(1);
     });
 
-    test("permite crear una persona colaboradora sin medios de contacto", () => {
+    test("permite crear una persona colaboradora sin medios de contacto", async () => {
         personaColaboradoraRepository.crear.mockImplementation(
             persona => persona
         );
@@ -198,7 +198,7 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: false
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado.mediosContacto)
             .toEqual([]);
@@ -211,11 +211,11 @@ describe("PersonaColaboradoraService", () => {
     });
 
     describe("obtenerProyectosCompatibles", () => {
-        const react = { id: 1, codigo: "REACT" };
-        const node = { id: 2, codigo: "NODE" };
-        const perfilFront = { id: 1, nombre: "Frontend", habilidadesRequeridas: [react] };
-        const perfilFullstack = { id: 2, nombre: "Fullstack", habilidadesRequeridas: [react, node] };
-        const colectivo = { id: 1, nombre: "ONG" };
+        const react = { id: "h1", codigo: "REACT" };
+        const node = { id: "h2", codigo: "NODE" };
+        const perfilFront = { id: "p1", nombre: "Frontend", habilidadesRequeridas: [react] };
+        const perfilFullstack = { id: "p2", nombre: "Fullstack", habilidadesRequeridas: [react, node] };
+        const colectivo = { id: "c1", nombre: "ONG" };
 
         const crearProyecto = (id, perfiles) => {
             const proyecto = new Proyecto("titulo", "descripcion", new Date(), null, colectivo, perfiles);
@@ -223,26 +223,27 @@ describe("PersonaColaboradoraService", () => {
             return proyecto;
         };
 
-        test("falla si la persona colaboradora no existe", () => {
-            personaColaboradoraRepository.buscarPorId.mockReturnValue(null);
+        test("falla si la persona colaboradora no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
 
-            expect(() => service.obtenerProyectosCompatibles("99"))
-                .toThrow(NotFoundError);
+            await expect(service.obtenerProyectosCompatibles("noexiste"))
+                .rejects.toThrow(NotFoundError);
+            expect(proyectoRepository.obtenerTodos).not.toHaveBeenCalled();
         });
 
-        test("devuelve los proyectos abiertos con al menos un perfil compatible y cuales perfiles lo son", () => {
+        test("devuelve los proyectos abiertos con al menos un perfil compatible y cuales perfiles lo son", async () => {
             const persona = new PersonaColaboradora("dev", "Juan", "Perez", "OTHERS", "", [], [react]);
-            const compatible = crearProyecto(1, [perfilFront, perfilFullstack]);
-            const incompatible = crearProyecto(2, [perfilFullstack]);
-            const cerrado = crearProyecto(3, [perfilFront]);
+            const compatible = crearProyecto("py1", [perfilFront, perfilFullstack]);
+            const incompatible = crearProyecto("py2", [perfilFullstack]);
+            const cerrado = crearProyecto("py3", [perfilFront]);
             cerrado.cerrar();
 
-            personaColaboradoraRepository.buscarPorId.mockReturnValue(persona);
-            proyectoRepository.obtenerTodos.mockReturnValue([compatible, incompatible, cerrado]);
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+            proyectoRepository.obtenerTodos.mockResolvedValue([compatible, incompatible, cerrado]);
 
-            const resultado = service.obtenerProyectosCompatibles("1");
+            const resultado = await service.obtenerProyectosCompatibles("pc1");
 
-            expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith(1);
+            expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith("pc1");
             expect(resultado).toEqual([{ proyecto: compatible, perfilesCompatibles: [perfilFront] }]);
         });
     });

@@ -66,9 +66,9 @@ export class PerfilController {
         }
     }
 
-    obtenerColaboradoresCompatibles = (req, res, next) => {
+    obtenerColaboradoresCompatibles = async (req, res, next) => {
         try {
-            const colaboradores = this.perfilService.obtenerColaboradoresCompatibles(req.params.id);
+            const colaboradores = await this.perfilService.obtenerColaboradoresCompatibles(req.params.id);
 
             const data = colaboradores.map((persona) => ({
                 id: persona.id,

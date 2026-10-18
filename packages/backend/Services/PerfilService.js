@@ -40,11 +40,11 @@ export class PerfilService {
         return await this.perfilRepository.obtenerTodos();
     }
 
-    obtenerColaboradoresCompatibles(perfilId) {
-        const perfil = this.perfilRepository.buscarPorId(Number(perfilId));
+    async obtenerColaboradoresCompatibles(perfilId) {
+        const perfil = await this.perfilRepository.buscarPorId(perfilId);
         if (!perfil) throw new NotFoundError(`no existe el perfil con id ${perfilId}`);
 
-        return this.personaColaboradoraRepository.obtenerTodos()
-            .filter((persona) => persona.cumplePerfil(perfil));
+        const personasColaboradoras = await this.personaColaboradoraRepository.obtenerTodos();
+        return personasColaboradoras.filter((persona) => persona.cumplePerfil(perfil));
     }
 }

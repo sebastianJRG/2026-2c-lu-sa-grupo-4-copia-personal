@@ -70,9 +70,9 @@ export class PersonaColaboradoraController {
         }
     }
 
-    obtenerProyectosCompatibles = (req, res, next) => {
+    obtenerProyectosCompatibles = async (req, res, next) => {
         try {
-            const resultados = this.personaColaboradoraService.obtenerProyectosCompatibles(req.params.id);
+            const resultados = await this.personaColaboradoraService.obtenerProyectosCompatibles(req.params.id);
 
             const data = resultados.map(({ proyecto, perfilesCompatibles }) => ({
                 id: proyecto.id,

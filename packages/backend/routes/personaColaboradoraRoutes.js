@@ -65,7 +65,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *         description: Id de la persona colaboradora
  *     responses:
  *       200:
@@ -97,7 +97,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *         description: Id de la persona colaboradora
  *     responses:
  *       200:
@@ -126,7 +126,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *         description: Id de la persona colaboradora destinataria
  *     requestBody:
  *       required: true

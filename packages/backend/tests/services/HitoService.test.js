@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { HitoService } from "../../services/HitoService.js";
+import { HitoService } from "../../Services/HitoService.js";
 import { Hito } from "../../Models/hito.js";
 import { NotFoundError } from "../../errors/AppError.js";
 

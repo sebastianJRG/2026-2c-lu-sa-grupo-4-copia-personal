@@ -1,10 +1,9 @@
 import mongoose from "mongoose";
 import { PersonaColaboradora } from "../Models/personaColaboradora.js";
 import { Cuenta } from "../Models/cuenta.js";
-import { MedioContacto } from "../Models/medioContacto.js";
 import { Pronombres } from "../Models/pronombres.js";
 import { TipoCuenta } from "../Models/tipoCuenta.js";
-import { TipoMedioContacto } from "../Models/tipoMedioContacto.js";
+import { medioContactoSchema } from "./medioContacto.js";
 import "./habilidad.js";
 import "./colaboracion.js";
 
@@ -14,13 +13,6 @@ const cuentaSchema = new mongoose.Schema({
 }, { _id: false, id: false });
 
 cuentaSchema.loadClass(Cuenta);
-
-const medioContactoSchema = new mongoose.Schema({
-    tipo: { type: String, enum: Object.values(TipoMedioContacto), required: true },
-    valor: { type: String, required: true },
-}, { _id: false, id: false });
-
-medioContactoSchema.loadClass(MedioContacto);
 
 const personaColaboradoraSchema = new mongoose.Schema({
     nombreFantasia: String,
@@ -33,6 +25,7 @@ const personaColaboradoraSchema = new mongoose.Schema({
     mediosContacto: [medioContactoSchema],
     aceptaMensajeriaInterna: { type: Boolean, default: false },
     colaboraciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Colaboracion" }],
+    notificacionesRecibidas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
 });
 
 personaColaboradoraSchema.loadClass(PersonaColaboradora);

@@ -49,11 +49,12 @@ export class PersonaColaboradoraService {
         
     }
 
-    obtenerProyectosCompatibles(personaColaboradoraId) {
-        const persona = this.personaColaboradoraRepository.buscarPorId(Number(personaColaboradoraId));
+    async obtenerProyectosCompatibles(personaColaboradoraId) {
+        const persona = await this.personaColaboradoraRepository.buscarPorId(personaColaboradoraId);
         if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${personaColaboradoraId}`);
 
-        return this.proyectoRepository.obtenerTodos()
+        const proyectos = await this.proyectoRepository.obtenerTodos();
+        return proyectos
             .filter((proyecto) => proyecto.esCompatibleCon(persona))
             .map((proyecto) => ({ proyecto, perfilesCompatibles: proyecto.perfilesCompatiblesCon(persona) }));
     }

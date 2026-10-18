@@ -24,11 +24,11 @@ export class NotificacionController {
         this.notificacionService = notificacionService;
     }
 
-    enviarNotificacion = (req, res, next) => {
+    enviarNotificacion = async (req, res, next) => {
         try {
             const request = new CrearNotificacionRequest(req.body ?? {});
 
-            const notificacion = this.notificacionService.enviar(req.params.id, request);
+            const notificacion = await this.notificacionService.enviar(req.params.id, request);
 
             return res.status(201).json(toResponse(notificacion));
         } catch (error) {
@@ -36,9 +36,9 @@ export class NotificacionController {
         }
     }
 
-    obtenerNotificaciones = (req, res, next) => {
+    obtenerNotificaciones = async (req, res, next) => {
         try {
-            const notificaciones = this.notificacionService.obtenerRecibidas(req.params.id);
+            const notificaciones = await this.notificacionService.obtenerRecibidas(req.params.id);
 
             return res.status(200).json({ data: notificaciones.map(toResponse) });
         } catch (error) {

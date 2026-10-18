@@ -18,28 +18,28 @@ describe("PerfilService", () => {
     });
 
     describe("obtenerColaboradoresCompatibles", () => {
-        const react = { id: 1, codigo: "REACT" };
-        const node = { id: 2, codigo: "NODE" };
+        const react = { id: "h1", codigo: "REACT" };
+        const node = { id: "h2", codigo: "NODE" };
 
-        test("falla si el perfil no existe", () => {
-            perfilRepository.buscarPorId.mockReturnValue(null);
+        test("falla si el perfil no existe", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue(null);
 
-            expect(() => service.obtenerColaboradoresCompatibles("99"))
-                .toThrow(NotFoundError);
+            await expect(service.obtenerColaboradoresCompatibles("noexiste"))
+                .rejects.toThrow(NotFoundError);
             expect(personaColaboradoraRepository.obtenerTodos).not.toHaveBeenCalled();
         });
 
-        test("devuelve solo las personas con todas las habilidades requeridas", () => {
-            const perfil = { id: 1, habilidadesRequeridas: [react, node], habilidadesOpcionales: [] };
+        test("devuelve solo las personas con todas las habilidades requeridas", async () => {
+            const perfil = { id: "p1", habilidadesRequeridas: [react, node], habilidadesOpcionales: [] };
             const completa = new PersonaColaboradora("a", "Ana", "Gomez", "OTHERS", "", [], [react, node]);
             const incompleta = new PersonaColaboradora("b", "Beto", "Diaz", "OTHERS", "", [], [react]);
 
-            perfilRepository.buscarPorId.mockReturnValue(perfil);
-            personaColaboradoraRepository.obtenerTodos.mockReturnValue([completa, incompleta]);
+            perfilRepository.buscarPorId.mockResolvedValue(perfil);
+            personaColaboradoraRepository.obtenerTodos.mockResolvedValue([completa, incompleta]);
 
-            const resultado = service.obtenerColaboradoresCompatibles("1");
+            const resultado = await service.obtenerColaboradoresCompatibles("p1");
 
-            expect(perfilRepository.buscarPorId).toHaveBeenCalledWith(1);
+            expect(perfilRepository.buscarPorId).toHaveBeenCalledWith("p1");
             expect(resultado).toEqual([completa]);
         });
     });

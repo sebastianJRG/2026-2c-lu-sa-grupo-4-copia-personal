@@ -339,7 +339,7 @@ const options = {
         ColaboradorCompatible: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
             nombre: { type: 'string', example: 'Santiago' },
             apellido: { type: 'string', example: 'Barrios' },
@@ -355,14 +355,14 @@ const options = {
         PerfilResumen: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombre: { type: 'string', example: 'Desarrollador Frontend' },
           },
         },
         PerfilCompatible: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombre: { type: 'string', example: 'Desarrollador Frontend' },
             descripcion: { type: 'string', example: 'Perfil enfocado en desarrollo web' },
             unidadCompromiso: {
@@ -384,7 +384,7 @@ const options = {
         ProyectoCompatible: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             titulo: { type: 'string', example: 'Sitio web institucional' },
             descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
             estado: { type: 'string', enum: ['PUBLICADO', 'CERRADO'], example: 'PUBLICADO' },
@@ -399,14 +399,14 @@ const options = {
         Notificacion: {
           type: 'object',
           properties: {
-            id: { type: 'integer', example: 1 },
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             fecha: { type: 'string', format: 'date-time' },
             contenido: { type: 'string', example: 'Hola! Vimos tu perfil y nos interesa que sumes al proyecto.' },
             colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
             personaColaboradora: {
               type: 'object',
               properties: {
-                id: { type: 'integer', example: 1 },
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
                 nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
                 nombre: { type: 'string', example: 'Santiago' },
                 apellido: { type: 'string', example: 'Barrios' },
@@ -433,8 +433,8 @@ const options = {
           type: 'object',
           required: ['colectivoId', 'contenido'],
           properties: {
-            colectivoId: { type: 'integer', example: 1, description: 'Colectivo que envía la notificación' },
-            perfilId: { type: 'integer', example: 1, description: 'Perfil por el cual se contacta (opcional)' },
+            colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Colectivo que envía la notificación' },
+            perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Perfil por el cual se contacta (opcional)' },
             contenido: { type: 'string', example: 'Hola! Vimos tu perfil y nos interesa que sumes al proyecto.' },
           },
         },
