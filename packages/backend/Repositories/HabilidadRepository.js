@@ -1,8 +1,13 @@
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
+import { HabilidadModelo } from "../Schemas/habilidad.js";
+import { MongoRepositorio } from "./MongoRepositorio.js";
 
-export class HabilidadRepository extends RepositorioEnMemoria {
+export class HabilidadRepository extends MongoRepositorio {
 
-    buscarPorCodigo(codigo) {
-        return this.elementos.find((habilidad) => habilidad.codigo === codigo) ?? null;
+    constructor() {
+        super(HabilidadModelo);
+    }
+
+    async buscarPorCodigo(codigo) {
+        return this.buscarUno({ codigo });
     }
 }

@@ -1,21 +1,26 @@
 import { Pais } from "../Models/pais.js";
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
+import { PaisModelo } from "../Schemas/pais.js";
+import { MongoRepositorio } from "./MongoRepositorio.js";
 
-export class PaisRepository extends RepositorioEnMemoria {
+export class PaisRepository extends MongoRepositorio {
 
     constructor() {
-        super();
-    
+        super(PaisModelo);
+    }
+
+    async sembrar() {
         // Países de ejemplo
-        this.crear(new Pais("ARGENTINA"));
-        this.crear(new Pais("BRASIL"));
-        this.crear(new Pais("URUGUAY"));
-        this.crear(new Pais("CHILE"));
-        this.crear(new Pais("PARAGUAY"));
-        this.crear(new Pais("BOLIVIA"));
-        this.crear(new Pais("PERU"));
-        this.crear(new Pais("COLOMBIA"));
-        this.crear(new Pais("MEXICO"));
-        this.crear(new Pais("ESPAÑA"));
+        await this.sembrarSiVacio([
+            new Pais("ARGENTINA"),
+            new Pais("BRASIL"),
+            new Pais("URUGUAY"),
+            new Pais("CHILE"),
+            new Pais("PARAGUAY"),
+            new Pais("BOLIVIA"),
+            new Pais("PERU"),
+            new Pais("COLOMBIA"),
+            new Pais("MEXICO"),
+            new Pais("ESPAÑA"),
+        ]);
     }
 }

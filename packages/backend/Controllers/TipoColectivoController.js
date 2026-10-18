@@ -6,11 +6,11 @@ export class TipoColectivoController {
         this.tipoColectivoService = tipoColectivoService;
     }
 
-    crearTipoColectivo = (req, res, next) => {
+    crearTipoColectivo = async (req, res, next) => {
         try {
             const request = new CrearTipoColectivoRequest(req.body ?? {});
 
-            const tipoColectivoCreado = this.tipoColectivoService.crear(request);
+            const tipoColectivoCreado = await this.tipoColectivoService.crear(request);
 
             return res.status(201).json({
                 id: tipoColectivoCreado.id,
@@ -21,10 +21,10 @@ export class TipoColectivoController {
         }
     }
 
-    obtenerTipoColectivos = (req, res, next) => {
+    obtenerTipoColectivos = async (req, res, next) => {
         try {
             return res.status(200).json({
-                data: this.tipoColectivoService.obtenerTipoColectivos()
+                data: await this.tipoColectivoService.obtenerTipoColectivos()
             });
         } catch (error) {
             return next(error);

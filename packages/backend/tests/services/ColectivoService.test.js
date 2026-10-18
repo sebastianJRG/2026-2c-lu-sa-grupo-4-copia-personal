@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { ColectivoService } from "../../services/ColectivoService.js";
+import { ColectivoService } from "../../Services/ColectivoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
 import { TipoColectivo } from "../../Models/tipoColectivo.js";
 import { Pais } from "../../Models/pais.js";
@@ -38,7 +38,7 @@ describe("ColectivoService", () => {
         );
     });
 
-    test("crea un colectivo con su tipo y ubicación", () => {
+    test("crea un colectivo con su tipo y ubicación", async () => {
 
         const tipoColectivo = {
             nombre: "ONG"
@@ -52,12 +52,12 @@ describe("ColectivoService", () => {
             nombre: "BUENOS AIRES"
         };
 
-        tipoColectivoService.buscarPorNombre.mockReturnValue(tipoColectivo);
-        paisService.buscarPorNombre.mockReturnValue(pais);
-        provinciaService.buscarPorNombre.mockReturnValue(provincia);
+        tipoColectivoService.buscarPorNombre.mockResolvedValue(tipoColectivo);
+        paisService.buscarPorNombre.mockResolvedValue(pais);
+        provinciaService.buscarPorNombre.mockResolvedValue(provincia);
 
         colectivoRepository.crear.mockImplementation(
-            colectivo => colectivo
+            async colectivo => colectivo
         );
 
         const request = {
@@ -69,7 +69,7 @@ describe("ColectivoService", () => {
             ciudad: "La Plata"
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(tipoColectivoService.buscarPorNombre)
             .toHaveBeenCalledWith("ONG");
@@ -93,8 +93,8 @@ describe("ColectivoService", () => {
             .toBe(provincia);
     });
 
-    test("lanza NotFoundError si el tipo de colectivo no existe", () => {
-        tipoColectivoService.buscarPorNombre.mockReturnValue(null);
+    test("lanza NotFoundError si el tipo de colectivo no existe", async () => {
+        tipoColectivoService.buscarPorNombre.mockResolvedValue(null);
 
         const request = {
             nombre: "Fundación Ejemplo",
@@ -105,8 +105,8 @@ describe("ColectivoService", () => {
             ciudad: "La Plata"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(tipoColectivoService.buscarPorNombre)
             .toHaveBeenCalledWith("ONG");
@@ -115,12 +115,12 @@ describe("ColectivoService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("lanza NotFoundError si el pais no existe", () => {
-        tipoColectivoService.buscarPorNombre.mockReturnValue({
+    test("lanza NotFoundError si el pais no existe", async () => {
+        tipoColectivoService.buscarPorNombre.mockResolvedValue({
             nombre: "ONG"
         });
 
-        paisService.buscarPorNombre.mockReturnValue(null);
+        paisService.buscarPorNombre.mockResolvedValue(null);
 
         const request = {
             nombre: "Fundación Ejemplo",
@@ -131,8 +131,8 @@ describe("ColectivoService", () => {
             ciudad: "La Plata"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(paisService.buscarPorNombre)
             .toHaveBeenCalledWith("Argentina");
@@ -141,16 +141,16 @@ describe("ColectivoService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("lanza NotFoundError si la provincia no existe", () => {
-        tipoColectivoService.buscarPorNombre.mockReturnValue({
+    test("lanza NotFoundError si la provincia no existe", async () => {
+        tipoColectivoService.buscarPorNombre.mockResolvedValue({
             nombre: "ONG"
         });
 
-        paisService.buscarPorNombre.mockReturnValue({
+        paisService.buscarPorNombre.mockResolvedValue({
             nombre: "ARGENTINA"
         });
 
-        provinciaService.buscarPorNombre.mockReturnValue(null);
+        provinciaService.buscarPorNombre.mockResolvedValue(null);
 
         const request = {
             nombre: "Fundación Ejemplo",
@@ -161,8 +161,8 @@ describe("ColectivoService", () => {
             ciudad: "La Plata"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(provinciaService.buscarPorNombre)
             .toHaveBeenCalledWith("Buenos Aires");

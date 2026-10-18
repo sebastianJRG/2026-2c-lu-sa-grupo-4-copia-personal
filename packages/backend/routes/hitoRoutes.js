@@ -56,7 +56,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *     responses:
  *       200:
  *         description: Hito encontrado
@@ -75,7 +75,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *     requestBody:
  *       required: true
  *       content:
@@ -102,7 +102,7 @@ import { Router } from "express";
  *         name: id
  *         required: true
  *         schema:
- *           type: integer
+ *           type: string
  *     responses:
  *       204:
  *         description: Hito eliminado correctamente

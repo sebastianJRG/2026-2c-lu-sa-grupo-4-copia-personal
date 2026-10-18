@@ -7,12 +7,12 @@ export class ColectivoController {
         this.colectivoService = colectivoService;
     }
 
-    crearColectivo = (req, res, next) => {
+    crearColectivo = async (req, res, next) => {
         let colectivo;
         try {
             colectivo = new CrearColectivoRequest(req.body ?? {});
 
-            const colectivoCreado = this.colectivoService.crear(colectivo);
+            const colectivoCreado = await this.colectivoService.crear(colectivo);
 
             return res.status(201).json({
                 id: colectivoCreado.id,
@@ -28,10 +28,10 @@ export class ColectivoController {
         }
     }
 
-    obtenerColectivos = (req, res, next) => {
+    obtenerColectivos = async (req, res, next) => {
         try {
             res.status(200).json({
-                data: this.colectivoService.obtenerColectivos()
+                data: await this.colectivoService.obtenerColectivos()
             })
         } catch (error) {
             return next(error)

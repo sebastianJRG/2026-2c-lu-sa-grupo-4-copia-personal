@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { ColaboracionService } from "../../services/ColaboracionService.js";
+import { ColaboracionService } from "../../Services/ColaboracionService.js";
 import {
     NotFoundError,
     UnprocessableEntityError
@@ -13,7 +13,8 @@ describe("ColaboracionService", () => {
 
     beforeEach(() => {
         proyectoRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         colaboracionRepository = {
@@ -21,7 +22,8 @@ describe("ColaboracionService", () => {
         };
 
         personaColaboradoraRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         service = new ColaboracionService(
@@ -31,42 +33,42 @@ describe("ColaboracionService", () => {
         );
     });
 
-    test("no permite crear una colaboración si la persona colaboradora no existe", () => {
-        personaColaboradoraRepository.buscarPorId.mockReturnValue(null);
+    test("no permite crear una colaboración si la persona colaboradora no existe", async () => {
+        personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             personaColaboradoraId: 10,
             proyectoId: 20
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(personaColaboradoraRepository.buscarPorId)
             .toHaveBeenCalledWith(10);
     });
 
-    test("no permite crear una colaboración si el proyecto no existe", () => {
+    test("no permite crear una colaboración si el proyecto no existe", async () => {
         const colaborador = {
             habilidades: []
         };
 
-        personaColaboradoraRepository.buscarPorId.mockReturnValue(colaborador);
-        proyectoRepository.buscarPorId.mockReturnValue(null);
+        personaColaboradoraRepository.buscarPorId.mockResolvedValue(colaborador);
+        proyectoRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             personaColaboradoraId: 10,
             proyectoId: 20
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(proyectoRepository.buscarPorId)
             .toHaveBeenCalledWith(20);
     });
 
-    test("no permite crear una colaboración si no comparte habilidades con el proyecto", () => {
+    test("no permite crear una colaboración si no comparte habilidades con el proyecto", async () => {
         const colaborador = {
             habilidades: [
                 { codigo: "JAVA" }
@@ -74,27 +76,27 @@ describe("ColaboracionService", () => {
         };
 
         const proyecto = {
-            habilidadesRequeridas: [
-                { codigo: "REACT" }
+            perfiles: [
+                { habilidadesRequeridas: [{ codigo: "REACT" }] }
             ]
         };
 
-        personaColaboradoraRepository.buscarPorId.mockReturnValue(colaborador);
-        proyectoRepository.buscarPorId.mockReturnValue(proyecto);
+        personaColaboradoraRepository.buscarPorId.mockResolvedValue(colaborador);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
 
         const request = {
             personaColaboradoraId: 10,
             proyectoId: 20
         };
 
-        expect(() => service.crear(request))
-            .toThrow(UnprocessableEntityError);
+        await expect(service.crear(request))
+            .rejects.toThrow(UnprocessableEntityError);
 
         expect(colaboracionRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("crea una colaboración si comparte al menos una habilidad con el proyecto", () => {
+    test("crea una colaboración si comparte al menos una habilidad con el proyecto", async () => {
         const colaborador = {
             habilidades: [
                 { codigo: "NODE" },
@@ -104,8 +106,9 @@ describe("ColaboracionService", () => {
         };
 
         const proyecto = {
-            habilidadesRequeridas: [
-                { codigo: "REACT" }
+            perfiles: [
+                { habilidadesRequeridas: [{ codigo: "PYTHON" }] },
+                { habilidadesRequeridas: [{ codigo: "REACT" }] }
             ],
             agregarColaboracion: jest.fn()
         };
@@ -116,16 +119,16 @@ describe("ColaboracionService", () => {
             proyectoId: 20
         };
 
-        personaColaboradoraRepository.buscarPorId.mockReturnValue(colaborador);
-        proyectoRepository.buscarPorId.mockReturnValue(proyecto);
-        colaboracionRepository.crear.mockReturnValue(colaboracionGuardada);
+        personaColaboradoraRepository.buscarPorId.mockResolvedValue(colaborador);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        colaboracionRepository.crear.mockResolvedValue(colaboracionGuardada);
 
         const request = {
             personaColaboradoraId: 10,
             proyectoId: 20
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado).toBe(colaboracionGuardada);
 
@@ -137,5 +140,11 @@ describe("ColaboracionService", () => {
 
         expect(proyecto.agregarColaboracion)
             .toHaveBeenCalledWith(colaboracionGuardada);
+
+        expect(personaColaboradoraRepository.actualizar)
+            .toHaveBeenCalledWith(colaborador);
+
+        expect(proyectoRepository.actualizar)
+            .toHaveBeenCalledWith(proyecto);
     });
 });
