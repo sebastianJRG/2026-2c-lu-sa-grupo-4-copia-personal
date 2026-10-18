@@ -1,4 +1,9 @@
-import { RepositorioEnMemoria } from "./RepositorioEnMemoria.js";
+import { ColaboracionModelo } from "../Schemas/colaboracion.js";
+import { MongoRepositorio } from "./MongoRepositorio.js";
 
-export class ColaboracionRepository extends RepositorioEnMemoria {
+export class ColaboracionRepository extends MongoRepositorio {
+
+    constructor() {
+        super(ColaboracionModelo);
+    }
 }

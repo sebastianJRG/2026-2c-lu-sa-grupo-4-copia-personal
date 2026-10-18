@@ -6,24 +6,24 @@ export class PaisService {
         this.paisRepository = paisRepository;
     }
 
-    crear(request) {
+    async crear(request) {
         const paisAGuardar = request.nombre.toUpperCase();
-        const existe = this.paisRepository.obtenerTodos().some(pais => pais.nombre == paisAGuardar);
+        const existe = (await this.paisRepository.obtenerTodos()).some(pais => pais.nombre == paisAGuardar);
         if (existe) {
             throw new ConflictError("pais ya existe");
         }
         const nuevoPais = new Pais(paisAGuardar);
-        return this.paisRepository.crear(nuevoPais);
+        return await this.paisRepository.crear(nuevoPais);
     }
 
-    obtenerPaises() {
-        return this.paisRepository.obtenerTodos();
+    async obtenerPaises() {
+        return await this.paisRepository.obtenerTodos();
     }
 
-    buscarPorNombre(paisBuscado) {
+    async buscarPorNombre(paisBuscado) {
         const nombreAFiltrar = paisBuscado.toUpperCase();
         
-        const paisEncontrado = this.paisRepository.obtenerTodos().find(
+        const paisEncontrado = (await this.paisRepository.obtenerTodos()).find(
             pais => pais.nombre.toUpperCase() === nombreAFiltrar
         );
 

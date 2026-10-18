@@ -6,24 +6,24 @@ export class TipoColectivoService {
         this.tipoColectivoRepository = tipoColectivoRepository;
     }
 
-    crear(request) {
+    async crear(request) {
         const tipoColectivoAGuardar = request.nombre.toUpperCase();
-        const existe = this.tipoColectivoRepository.obtenerTodos().some(tipoColectivo => tipoColectivo.nombre == tipoColectivoAGuardar);
+        const existe = (await this.tipoColectivoRepository.obtenerTodos()).some(tipoColectivo => tipoColectivo.nombre == tipoColectivoAGuardar);
         if (existe) {
             throw new ConflictError("tipoColectivo ya existe");
         }
         const nuevoTipoColectivo = new TipoColectivo(tipoColectivoAGuardar);
-        return this.tipoColectivoRepository.crear(nuevoTipoColectivo);
+        return await this.tipoColectivoRepository.crear(nuevoTipoColectivo);
     }
 
-    obtenerTipoColectivos() {
-        return this.tipoColectivoRepository.obtenerTodos();
+    async obtenerTipoColectivos() {
+        return await this.tipoColectivoRepository.obtenerTodos();
     }
 
-    buscarPorNombre(tipoColectivoBuscado) {
+    async buscarPorNombre(tipoColectivoBuscado) {
         const nombreAFiltrar = tipoColectivoBuscado.toUpperCase();
         
-        const tipoColectivoEncontrado = this.tipoColectivoRepository.obtenerTodos().find(
+        const tipoColectivoEncontrado = (await this.tipoColectivoRepository.obtenerTodos()).find(
             tipoColectivo => tipoColectivo.nombre.toUpperCase() === nombreAFiltrar
         );
 

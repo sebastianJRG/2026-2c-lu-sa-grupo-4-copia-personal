@@ -16,18 +16,18 @@ describe("ProvinciaService", () => {
         service = new ProvinciaService(provinciaRepository);
     });
 
-    test("crea una provincia y normaliza el nombre a mayusculas", () => {
-        provinciaRepository.obtenerTodos.mockReturnValue([]);
+    test("crea una provincia y normaliza el nombre a mayusculas", async () => {
+        provinciaRepository.obtenerTodos.mockResolvedValue([]);
 
         provinciaRepository.crear.mockImplementation(
-            provincia => provincia
+            async provincia => provincia
         );
 
         const request = {
             nombre: "Buenos Aires"
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(provinciaRepository.obtenerTodos)
             .toHaveBeenCalledTimes(1);
@@ -42,8 +42,8 @@ describe("ProvinciaService", () => {
             .toBe("BUENOS AIRES");
     });
 
-    test("lanza ConflictError si la provincia ya existe", () => {
-        provinciaRepository.obtenerTodos.mockReturnValue([
+    test("lanza ConflictError si la provincia ya existe", async () => {
+        provinciaRepository.obtenerTodos.mockResolvedValue([
             { nombre: "BUENOS AIRES" }
         ]);
 
@@ -51,35 +51,35 @@ describe("ProvinciaService", () => {
             nombre: "Buenos Aires"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(ConflictError);
+        await expect(service.crear(request))
+            .rejects.toThrow(ConflictError);
 
         expect(provinciaRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("busca una provincia por nombre sin importar mayusculas y minusculas", () => {
+    test("busca una provincia por nombre sin importar mayusculas y minusculas", async () => {
         const buenosAires = {
             nombre: "BUENOS AIRES"
         };
 
-        provinciaRepository.obtenerTodos.mockReturnValue([
+        provinciaRepository.obtenerTodos.mockResolvedValue([
             buenosAires,
             { nombre: "CORDOBA" }
         ]);
 
-        const resultado = service.buscarPorNombre("buenos aires");
+        const resultado = await service.buscarPorNombre("buenos aires");
 
         expect(resultado)
             .toBe(buenosAires);
     });
 
-    test("devuelve null si la provincia buscada no existe", () => {
-        provinciaRepository.obtenerTodos.mockReturnValue([
+    test("devuelve null si la provincia buscada no existe", async () => {
+        provinciaRepository.obtenerTodos.mockResolvedValue([
             { nombre: "BUENOS AIRES" }
         ]);
 
-        const resultado = service.buscarPorNombre("Cordoba");
+        const resultado = await service.buscarPorNombre("Cordoba");
 
         expect(resultado)
             .toBeNull();

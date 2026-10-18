@@ -34,8 +34,8 @@ describe("PersonaColaboradoraService", () => {
         );
     });
 
-    test("no permite crear una persona colaboradora si una habilidad no existe", () => {
-        habilidadRepository.buscarPorId.mockReturnValue(null);
+    test("no permite crear una persona colaboradora si una habilidad no existe", async () => {
+        habilidadRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             habilidadesIds: [10],
@@ -44,8 +44,8 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: false
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(habilidadRepository.buscarPorId)
             .toHaveBeenCalledWith(10);
@@ -54,16 +54,16 @@ describe("PersonaColaboradoraService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea una persona colaboradora con sus habilidades y cuentas", () => {
+    test("crea una persona colaboradora con sus habilidades y cuentas", async () => {
         const habilidad = {
             codigo: "REACT",
             titulo: "Desarrollo Web React"
         };
 
-        habilidadRepository.buscarPorId.mockReturnValue(habilidad);
+        habilidadRepository.buscarPorId.mockResolvedValue(habilidad);
 
         personaColaboradoraRepository.crear.mockImplementation(
-            persona => persona
+            async persona => persona
         );
 
         const request = {
@@ -83,7 +83,7 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: false
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(habilidadRepository.buscarPorId)
             .toHaveBeenCalledWith(10);
@@ -101,12 +101,12 @@ describe("PersonaColaboradoraService", () => {
             .toBeInstanceOf(Cuenta);
     });
 
-    test("no crea la persona si alguna de sus habilidades no existe", () => {
+    test("no crea la persona si alguna de sus habilidades no existe", async () => {
         const habilidadReact = { codigo: "REACT" };
 
         habilidadRepository.buscarPorId
-            .mockReturnValueOnce(habilidadReact)
-            .mockReturnValueOnce(null);
+            .mockResolvedValueOnce(habilidadReact)
+            .mockResolvedValueOnce(null);
 
         const request = {
             habilidadesIds: [1, 999],
@@ -115,8 +115,8 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: false
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(habilidadRepository.buscarPorId)
             .toHaveBeenCalledWith(1);

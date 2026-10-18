@@ -10,20 +10,20 @@ export class ColectivoService {
         this.tipoColectivoService = tipoColectivoService;
     }
 
-    crear(request) {
+    async crear(request) {
 
-        const tipoColectivoExistente = this.tipoColectivoService.buscarPorNombre(request.tipoColectivo);
+        const tipoColectivoExistente = await this.tipoColectivoService.buscarPorNombre(request.tipoColectivo);
         
         if (!tipoColectivoExistente) {
             throw new NotFoundError(`El tipo de colectivo '${request.tipoColectivo}' no existe.`);
         }
 
-        const paisExistente = this.paisService.buscarPorNombre(request.pais);
+        const paisExistente = await this.paisService.buscarPorNombre(request.pais);
         if (!paisExistente) {
             throw new NotFoundError(`El país '${request.pais}' no existe.`);
         }
 
-        const provinciaExistente = this.provinciaService.buscarPorNombre(request.provincia);
+        const provinciaExistente = await this.provinciaService.buscarPorNombre(request.provincia);
         if (!provinciaExistente) {
             throw new NotFoundError(`La provincia '${request.provincia}' no existe.`);
         }
@@ -37,10 +37,10 @@ export class ColectivoService {
             request.ciudad,
         );
 
-        return this.colectivoRepository.crear(colectivo);
+        return await this.colectivoRepository.crear(colectivo);
     }
 
-    obtenerColectivos() {
-        return this.colectivoRepository.obtenerTodos();
+    async obtenerColectivos() {
+        return await this.colectivoRepository.obtenerTodos();
     }
 }

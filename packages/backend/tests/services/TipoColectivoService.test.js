@@ -16,18 +16,18 @@ describe("TipoColectivoService", () => {
         service = new TipoColectivoService(tipoColectivoRepository);
     });
 
-    test("crea un tipo de colectivo y normaliza el nombre a mayusculas", () => {
-        tipoColectivoRepository.obtenerTodos.mockReturnValue([]);
+    test("crea un tipo de colectivo y normaliza el nombre a mayusculas", async () => {
+        tipoColectivoRepository.obtenerTodos.mockResolvedValue([]);
 
         tipoColectivoRepository.crear.mockImplementation(
-            tipoColectivo => tipoColectivo
+            async tipoColectivo => tipoColectivo
         );
 
         const request = {
             nombre: "Fundacion"
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(tipoColectivoRepository.obtenerTodos)
             .toHaveBeenCalledTimes(1);
@@ -42,8 +42,8 @@ describe("TipoColectivoService", () => {
             .toBe("FUNDACION");
     });
 
-    test("lanza ConflictError si el tipo de colectivo ya existe", () => {
-        tipoColectivoRepository.obtenerTodos.mockReturnValue([
+    test("lanza ConflictError si el tipo de colectivo ya existe", async () => {
+        tipoColectivoRepository.obtenerTodos.mockResolvedValue([
             { nombre: "FUNDACION" }
         ]);
 
@@ -51,35 +51,35 @@ describe("TipoColectivoService", () => {
             nombre: "Fundacion"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(ConflictError);
+        await expect(service.crear(request))
+            .rejects.toThrow(ConflictError);
 
         expect(tipoColectivoRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("busca un tipo de colectivo por nombre sin importar mayusculas y minusculas", () => {
+    test("busca un tipo de colectivo por nombre sin importar mayusculas y minusculas", async () => {
         const fundacion = {
             nombre: "FUNDACION"
         };
 
-        tipoColectivoRepository.obtenerTodos.mockReturnValue([
+        tipoColectivoRepository.obtenerTodos.mockResolvedValue([
             fundacion,
             { nombre: "ONG" }
         ]);
 
-        const resultado = service.buscarPorNombre("fundacion");
+        const resultado = await service.buscarPorNombre("fundacion");
 
         expect(resultado)
             .toBe(fundacion);
     });
 
-    test("devuelve null si el tipo de colectivo buscado no existe", () => {
-        tipoColectivoRepository.obtenerTodos.mockReturnValue([
+    test("devuelve null si el tipo de colectivo buscado no existe", async () => {
+        tipoColectivoRepository.obtenerTodos.mockResolvedValue([
             { nombre: "FUNDACION" }
         ]);
 
-        const resultado = service.buscarPorNombre("ONG");
+        const resultado = await service.buscarPorNombre("ONG");
 
         expect(resultado)
             .toBeNull();

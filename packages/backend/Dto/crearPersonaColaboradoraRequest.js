@@ -28,7 +28,7 @@ const personaColaboradoraSchema = z.object({
     pronombres: z.enum(Pronombres, `pronombres debe ser uno de ${Object.values(Pronombres).join(', ')}`).default(Pronombres.OTHERS),
     presentacion: z.string("presentacion debe ser un string").default(""),
     cuentas: validarArray(Cuenta, "cuentas").default([]),
-    habilidadesIds: validarArray(z.number("habilidadesIds deben ser numeros"), "habilidadesIds"),
+    habilidadesIds: validarArray(campoTextoRequerido("habilidadesIds"), "habilidadesIds"),
     mediosContacto: validarArray(
         MedioContactoSchema,
         "mediosContacto"

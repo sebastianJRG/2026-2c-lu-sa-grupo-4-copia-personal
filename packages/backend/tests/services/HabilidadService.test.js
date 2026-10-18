@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { HabilidadService } from "../../services/HabilidadService.js";
+import { HabilidadService } from "../../Services/HabilidadService.js";
 import { ConflictError } from "../../errors/AppError.js";
 
 describe("HabilidadService", () => {
@@ -16,8 +16,8 @@ describe("HabilidadService", () => {
         service = new HabilidadService(habilidadRepository);
     });
 
-    test("no permite crear una habilidad con un código existente", () => {
-        habilidadRepository.buscarPorCodigo.mockReturnValue({
+    test("no permite crear una habilidad con un código existente", async () => {
+        habilidadRepository.buscarPorCodigo.mockResolvedValue({
             codigo: "REACT"
         });
 
@@ -27,8 +27,8 @@ describe("HabilidadService", () => {
             descripcion: "Desarrollo de aplicaciones utilizando React"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(ConflictError);
+        await expect(service.crear(request))
+            .rejects.toThrow(ConflictError);
 
         expect(habilidadRepository.buscarPorCodigo)
             .toHaveBeenCalledWith("REACT");
@@ -37,11 +37,11 @@ describe("HabilidadService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea una habilidad cuando el código no existe", () => {
-        habilidadRepository.buscarPorCodigo.mockReturnValue(null);
+    test("crea una habilidad cuando el código no existe", async () => {
+        habilidadRepository.buscarPorCodigo.mockResolvedValue(null);
 
         habilidadRepository.crear.mockImplementation(
-            habilidad => habilidad
+            async habilidad => habilidad
         );
 
         const request = {
@@ -50,7 +50,7 @@ describe("HabilidadService", () => {
             descripcion: "Desarrollo de aplicaciones utilizando React"
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(habilidadRepository.buscarPorCodigo)
             .toHaveBeenCalledWith("REACT");
@@ -68,15 +68,15 @@ describe("HabilidadService", () => {
             .toBe("Desarrollo de aplicaciones utilizando React");
     });
 
-    test("obtiene todas las habilidades del repository", () => {
+    test("obtiene todas las habilidades del repository", async () => {
         const habilidades = [
             { codigo: "REACT" },
             { codigo: "NODE" }
         ];
 
-        habilidadRepository.obtenerTodos.mockReturnValue(habilidades);
+        habilidadRepository.obtenerTodos.mockResolvedValue(habilidades);
 
-        const resultado = service.obtenerHabilidades();
+        const resultado = await service.obtenerHabilidades();
 
         expect(habilidadRepository.obtenerTodos)
             .toHaveBeenCalledTimes(1);

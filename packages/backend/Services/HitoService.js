@@ -8,8 +8,8 @@ export class HitoService {
         this.proyectoRepository = proyectoRepository;
     }
 
-    crear(request) {
-        const proyecto = this.proyectoRepository.buscarPorId(request.proyectoId);
+    async crear(request) {
+        const proyecto = await this.proyectoRepository.buscarPorId(request.proyectoId);
 
         if (!proyecto) {
             throw new NotFoundError(
@@ -24,19 +24,20 @@ export class HitoService {
             proyecto
         );
 
-        const hitoCreado = this.hitoRepository.crear(hito);
+        const hitoCreado = await this.hitoRepository.crear(hito);
 
         proyecto.agregarHito(hitoCreado);
+        await this.proyectoRepository.actualizar(proyecto);
 
         return hitoCreado;
     }
 
-    obtenerHitos() {
-        return this.hitoRepository.obtenerTodos();
+    async obtenerHitos() {
+        return await this.hitoRepository.obtenerTodos();
     }
 
-    obtenerPorId(id) {
-        const hito = this.hitoRepository.buscarPorId(Number(id));
+    async obtenerPorId(id) {
+        const hito = await this.hitoRepository.buscarPorId(id);
 
         if (!hito) {
             throw new NotFoundError(`no existe el hito con id ${id}`);
@@ -45,8 +46,8 @@ export class HitoService {
         return hito;
     }
 
-    actualizar(id, request) {
-        const hito = this.hitoRepository.buscarPorId(Number(id));
+    async actualizar(id, request) {
+        const hito = await this.hitoRepository.buscarPorId(id);
 
         if (!hito) {
             throw new NotFoundError(`no existe el hito con id ${id}`);
@@ -64,22 +65,25 @@ export class HitoService {
             hito.descripcion = request.descripcion;
         }
 
-        return this.hitoRepository.actualizar(hito);
+        return await this.hitoRepository.actualizar(hito);
     }
 
-    eliminar(id) {
-        const hito = this.hitoRepository.buscarPorId(Number(id));
+    async eliminar(id) {
+        const hito = await this.hitoRepository.buscarPorId(id);
 
         if (!hito) {
             throw new NotFoundError(`no existe el hito con id ${id}`);
         }
 
-        const proyecto = hito.proyecto;
+        const proyecto = await this.proyectoRepository.buscarPorId(hito.proyecto.id);
 
-        proyecto.hitos = proyecto.hitos.filter(
-            (hitoProyecto) => hitoProyecto.id !== hito.id
-        );
+        if (proyecto) {
+            proyecto.hitos = proyecto.hitos.filter(
+                (hitoProyecto) => hitoProyecto.id !== hito.id
+            );
+            await this.proyectoRepository.actualizar(proyecto);
+        }
 
-        return this.hitoRepository.eliminar(Number(id));
+        return await this.hitoRepository.eliminar(id);
     }
 }

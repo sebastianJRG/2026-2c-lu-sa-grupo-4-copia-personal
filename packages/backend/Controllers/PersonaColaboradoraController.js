@@ -7,12 +7,12 @@ export class PersonaColaboradoraController {
         this.personaColaboradoraService = personaColaboradoraService;
     }
 
-    crearPersonaColaboradora = (req, res, next) => {
+    crearPersonaColaboradora = async (req, res, next) => {
         let colaborador;
         try {
             colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
 
-            const colaboradorCreado = this.personaColaboradoraService.crear(colaborador);
+            const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
 
             return res.status(201).json({
                 id: colaboradorCreado.id,
@@ -37,10 +37,10 @@ export class PersonaColaboradoraController {
         }
     }
 
-    obtenerPersonasColaboradoras = (req, res, next) => {
+    obtenerPersonasColaboradoras = async (req, res, next) => {
         try {
             const colaboradores =
-                this.personaColaboradoraService.obtenerPersonasColaboradoras();
+                await this.personaColaboradoraService.obtenerPersonasColaboradoras();
 
             const data = colaboradores.map((colaborador) => ({
                 id: colaborador.id,

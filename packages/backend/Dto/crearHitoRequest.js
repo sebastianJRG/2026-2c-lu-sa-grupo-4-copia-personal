@@ -11,17 +11,7 @@ const hitoSchema = z.object({
 
     descripcion: campoTextoRequerido("descripcion"),
 
-    proyectoId: z.number({
-        error: (iss) => {
-            if (iss.code === "invalid_type") {
-                return iss.input === undefined
-                    ? "proyectoId es requerido"
-                    : "proyectoId debe ser un numero";
-            }
-
-            return undefined;
-        }
-    })
+    proyectoId: campoTextoRequerido("proyectoId")
 }).strict();
 
 export class CrearHitoRequest {

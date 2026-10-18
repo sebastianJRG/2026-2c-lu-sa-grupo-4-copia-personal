@@ -6,11 +6,11 @@ export class ProvinciaController {
         this.provinciaService = provinciaService;
     }
 
-    crearProvincia = (req, res, next) => {
+    crearProvincia = async (req, res, next) => {
         try {
             const request = new CrearProvinciaRequest(req.body ?? {});
 
-            const provinciaCreada = this.provinciaService.crear(request);
+            const provinciaCreada = await this.provinciaService.crear(request);
 
             return res.status(201).json({
                 id: provinciaCreada.id,
@@ -21,10 +21,10 @@ export class ProvinciaController {
         }
     }
 
-    obtenerProvincias = (req, res, next) => {
+    obtenerProvincias = async (req, res, next) => {
         try {
             return res.status(200).json({
-                data: this.provinciaService.obtenerProvincias()
+                data: await this.provinciaService.obtenerProvincias()
             });
         } catch (error) {
             return next(error);

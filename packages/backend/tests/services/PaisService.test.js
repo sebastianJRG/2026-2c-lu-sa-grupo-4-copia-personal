@@ -16,18 +16,18 @@ describe("PaisService", () => {
         service = new PaisService(paisRepository);
     });
 
-    test("crea un pais y normaliza el nombre a mayusculas", () => {
-        paisRepository.obtenerTodos.mockReturnValue([]);
+    test("crea un pais y normaliza el nombre a mayusculas", async () => {
+        paisRepository.obtenerTodos.mockResolvedValue([]);
 
         paisRepository.crear.mockImplementation(
-            pais => pais
+            async pais => pais
         );
 
         const request = {
             nombre: "Argentina"
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(paisRepository.obtenerTodos)
             .toHaveBeenCalledTimes(1);
@@ -42,8 +42,8 @@ describe("PaisService", () => {
             .toBe("ARGENTINA");
     });
 
-    test("lanza ConflictError si el pais ya existe", () => {
-        paisRepository.obtenerTodos.mockReturnValue([
+    test("lanza ConflictError si el pais ya existe", async () => {
+        paisRepository.obtenerTodos.mockResolvedValue([
             { nombre: "ARGENTINA" }
         ]);
 
@@ -51,35 +51,35 @@ describe("PaisService", () => {
             nombre: "Argentina"
         };
 
-        expect(() => service.crear(request))
-            .toThrow(ConflictError);
+        await expect(service.crear(request))
+            .rejects.toThrow(ConflictError);
 
         expect(paisRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("busca un pais por nombre sin importar mayusculas y minusculas", () => {
+    test("busca un pais por nombre sin importar mayusculas y minusculas", async () => {
         const argentina = {
             nombre: "ARGENTINA"
         };
 
-        paisRepository.obtenerTodos.mockReturnValue([
+        paisRepository.obtenerTodos.mockResolvedValue([
             argentina,
             { nombre: "URUGUAY" }
         ]);
 
-        const resultado = service.buscarPorNombre("argentina");
+        const resultado = await service.buscarPorNombre("argentina");
 
         expect(resultado)
             .toBe(argentina);
     });
 
-    test("devuelve null si el pais buscado no existe", () => {
-        paisRepository.obtenerTodos.mockReturnValue([
+    test("devuelve null si el pais buscado no existe", async () => {
+        paisRepository.obtenerTodos.mockResolvedValue([
             { nombre: "ARGENTINA" }
         ]);
 
-        const resultado = service.buscarPorNombre("Uruguay");
+        const resultado = await service.buscarPorNombre("Uruguay");
 
         expect(resultado)
             .toBeNull();

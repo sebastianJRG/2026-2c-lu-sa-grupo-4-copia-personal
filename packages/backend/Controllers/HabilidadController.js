@@ -7,12 +7,12 @@ export class HabilidadController {
         this.habilidadService = habilidadService;
     }
 
-    crearHabilidad = (req, res, next) => {
+    crearHabilidad = async (req, res, next) => {
         let habilidad;
         try {
             habilidad = new CrearHabilidadRequest(req.body ?? {});
 
-            const habilidadCreada = this.habilidadService.crear(habilidad);
+            const habilidadCreada = await this.habilidadService.crear(habilidad);
 
             return res.status(201).json({
                 id: habilidadCreada.id,
@@ -25,10 +25,10 @@ export class HabilidadController {
         }
     }
 
-    obtenerHabilidades = (req, res, next) => {
+    obtenerHabilidades = async (req, res, next) => {
         try {
             res.status(200).json({
-                data: this.habilidadService.obtenerHabilidades()
+                data: await this.habilidadService.obtenerHabilidades()
             })
         } catch (error) {
             return next(error)

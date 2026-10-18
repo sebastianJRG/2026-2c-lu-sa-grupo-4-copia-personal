@@ -10,8 +10,8 @@ const perfilSchema = z.object({
     unidadCompromiso: enumRequerido(UnidadCompromiso,"unidadCompromiso"),
     cantidadHoras: z.number("cantidadHoras debe ser un numero").nonnegative("cantidadHoras debe ser un numero mayor a 0"),
     modalidadesColaboracion: validarArray(enumRequerido(ModalidadColaboracion,"modalidadesColaboracion"), "modalidadesColaboracion").min(1,"modalidesColaboracion debe tener por lo menos un elemento"),
-    habilidadesRequeridas: validarArray(z.number("habilidadesRequeridas deben ser numeros"), "habilidadesRequeridas").min(1,"habilidadesRequeridas debe tener por lo menos un elemento"),
-    habilidadesOpcionales: validarArray(z.number("habilidadesOpcionales deben ser numeros"), "habilidadesOpcionales"),
+    habilidadesRequeridas: validarArray(campoTextoRequerido("habilidadesRequeridas"), "habilidadesRequeridas").min(1,"habilidadesRequeridas debe tener por lo menos un elemento"),
+    habilidadesOpcionales: validarArray(campoTextoRequerido("habilidadesOpcionales"), "habilidadesOpcionales"),
 }).strict()
 
 export class CrearPerfilRequest {

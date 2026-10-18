@@ -7,11 +7,11 @@ export class HitoController {
         this.hitoService = hitoService;
     }
 
-    crearHito = (req, res, next) => {
+    crearHito = async (req, res, next) => {
         try {
             const request = new CrearHitoRequest(req.body ?? {});
 
-            const hitoCreado = this.hitoService.crear(request);
+            const hitoCreado = await this.hitoService.crear(request);
 
             return res.status(201).json({
                 id: hitoCreado.id,
@@ -29,9 +29,9 @@ export class HitoController {
         }
     }
 
-    obtenerHitos = (req, res, next) => {
+    obtenerHitos = async (req, res, next) => {
         try {
-            const hitos = this.hitoService.obtenerHitos();
+            const hitos = await this.hitoService.obtenerHitos();
 
             const data = hitos.map((hito) => ({
                 id: hito.id,
@@ -51,9 +51,9 @@ export class HitoController {
         }
     }
 
-    obtenerHitoPorId = (req, res, next) => {
+    obtenerHitoPorId = async (req, res, next) => {
         try {
-            const hito = this.hitoService.obtenerPorId(req.params.id);
+            const hito = await this.hitoService.obtenerPorId(req.params.id);
 
             return res.status(200).json({
                 id: hito.id,
@@ -71,11 +71,11 @@ export class HitoController {
         }
     }
 
-    actualizarHito = (req, res, next) => {
+    actualizarHito = async (req, res, next) => {
         try {
             const request = new ActualizarHitoRequest(req.body ?? {});
 
-            const hito = this.hitoService.actualizar(
+            const hito = await this.hitoService.actualizar(
                 req.params.id,
                 request
             );
@@ -96,9 +96,9 @@ export class HitoController {
         }
     }
 
-    eliminarHito = (req, res, next) => {
+    eliminarHito = async (req, res, next) => {
         try {
-            this.hitoService.eliminar(req.params.id);
+            await this.hitoService.eliminar(req.params.id);
 
             return res.status(204).send();
 

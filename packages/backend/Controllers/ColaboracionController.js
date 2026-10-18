@@ -7,13 +7,13 @@ export class ColaboracionController {
         this.colaboracionService = colaboracionService;
     }
 
-    crearColaboracion = (req, res, next) => {
+    crearColaboracion = async (req, res, next) => {
         let colaboracion;
         try {
             
             colaboracion = new CrearColaboracionRequest(req.body ?? {});
 
-            const colaboracionCreada = this.colaboracionService.crear(colaboracion);
+            const colaboracionCreada = await this.colaboracionService.crear(colaboracion);
 
             return res.status(201).json({
                 id: colaboracionCreada.id,
@@ -28,10 +28,10 @@ export class ColaboracionController {
         }
     }
 
-    obtenerColaboraciones = (req, res, next) => {
+    obtenerColaboraciones = async (req, res, next) => {
         try {
             res.status(200).json({
-                data: this.colaboracionService.obtenerColaboraciones()
+                data: await this.colaboracionService.obtenerColaboraciones()
             })
         } catch(error) {
             return next(error)

@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals";
-import { ProyectoService } from "../../services/ProyectoService.js";
+import { ProyectoService } from "../../Services/ProyectoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
+import { EstadoProyecto } from "../../Models/estadoProyecto.js";
 
 describe("ProyectoService", () => {
     let proyectoRepository;
@@ -12,11 +13,13 @@ describe("ProyectoService", () => {
         proyectoRepository = {
             crear: jest.fn(),
             buscarPorId: jest.fn(),
-            obtenerTodos: jest.fn()
+            obtenerTodos: jest.fn(),
+            actualizar: jest.fn()
         };
 
         colectivoRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         perfilRepository = {
@@ -30,36 +33,36 @@ describe("ProyectoService", () => {
         );
     });
 
-    test("no permite crear un proyecto si el colectivo no existe", () => {
-        colectivoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite crear un proyecto si el colectivo no existe", async () => {
+        colectivoRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             colectivoId: 10,
             perfiles: []
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(proyectoRepository.crear)
             .not.toHaveBeenCalled();
     });
 
-    test("no permite crear un proyecto si un perfil no existe", () => {
+    test("no permite crear un proyecto si un perfil no existe", async () => {
         const colectivo = {
             proyectos: []
         };
 
-        colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        perfilRepository.buscarPorId.mockReturnValue(null);
+        colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+        perfilRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             colectivoId: 10,
             perfiles: [5]
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(perfilRepository.buscarPorId)
             .toHaveBeenCalledWith(5);
@@ -68,21 +71,20 @@ describe("ProyectoService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea un proyecto cuando el colectivo y los perfiles existen", () => {
+    test("crea un proyecto cuando el colectivo y los perfiles existen", async () => {
         const colectivo = {
             proyectos: []
         };
 
         const perfil = {
-            nombre: "Desarrollador Frontend",
-            descripcion: "Perfil frontend"
+            nombre: "Frontend"
         };
 
-        colectivoRepository.buscarPorId.mockReturnValue(colectivo);
-        perfilRepository.buscarPorId.mockReturnValue(perfil);
+        colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+        perfilRepository.buscarPorId.mockResolvedValue(perfil);
 
         proyectoRepository.crear.mockImplementation(
-            proyecto => proyecto
+            async proyecto => proyecto
         );
 
         const request = {
@@ -94,7 +96,7 @@ describe("ProyectoService", () => {
             perfiles: [5]
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(proyectoRepository.crear)
             .toHaveBeenCalledTimes(1);
@@ -107,16 +109,22 @@ describe("ProyectoService", () => {
 
         expect(colectivo.proyectos)
             .toContain(resultado);
+
+        expect(colectivoRepository.actualizar)
+            .toHaveBeenCalledWith(colectivo);
     });
 
-    test("cierra un proyecto existente", () => {
+    test("cierra un proyecto existente", async () => {
         const proyecto = {
             cerrar: jest.fn()
         };
 
-        proyectoRepository.buscarPorId.mockReturnValue(proyecto);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        proyectoRepository.actualizar.mockImplementation(
+            async proyecto => proyecto
+        );
 
-        const resultado = service.cerrar(10);
+        const resultado = await service.cerrar(10);
 
         expect(proyecto.cerrar)
             .toHaveBeenCalledTimes(1);
@@ -125,10 +133,10 @@ describe("ProyectoService", () => {
             .toBe(proyecto);
     });
 
-    test("no permite cerrar un proyecto inexistente", () => {
-        proyectoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite cerrar un proyecto inexistente", async () => {
+        proyectoRepository.buscarPorId.mockResolvedValue(null);
 
-        expect(() => service.cerrar(99))
-            .toThrow(NotFoundError);
+        await expect(service.cerrar(99))
+            .rejects.toThrow(NotFoundError);
     });
 });
