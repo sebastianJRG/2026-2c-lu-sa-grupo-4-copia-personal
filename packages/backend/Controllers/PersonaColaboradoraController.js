@@ -21,6 +21,7 @@ export class PersonaColaboradoraController {
                 apellido: colaboradorCreado.apellido,
                 pronombres: colaboradorCreado.pronombres,
                 presentacion: colaboradorCreado.presentacion,
+                aceptaMensajeriaInterna: colaboradorCreado.aceptaMensajeriaInterna,
                 cuentas: colaboradorCreado.cuentas.map((cuenta) => ({
                     nombreUsuario: cuenta.nombreUsuario,
                     tipoCuenta: cuenta.tipoCuenta,
@@ -38,11 +39,34 @@ export class PersonaColaboradoraController {
 
     obtenerPersonasColaboradoras = (req, res, next) => {
         try {
-            res.status(200).json({
-                data: this.personaColaboradoraService.obtenerPersonasColaboradoras()
-            })
+            const colaboradores =
+                this.personaColaboradoraService.obtenerPersonasColaboradoras();
+
+            const data = colaboradores.map((colaborador) => ({
+                id: colaborador.id,
+                nombreFantasia: colaborador.nombreFantasia,
+                nombre: colaborador.nombre,
+                apellido: colaborador.apellido,
+                pronombres: colaborador.pronombres,
+                presentacion: colaborador.presentacion,
+                aceptaMensajeriaInterna: colaborador.aceptaMensajeriaInterna,
+
+                cuentas: colaborador.cuentas.map((cuenta) => ({
+                    nombreUsuario: cuenta.nombreUsuario,
+                    tipoCuenta: cuenta.tipoCuenta,
+                })),
+
+                habilidades: colaborador.habilidades.map((habilidad) => ({
+                    id: habilidad.id,
+                    titulo: habilidad.titulo,
+                    codigo: habilidad.codigo,
+                })),
+            }));
+
+            return res.status(200).json({ data });
+
         } catch (error) {
-            return next(error)
+            return next(error);
         }
     }
 

@@ -1,5 +1,6 @@
 import { PersonaColaboradora } from "../Models/personaColaboradora.js";
 import { Cuenta } from "../Models/cuenta.js";
+import { MedioContacto } from "../Models/medioContacto.js";
 import { NotFoundError } from "../errors/AppError.js";
 
 export class PersonaColaboradoraService {
@@ -21,6 +22,10 @@ export class PersonaColaboradoraService {
             (cuenta) => new Cuenta(cuenta.nombreUsuario, cuenta.tipoCuenta),
         );
 
+        const mediosContacto = request.mediosContacto.map(
+            (medio) => new MedioContacto(medio.tipo, medio.valor)
+        );
+
         const personaColaboradora = new PersonaColaboradora(
             request.nombreFantasia,
             request.nombre,
@@ -29,6 +34,8 @@ export class PersonaColaboradoraService {
             request.presentacion,
             cuentas,
             habilidades,
+            mediosContacto,
+            request.aceptaMensajeriaInterna
         );
 
         return this.personaColaboradoraRepository.crear(personaColaboradora);

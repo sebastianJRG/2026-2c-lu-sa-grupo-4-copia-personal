@@ -1,18 +1,19 @@
+import cors from "cors";
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import swaggerDocs from "./swagger.js";
 
-import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
+import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
 import { HabilidadRepository } from "./Repositories/HabilidadRepository.js";
-import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
-import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { PaisRepository } from "./Repositories/PaisRepository.js";
+import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
 import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
+import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
 import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 import { PerfilRepository } from "./Repositories/PerfilRepository.js";
 import { NotificacionRepository } from "./Repositories/NotificacionRepository.js";
+import { HitoRepository } from "./Repositories/HitoRepository.js";
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
@@ -24,6 +25,7 @@ import { ProvinciaService } from "./Services/ProvinciaService.js";
 import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 import { PerfilService } from "./Services/PerfilService.js";
 import { NotificacionService } from "./Services/NotificacionService.js";
+import { HitoService } from "./Services/HitoService.js";
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
@@ -35,6 +37,7 @@ import { ProvinciaController } from "./Controllers/ProvinciaController.js";
 import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 import { PerfilController } from "./Controllers/PerfilController.js";
 import { NotificacionController } from "./Controllers/NotificacionController.js";
+import { HitoController } from "./Controllers/HitoController.js";
 
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 import { errorLogger } from "./middlewares/errorLogger.js";
@@ -49,6 +52,7 @@ import { paisRoutes } from "./routes/paisRoutes.js";
 import { provinciaRoutes } from "./routes/provinciaRoutes.js";
 import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 import { perfilRoutes } from "./routes/perfilRoutes.js";
+import { hitoRoutes } from "./routes/hitoRoutes.js";
 
 const app = express();
 
@@ -111,6 +115,7 @@ const provinciaRepository = new ProvinciaRepository();
 const tipoColectivoRepository = new TipoColectivoRepository();
 const perfilRepository = new PerfilRepository();
 const notificacionRepository = new NotificacionRepository();
+const hitoRepository = new HitoRepository();
 
 const habilidadService = new HabilidadService(habilidadRepository);
 const paisService = new PaisService(paisRepository);
@@ -148,6 +153,10 @@ const notificacionService = new NotificacionService(
   colectivoRepository,
   perfilRepository,
 );
+const hitoService = new HitoService(
+    hitoRepository,
+    proyectoRepository
+);
 
 const habilidadController = new HabilidadController(habilidadService);
 const paisController = new PaisController(paisService);
@@ -161,6 +170,7 @@ const personaColaboradoraController = new PersonaColaboradoraController(
 const colaboracionController = new ColaboracionController(colaboracionService);
 const perfilController = new PerfilController(perfilService);
 const notificacionController = new NotificacionController(notificacionService);
+const hitoController = new HitoController(hitoService);
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
@@ -174,6 +184,7 @@ app.use(
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 app.use("/perfil", perfilRoutes(perfilController));
+app.use("/hito", hitoRoutes(hitoController));
 
 app.use(notFoundHandler)
 app.use(errorLogger)

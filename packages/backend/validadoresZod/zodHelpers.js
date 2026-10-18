@@ -26,3 +26,17 @@ export const validarArray = (Objeto, nombreCampo) => z.array(Objeto, { error: (i
     }
     return undefined
 }});
+
+//helper para validar booleanos obligatorios
+export const campoBooleanoRequerido = (nombreCampo) => z.boolean({
+    errorMap: (issue, ctx) => {
+        if (issue.code === "invalid_type") {
+            return { 
+                message: issue.input === undefined 
+                    ? `${nombreCampo} es requerido` 
+                    : `${nombreCampo} debe ser un valor booleano (true/false)` 
+            };
+        }
+        return { message: ctx.defaultError };
+    }
+});

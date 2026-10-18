@@ -17,6 +17,7 @@ export class Proyecto {
         this.colectivo = colectivo;
         this.perfiles = perfiles;
         this.colaboraciones = [];
+        this.hitos = [];
     }
 
     agregarColaboracion(colaboracion) {
@@ -25,6 +26,11 @@ export class Proyecto {
         }
 
         this.colaboraciones.push(colaboracion);
+        return this;
+    }
+
+    agregarHito(hito) {
+        this.hitos.push(hito);
         return this;
     }
 

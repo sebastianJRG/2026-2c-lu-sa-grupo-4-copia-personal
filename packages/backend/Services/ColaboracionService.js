@@ -20,14 +20,15 @@ export class ColaboracionService {
         const proyectoExistente = this.proyectoRepository.buscarPorId(proyectoId)
         if (!proyectoExistente) throw new NotFoundError(`no existe proyecto con id ${request.proyectoId}`);
 
-        const habilidadRequerida = proyectoExistente.habilidadesRequeridas.some(habRequerida =>
-            colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
-        );
-        if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
+        const codigosHabilidadesColaborador = colaboradorExistente.habilidades.map(habilidad => habilidad.codigo);
+
+        if (!proyectoExistente.perfiles.some(perfil => perfil.esCompatible(codigosHabilidadesColaborador)))
+            throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
 
         const colaboracion = new Colaboracion(
             request.personaColaboradoraId,
-            request.proyectoId
+            request.proyectoId,
+            request.anonimidad
         )
 
         const resultado = this.colaboracionRepository.crear(colaboracion);

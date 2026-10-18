@@ -24,6 +24,7 @@ const options = {
       { name: 'Colaboraciones', description: 'Inscripción de personas colaboradoras a proyectos' },
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
       { name: 'Notificaciones', description: 'Mensajería interna entre colectivos y personas colaboradoras' },
+      { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
     ],
     components: {
       schemas: {
@@ -177,37 +178,72 @@ const options = {
             nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
             nombre: { type: 'string', example: 'Santiago' },
             apellido: { type: 'string', example: 'Barrios' },
-            pronombres: { type: 'string', enum: ['HE/HIM', 'SHE/HER', 'OTHERS'], example: 'HE/HIM' },
-            presentacion: { type: 'string', example: 'Desarrollador de software' },
-            cuentas: { type: 'array', items: { $ref: '#/components/schemas/Cuenta' } },
+            pronombres: {
+              type: 'string',
+              enum: ['HE/HIM', 'SHE/HER', 'OTHERS'],
+              example: 'HE/HIM',
+            },
+            presentacion: {
+              type: 'string',
+              example: 'Desarrollador de software',
+            },
+            cuentas: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/Cuenta' },
+            },
             habilidades: {
               type: 'array',
               items: { $ref: '#/components/schemas/HabilidadResumen' },
             },
+            aceptaMensajeriaInterna: {
+              type: 'boolean',
+              example: true,
+            },
           },
         },
+
         CrearPersonaColaboradoraRequest: {
           type: 'object',
           required: ['nombre', 'apellido'],
           properties: {
-            nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
-            nombre: { type: 'string', example: 'Santiago' },
-            apellido: { type: 'string', example: 'Barrios' },
+            nombreFantasia: {
+              type: 'string',
+              nullable: true,
+              example: 'santi.dev',
+            },
+            nombre: {
+              type: 'string',
+              example: 'Santiago',
+            },
+            apellido: {
+              type: 'string',
+              example: 'Barrios',
+            },
             pronombres: {
               type: 'string',
               enum: ['HE/HIM', 'SHE/HER', 'OTHERS'],
               description: 'Por defecto OTHERS',
               example: 'HE/HIM',
             },
-            presentacion: { type: 'string', example: 'Desarrollador de software' },
+            presentacion: {
+              type: 'string',
+              example: 'Desarrollador de software',
+            },
             cuentas: {
               type: 'array',
               items: {
                 type: 'object',
                 required: ['nombreUsuario', 'tipoCuenta'],
                 properties: {
-                  nombreUsuario: { type: 'string', example: 'santiRagnar' },
-                  tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
+                  nombreUsuario: {
+                    type: 'string',
+                    example: 'santiRagnar',
+                  },
+                  tipoCuenta: {
+                    type: 'string',
+                    enum: ['GITHUB', 'GITLAB'],
+                    example: 'GITHUB',
+                  },
                 },
               },
             },
@@ -215,6 +251,39 @@ const options = {
               type: 'array',
               items: { type: 'integer' },
               example: [1, 2],
+            },
+            mediosContacto: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['tipo', 'valor'],
+                properties: {
+                  tipo: {
+                    type: 'string',
+                    enum: ['EMAIL', 'WHATSAPP', 'SMS'],
+                    example: 'EMAIL',
+                  },
+                  valor: {
+                    type: 'string',
+                    example: 'santiago@email.com',
+                  },
+                },
+              },
+              example: [
+                {
+                  tipo: 'EMAIL',
+                  valor: 'santiago@email.com',
+                },
+                {
+                  tipo: 'WHATSAPP',
+                  valor: '+5491112345678',
+                },
+              ],
+            },
+            aceptaMensajeriaInterna: {
+              type: 'boolean',
+              description: 'Por defecto false',
+              example: true,
             },
           },
         },
@@ -405,6 +474,94 @@ const options = {
               type: 'array',
               items: { type: 'integer' },
               example: [3],
+            },
+          },
+        },
+
+        Hito: {
+          type: 'object',
+          properties: {
+            id: {
+              type: 'integer',
+              example: 1,
+            },
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-14',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 40,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Se completó la primera versión del backend',
+            },
+            proyecto: {
+              type: 'object',
+              properties: {
+                id: {
+                  type: 'integer',
+                  example: 1,
+                },
+                titulo: {
+                  type: 'string',
+                  example: 'Sitio web institucional',
+                },
+              },
+            },
+          },
+        },
+        CrearHitoRequest: {
+          type: 'object',
+          required: [
+            'fecha',
+            'porcentajeConcrecion',
+            'descripcion',
+            'proyectoId',
+          ],
+          properties: {
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-14',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 40,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Se completó la primera versión del backend',
+            },
+            proyectoId: {
+              type: 'integer',
+              example: 1,
+            },
+          },
+        },
+        ActualizarHitoRequest: {
+          type: 'object',
+          properties: {
+            fecha: {
+              type: 'string',
+              format: 'date',
+              example: '2026-10-20',
+            },
+            porcentajeConcrecion: {
+              type: 'number',
+              minimum: 0,
+              maximum: 100,
+              example: 60,
+            },
+            descripcion: {
+              type: 'string',
+              example: 'Backend completado y desplegado',
             },
           },
         },
