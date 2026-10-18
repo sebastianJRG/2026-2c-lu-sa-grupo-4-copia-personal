@@ -147,4 +147,40 @@ describe("ColaboracionService", () => {
         expect(proyectoRepository.actualizar)
             .toHaveBeenCalledWith(proyecto);
     });
+
+    test("crea una colaboración anonima", async () => {
+        const colaborador = {
+            habilidades: [
+                { codigo: "REACT" }
+            ]
+        };
+
+        const proyecto = {
+            perfiles: [
+                { habilidadesRequeridas: [{ codigo: "PYTHON" }] },
+                { habilidadesRequeridas: [{ codigo: "REACT" }] }
+            ]
+        };
+
+        const colaboracionGuardada = {
+            id: 1,
+            personaColaboradoraId: 10,
+            proyectoId: 20,
+            anonimidad: true
+        };
+
+        personaColaboradoraRepository.buscarPorId.mockResolvedValue(colaborador);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        colaboracionRepository.crear.mockResolvedValue(colaboracionGuardada);
+
+        const request = {
+            personaColaboradoraId: 10,
+            proyectoId: 20,
+            anonimidad: true
+        };
+
+        const resultado = await service.crear(request);
+
+        expect(resultado).toBe(colaboracionGuardada);
+    });
 });
