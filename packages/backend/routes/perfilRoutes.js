@@ -77,6 +77,80 @@ import { Router } from "express";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+
+/**
+ * @swagger
+ * /perfil/{id}:
+ *   get:
+ *     summary: Obtiene un perfil por su ID
+ *     tags: [Perfiles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del perfil a consultar
+ *     responses:
+ *       200:
+ *         description: Perfil encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Perfil'
+ *       404:
+ *         description: Perfil no encontrado
+ *       500:
+ *         description: Error interno del servidor
+ *
+ *   patch:
+ *     summary: Actualiza parcialmente un perfil existente
+ *     tags: [Perfiles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del perfil a actualizar
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ActualizarPerfilRequest'
+ *     responses:
+ *       200:
+ *         description: Perfil actualizado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Perfil'
+ *       400:
+ *         description: Datos inválidos, tipos incorrectos o payload vacío
+ *       404:
+ *         description: Perfil no encontrado
+ *       500:
+ *         description: Error interno del servidor
+ *
+ *   delete:
+ *     summary: Elimina un perfil por su ID
+ *     tags: [Perfiles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del perfil a eliminar
+ *     responses:
+ *       204:
+ *         description: Perfil eliminado correctamente (sin contenido)
+ *       404:
+ *         description: Perfil no encontrado
+ *       500:
+ *         description: Error interno del servidor
+ */
 export function perfilRoutes(perfilController) {
   const router = Router();
 
@@ -86,6 +160,17 @@ export function perfilRoutes(perfilController) {
 
   router.route("/:id/colaboradores-compatibles")
     .get((req, res, next) => perfilController.obtenerColaboradoresCompatibles(req, res, next))
+
+  router.route("/:id")
+    .get((req, res, next) =>
+        perfilController.obtenerPerfilPorId(req, res, next)
+    )
+    .patch((req, res, next) =>
+        perfilController.actualizarPerfil(req, res, next)
+    )
+    .delete((req, res, next) =>
+        perfilController.eliminarPerfil(req, res, next)
+    );
 
   return router;
 }

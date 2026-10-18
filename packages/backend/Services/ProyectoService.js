@@ -33,6 +33,10 @@ export class ProyectoService {
         colectivo.proyectos.push(proyectoCreado);
         await this.colectivoRepository.actualizar(colectivo);
 
+        perfiles.forEach((perfil) => {
+            perfil.agregarProyecto(proyecto);
+        })
+
         return proyectoCreado;
     }
 

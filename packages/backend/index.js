@@ -147,6 +147,7 @@ const colaboracionService = new ColaboracionService(
 const perfilService = new PerfilService(
   perfilRepository,
   habilidadRepository,
+  proyectoRepository,
   personaColaboradoraRepository,
 );
 const notificacionService = new NotificacionService(
