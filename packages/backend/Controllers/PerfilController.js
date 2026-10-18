@@ -1,4 +1,5 @@
 import { CrearPerfilRequest } from "../Dto/crearPerfilRequest.js";
+import { ActualizarPerfilRequest } from "../Dto/actualizarPerfilRequest.js";
 
 export class PerfilController {
 

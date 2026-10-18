@@ -29,7 +29,9 @@ export class ProyectoService {
         );
 
         colectivo.proyectos.push(proyecto);
-
+        perfiles.forEach((perfil) => {
+            perfil.agregarProyecto(proyecto);
+        })
         return this.proyectoRepository.crear(proyecto);
     }
 

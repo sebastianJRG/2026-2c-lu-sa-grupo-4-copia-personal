@@ -27,4 +27,13 @@ export class Perfil {
             habilidades.some(codigoHabilidad => codigoHabilidad === habilidad.codigo)
         )
     }
+
+    agregarProyecto(proyecto) {
+        if (proyecto.estaCerrado()) {
+            throw new Error("No se puede modificar un proyecto cerrado.");
+        }
+
+        this.proyecto = proyecto;
+        return this;
+    }
 }
