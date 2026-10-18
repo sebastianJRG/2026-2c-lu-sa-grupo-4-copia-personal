@@ -373,6 +373,44 @@ const options = {
             },
           },
         },
+        ActualizarPerfilRequest: {
+          type: 'object',
+          description: 'Debe enviarse al menos un campo para actualizar.',
+          additionalProperties: false,
+          properties: {
+            nombre: { type: 'string', example: 'Desarrollador Full Stack Senior' },
+            descripcion: {
+              type: 'string',
+              example: 'Perfil enfocado en backend Node.js y React',
+            },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', minimum: 1, example: 20 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+            habilidadesRequeridas: {
+              type: 'array',
+              items: { type: 'integer' },
+              description: 'Lista de IDs numéricos de habilidades requeridas',
+              example: [1, 5, 12],
+            },
+            habilidadesOpcionales: {
+              type: 'array',
+              items: { type: 'integer' },
+              description: 'Lista de IDs numéricos de habilidades opcionales',
+              example: [8, 15],
+            },
+          },
+        },
 
         Hito: {
           type: 'object',
