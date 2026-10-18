@@ -3,9 +3,10 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export class PerfilService {
 
-    constructor(perfilRepository, habilidadRepository) {
+    constructor(perfilRepository, habilidadRepository, proyectoRepository) {
         this.perfilRepository = perfilRepository;
         this.habilidadRepository = habilidadRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
     async crear(request) {
@@ -39,8 +40,8 @@ export class PerfilService {
         return await this.perfilRepository.obtenerTodos();
     }
 
-    obtenerPorId(id) {
-        const perfil = this.perfilRepository.buscarPorId(Number(id));
+    async obtenerPorId(id) {
+        const perfil = await this.perfilRepository.buscarPorId(id);
 
         if (!perfil) {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
@@ -49,8 +50,8 @@ export class PerfilService {
         return perfil;
     }
 
-    actualizar(id, request) {
-        const perfil = this.perfilRepository.buscarPorId(Number(id));
+    async actualizar(id, request) {
+        const perfil = await this.perfilRepository.buscarPorId(id);
 
         if (!perfil) {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
@@ -84,22 +85,28 @@ export class PerfilService {
             perfil.habilidadesOpcionales = request.habilidadesOpcionales;
         }
 
-        return this.perfilRepository.actualizar(perfil);
+        return await this.perfilRepository.actualizar(perfil);
     }
 
-    eliminar(id) {
-        const perfil = this.perfilRepository.buscarPorId(Number(id));
+    async eliminar(id) {
+        const perfil = await this.perfilRepository.buscarPorId(id);
 
         if (!perfil) {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
         }
 
-        const proyecto = perfil.proyecto;
+        if (perfil.proyecto) {
+            const proyectoId = perfil.proyecto.id ?? perfil.proyecto;
+            const proyecto = await this.proyectoRepository.buscarPorId(proyectoId);
 
-        proyecto.perfiles = proyecto.perfiles.filter(
-            (perfilProyecto) => perfilProyecto.id !== perfil.id
-        );
+            if (proyecto) {
+                proyecto.perfiles = proyecto.perfiles.filter(
+                    (perfilProyecto) => String(perfilProyecto.id ?? perfilProyecto) !== String(perfil.id)
+                );
+                await this.proyectoRepository.actualizar(proyecto);
+            }
+        }
 
-        return this.perfilRepository.eliminar(Number(id));
+        return await this.perfilRepository.eliminar(id);
     }
 }

@@ -141,6 +141,7 @@ const colaboracionService = new ColaboracionService(
 const perfilService = new PerfilService(
   perfilRepository,
   habilidadRepository,
+  proyectoRepository,
 );
 const hitoService = new HitoService(
     hitoRepository,

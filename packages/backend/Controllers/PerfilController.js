@@ -67,9 +67,9 @@ export class PerfilController {
         }
     }
 
-    obtenerPerfilPorId = (req, res, next) => {
+    obtenerPerfilPorId = async (req, res, next) => {
         try {
-            const perfil = this.perfilService.obtenerPorId(req.params.id);
+            const perfil = await this.perfilService.obtenerPorId(req.params.id);
 
             return res.status(201).json({
                 id: perfil.id,
@@ -95,11 +95,11 @@ export class PerfilController {
         }
     }
 
-    actualizarPerfil = (req, res, next) => {
+    actualizarPerfil = async (req, res, next) => {
         try {
             const request = new ActualizarPerfilRequest(req.body ?? {});
 
-            const perfil = this.perfilService.actualizar(
+            const perfil = await this.perfilService.actualizar(
                 req.params.id,
                 request
             );
@@ -128,9 +128,9 @@ export class PerfilController {
         }
     }
 
-    eliminarPerfil = (req, res, next) => {
+    eliminarPerfil = async (req, res, next) => {
         try {
-            this.perfilService.eliminar(req.params.id);
+            await this.perfilService.eliminar(req.params.id);
 
             return res.status(204).send();
 
