@@ -13,6 +13,7 @@ import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
 import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
 import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 import { PerfilRepository } from "./Repositories/PerfilRepository.js";
+import { NotificacionRepository } from "./Repositories/NotificacionRepository.js";
 import { HitoRepository } from "./Repositories/HitoRepository.js";
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
@@ -24,6 +25,7 @@ import { PaisService } from "./Services/PaisService.js";
 import { ProvinciaService } from "./Services/ProvinciaService.js";
 import { TipoColectivoService } from "./Services/TipoColectivoService.js";
 import { PerfilService } from "./Services/PerfilService.js";
+import { NotificacionService } from "./Services/NotificacionService.js";
 import { HitoService } from "./Services/HitoService.js";
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
@@ -35,6 +37,7 @@ import { PaisController } from "./Controllers/PaisController.js";
 import { ProvinciaController } from "./Controllers/ProvinciaController.js";
 import { TipoColectivoController } from "./Controllers/TipoColectivoController.js";
 import { PerfilController } from "./Controllers/PerfilController.js";
+import { NotificacionController } from "./Controllers/NotificacionController.js";
 import { HitoController } from "./Controllers/HitoController.js";
 
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
@@ -42,6 +45,7 @@ import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
+import { notificacionRoutes } from "./routes/notificacionRoutes.js";
 import { colectivoRoutes } from "./routes/colectivoRoutes.js";
 import { habilidadRoutes } from "./routes/habilidadRoutes.js";
 import { proyectoRoutes } from "./routes/proyectoRoutes.js";
@@ -112,6 +116,7 @@ const paisRepository = new PaisRepository();
 const provinciaRepository = new ProvinciaRepository();
 const tipoColectivoRepository = new TipoColectivoRepository();
 const perfilRepository = new PerfilRepository();
+const notificacionRepository = new NotificacionRepository();
 const hitoRepository = new HitoRepository();
 
 const habilidadService = new HabilidadService(habilidadRepository);
@@ -132,6 +137,7 @@ const proyectoService = new ProyectoService(
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,
   habilidadRepository,
+  proyectoRepository,
 );
 const colaboracionService = new ColaboracionService(
   proyectoRepository,
@@ -142,6 +148,13 @@ const perfilService = new PerfilService(
   perfilRepository,
   habilidadRepository,
   proyectoRepository,
+  personaColaboradoraRepository,
+);
+const notificacionService = new NotificacionService(
+  notificacionRepository,
+  personaColaboradoraRepository,
+  colectivoRepository,
+  perfilRepository,
 );
 const hitoService = new HitoService(
     hitoRepository,
@@ -159,6 +172,7 @@ const personaColaboradoraController = new PersonaColaboradoraController(
 );
 const colaboracionController = new ColaboracionController(colaboracionService);
 const perfilController = new PerfilController(perfilService);
+const notificacionController = new NotificacionController(notificacionService);
 const hitoController = new HitoController(hitoService);
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
@@ -173,6 +187,7 @@ app.use(
 );
 app.use("/colaboracion", colaboracionRoutes(colaboracionController));
 app.use("/perfil", perfilRoutes(perfilController));
+app.use("/notificaciones", notificacionRoutes(notificacionController));
 app.use("/hito", hitoRoutes(hitoController));
 
 app.use(notFoundHandler)

@@ -3,10 +3,11 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export class PerfilService {
 
-    constructor(perfilRepository, habilidadRepository, proyectoRepository) {
+    constructor(perfilRepository, habilidadRepository, proyectoRepository, personaColaboradoraRepository) {
         this.perfilRepository = perfilRepository;
         this.habilidadRepository = habilidadRepository;
         this.proyectoRepository = proyectoRepository;
+        this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
     async crear(request) {
@@ -108,5 +109,13 @@ export class PerfilService {
         }
 
         return await this.perfilRepository.eliminar(id);
+    }
+
+    async obtenerColaboradoresCompatibles(perfilId) {
+        const perfil = await this.perfilRepository.buscarPorId(perfilId);
+        if (!perfil) throw new NotFoundError(`no existe el perfil con id ${perfilId}`);
+
+        const personasColaboradoras = await this.personaColaboradoraRepository.obtenerTodos();
+        return personasColaboradoras.filter((persona) => persona.cumplePerfil(perfil));
     }
 }

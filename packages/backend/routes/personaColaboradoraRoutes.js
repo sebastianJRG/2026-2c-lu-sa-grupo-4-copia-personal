@@ -53,12 +53,48 @@ import { Router } from "express";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+/**
+ * @swagger
+ * /persona-colaboradora/{id}/proyectos-compatibles:
+ *   get:
+ *     summary: Busca proyectos que encajan con las habilidades de una persona colaboradora
+ *     description: Devuelve los proyectos no cerrados con al menos un perfil cuyas habilidades requeridas tiene la persona, indicando qué perfiles son compatibles.
+ *     tags: [Personas Colaboradoras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora
+ *     responses:
+ *       200:
+ *         description: Proyectos compatibles
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/ProyectoCompatible'
+ *       404:
+ *         description: No existe la persona colaboradora
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 export function personaColaboradoraRoutes(personaColaboradoraController) {
   const router = Router();
 
   router.route("/")
     .get((req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
     .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
+
+  router.route("/:id/proyectos-compatibles")
+    .get((req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
 
   return router;
 }

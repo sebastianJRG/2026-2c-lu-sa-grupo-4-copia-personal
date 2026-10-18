@@ -69,4 +69,30 @@ export class PersonaColaboradoraController {
             return next(error);
         }
     }
+
+    obtenerProyectosCompatibles = async (req, res, next) => {
+        try {
+            const resultados = await this.personaColaboradoraService.obtenerProyectosCompatibles(req.params.id);
+
+            const data = resultados.map(({ proyecto, perfilesCompatibles }) => ({
+                id: proyecto.id,
+                titulo: proyecto.titulo,
+                descripcion: proyecto.descripcion,
+                estado: proyecto.estado,
+                colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
+                perfilesCompatibles: perfilesCompatibles.map((perfil) => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre,
+                    descripcion: perfil.descripcion,
+                    unidadCompromiso: perfil.unidadCompromiso,
+                    cantidadHoras: perfil.cantidadHoras,
+                    modalidadesColaboracion: perfil.modalidadesColaboracion,
+                })),
+            }));
+
+            return res.status(200).json({ data });
+        } catch (error) {
+            return next(error)
+        }
+    }
 }

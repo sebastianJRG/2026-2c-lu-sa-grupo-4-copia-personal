@@ -13,6 +13,7 @@ const colectivoSchema = new mongoose.Schema({
     provincia: { type: mongoose.Schema.Types.ObjectId, ref: "Provincia", required: true },
     ciudad: { type: String, required: true },
     proyectos: [{ type: mongoose.Schema.Types.ObjectId, ref: "Proyecto" }],
+    notificacionesEnviadas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
 });
 
 colectivoSchema.loadClass(Colectivo);

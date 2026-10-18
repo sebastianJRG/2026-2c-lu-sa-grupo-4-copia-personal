@@ -1,0 +1,85 @@
+import { Router } from "express";
+
+/**
+ * @swagger
+ * /notificaciones:
+ *   get:
+ *     summary: Obtiene los mensajes internos recibidos por una persona colaboradora
+ *     description: Devuelve las notificaciones ordenadas de la más nueva a la más vieja.
+ *     tags: [Notificaciones]
+ *     parameters:
+ *       - in: query
+ *         name: personaColaboradoraId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora destinataria
+ *     responses:
+ *       200:
+ *         description: Listado de notificaciones
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Notificacion'
+ *       400:
+ *         description: Falta personaColaboradoraId
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No existe la persona colaboradora
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *   post:
+ *     summary: Un colectivo contacta a una persona colaboradora mediante un mensaje interno
+ *     description: Solo se envía si la persona aceptó ser contactada por mensajería interna.
+ *     tags: [Notificaciones]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CrearNotificacionRequest'
+ *     responses:
+ *       201:
+ *         description: Notificación enviada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Notificacion'
+ *       400:
+ *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No existe la persona colaboradora, el colectivo o el perfil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: La persona no acepta ser contactada por mensajería interna
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+export function notificacionRoutes(notificacionController) {
+  const router = Router();
+
+  router.route("/")
+    .get((req, res, next) => notificacionController.obtenerNotificaciones(req, res, next))
+    .post((req, res, next) => notificacionController.enviarNotificacion(req, res, next))
+
+  return router;
+}

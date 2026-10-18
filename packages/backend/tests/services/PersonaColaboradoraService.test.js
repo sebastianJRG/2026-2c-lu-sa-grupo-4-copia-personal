@@ -3,25 +3,34 @@ import { PersonaColaboradoraService } from "../../Services/PersonaColaboradoraSe
 import { NotFoundError } from "../../errors/AppError.js";
 import { Cuenta } from "../../Models/cuenta.js";
 import { MedioContacto } from "../../Models/medioContacto.js";
+import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
+import { Proyecto } from "../../Models/proyecto.js";
 
 describe("PersonaColaboradoraService", () => {
     let personaColaboradoraRepository;
     let habilidadRepository;
+    let proyectoRepository;
     let service;
 
     beforeEach(() => {
         personaColaboradoraRepository = {
             crear: jest.fn(),
-            obtenerTodos: jest.fn()
+            obtenerTodos: jest.fn(),
+            buscarPorId: jest.fn()
         };
 
         habilidadRepository = {
             buscarPorId: jest.fn()
         };
 
+        proyectoRepository = {
+            obtenerTodos: jest.fn()
+        };
+
         service = new PersonaColaboradoraService(
             personaColaboradoraRepository,
-            habilidadRepository
+            habilidadRepository,
+            proyectoRepository
         );
     });
 
@@ -119,7 +128,7 @@ describe("PersonaColaboradoraService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea una persona colaboradora con sus medios de contacto", () => {
+    test("crea una persona colaboradora con sus medios de contacto", async () => {
         const habilidad = {
             codigo: "NODE",
             titulo: "Node.js"
@@ -152,7 +161,7 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: true
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado.mediosContacto).toHaveLength(2);
 
@@ -172,7 +181,7 @@ describe("PersonaColaboradoraService", () => {
             .toHaveBeenCalledTimes(1);
     });
 
-    test("permite crear una persona colaboradora sin medios de contacto", () => {
+    test("permite crear una persona colaboradora sin medios de contacto", async () => {
         personaColaboradoraRepository.crear.mockImplementation(
             persona => persona
         );
@@ -189,7 +198,7 @@ describe("PersonaColaboradoraService", () => {
             aceptaMensajeriaInterna: false
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado.mediosContacto)
             .toEqual([]);
@@ -199,5 +208,43 @@ describe("PersonaColaboradoraService", () => {
 
         expect(personaColaboradoraRepository.crear)
             .toHaveBeenCalledTimes(1);
+    });
+
+    describe("obtenerProyectosCompatibles", () => {
+        const react = { id: "h1", codigo: "REACT" };
+        const node = { id: "h2", codigo: "NODE" };
+        const perfilFront = { id: "p1", nombre: "Frontend", habilidadesRequeridas: [react] };
+        const perfilFullstack = { id: "p2", nombre: "Fullstack", habilidadesRequeridas: [react, node] };
+        const colectivo = { id: "c1", nombre: "ONG" };
+
+        const crearProyecto = (id, perfiles) => {
+            const proyecto = new Proyecto("titulo", "descripcion", new Date(), null, colectivo, perfiles);
+            proyecto.id = id;
+            return proyecto;
+        };
+
+        test("falla si la persona colaboradora no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerProyectosCompatibles("noexiste"))
+                .rejects.toThrow(NotFoundError);
+            expect(proyectoRepository.obtenerTodos).not.toHaveBeenCalled();
+        });
+
+        test("devuelve los proyectos abiertos con al menos un perfil compatible y cuales perfiles lo son", async () => {
+            const persona = new PersonaColaboradora("dev", "Juan", "Perez", "OTHERS", "", [], [react]);
+            const compatible = crearProyecto("py1", [perfilFront, perfilFullstack]);
+            const incompatible = crearProyecto("py2", [perfilFullstack]);
+            const cerrado = crearProyecto("py3", [perfilFront]);
+            cerrado.cerrar();
+
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+            proyectoRepository.obtenerTodos.mockResolvedValue([compatible, incompatible, cerrado]);
+
+            const resultado = await service.obtenerProyectosCompatibles("pc1");
+
+            expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith("pc1");
+            expect(resultado).toEqual([{ proyecto: compatible, perfilesCompatibles: [perfilFront] }]);
+        });
     });
 });

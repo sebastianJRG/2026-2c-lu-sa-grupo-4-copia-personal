@@ -23,6 +23,7 @@ const options = {
       { name: 'Personas Colaboradoras', description: 'Gestión de personas colaboradoras' },
       { name: 'Colaboraciones', description: 'Inscripción de personas colaboradoras a proyectos' },
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
+      { name: 'Notificaciones', description: 'Mensajería interna entre colectivos y personas colaboradoras' },
       { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
     ],
     components: {
@@ -335,6 +336,110 @@ const options = {
             },
           },
         },
+        ColaboradorCompatible: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+            nombre: { type: 'string', example: 'Santiago' },
+            apellido: { type: 'string', example: 'Barrios' },
+            pronombres: { type: 'string', enum: ['HE/HIM', 'SHE/HER', 'OTHERS'], example: 'HE/HIM' },
+            presentacion: { type: 'string', example: 'Desarrollador de software' },
+            aceptaMensajeriaInterna: { type: 'boolean', example: true },
+            habilidades: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/HabilidadResumen' },
+            },
+          },
+        },
+        PerfilResumen: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            nombre: { type: 'string', example: 'Desarrollador Frontend' },
+          },
+        },
+        PerfilCompatible: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            nombre: { type: 'string', example: 'Desarrollador Frontend' },
+            descripcion: { type: 'string', example: 'Perfil enfocado en desarrollo web' },
+            unidadCompromiso: {
+              type: 'string',
+              enum: ['HORAS_TOTALES', 'HORAS_SEMANALES', 'HORAS_MENSUALES'],
+              example: 'HORAS_SEMANALES',
+            },
+            cantidadHoras: { type: 'number', example: 10 },
+            modalidadesColaboracion: {
+              type: 'array',
+              items: {
+                type: 'string',
+                enum: ['GRATUITA', 'CON_INCENTIVO_ECONOMICO', 'CON_POSIBILIDAD_CONTRATACION'],
+              },
+              example: ['GRATUITA'],
+            },
+          },
+        },
+        ProyectoCompatible: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            titulo: { type: 'string', example: 'Sitio web institucional' },
+            descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
+            estado: { type: 'string', enum: ['PUBLICADO', 'CERRADO'], example: 'PUBLICADO' },
+            colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
+            perfilesCompatibles: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/PerfilCompatible' },
+            },
+          },
+        },
+
+        Notificacion: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            fecha: { type: 'string', format: 'date-time' },
+            contenido: { type: 'string', example: 'Hola! Vimos tu perfil y nos interesa que sumes al proyecto.' },
+            colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
+            personaColaboradora: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+                nombre: { type: 'string', example: 'Santiago' },
+                apellido: { type: 'string', example: 'Barrios' },
+              },
+            },
+            perfil: {
+              allOf: [{ $ref: '#/components/schemas/PerfilResumen' }],
+              nullable: true,
+            },
+            mediosExternosUtilizados: {
+              type: 'array',
+              description: 'Medios de contacto externos por los que se replicó la notificación',
+              items: {
+                type: 'object',
+                properties: {
+                  tipo: { type: 'string', enum: ['EMAIL', 'WHATSAPP', 'SMS'], example: 'EMAIL' },
+                  valor: { type: 'string', example: 'santi@mail.com' },
+                },
+              },
+            },
+          },
+        },
+        CrearNotificacionRequest: {
+          type: 'object',
+          required: ['personaColaboradoraId', 'colectivoId', 'contenido'],
+          properties: {
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Persona colaboradora destinataria' },
+            colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Colectivo que envía la notificación' },
+            perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678', description: 'Perfil por el cual se contacta (opcional)' },
+            contenido: { type: 'string', example: 'Hola! Vimos tu perfil y nos interesa que sumes al proyecto.' },
+          },
+        },
+
         CrearPerfilRequest: {
           type: 'object',
           required: [
