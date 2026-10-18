@@ -7,13 +7,13 @@ export class PerfilController {
         this.perfilService = perfilService;
     }
 
-    crearPerfil = (req, res, next) => {
+    crearPerfil = async (req, res, next) => {
         let perfil
 
         try {
             perfil = new CrearPerfilRequest(req.body ?? {});
 
-            const perfilCreado = this.perfilService.crear(perfil);
+            const perfilCreado = await this.perfilService.crear(perfil);
 
             return res.status(201).json({
                 id: perfilCreado.id,
@@ -38,9 +38,9 @@ export class PerfilController {
         }
     }
 
-    obtenerPerfiles = (req, res, next) => {
+    obtenerPerfiles = async (req, res, next) => {
         try {
-            const perfiles = this.perfilService.obtenerPerfiles();
+            const perfiles = await this.perfilService.obtenerPerfiles();
 
             const data = perfiles.map((perfil) => ({
                 id: perfil.id,

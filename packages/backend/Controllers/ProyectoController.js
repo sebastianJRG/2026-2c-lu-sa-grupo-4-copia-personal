@@ -6,14 +6,14 @@ export class ProyectoController {
         this.proyectoService = proyectoService;
     }
 
-    crearProyecto = (req, res, next) => {
+    crearProyecto = async (req, res, next) => {
         console.log("BODY RECIBIDO:", req.body);
 
         let proyecto;
         try {
             proyecto = new CrearProyectoRequest(req.body ?? {});
 
-            const proyectoCreado = this.proyectoService.crear(proyecto);
+            const proyectoCreado = await this.proyectoService.crear(proyecto);
 
             return res.status(201).json({
                 id: proyectoCreado.id,
@@ -47,9 +47,9 @@ export class ProyectoController {
         }
     }
 
-    obtenerProyectos = (req, res, next) => {
+    obtenerProyectos = async (req, res, next) => {
         try {
-            const proyectos = this.proyectoService.obtenerProyectos();
+            const proyectos = await this.proyectoService.obtenerProyectos();
 
             const data = proyectos.map((proyecto) => ({
                 id: proyecto.id,
@@ -85,9 +85,9 @@ export class ProyectoController {
         }
     }
 
-    cerrarProyecto = (req, res, next) => {
+    cerrarProyecto = async (req, res, next) => {
         try {
-            const proyectoCerrado = this.proyectoService.cerrar(req.params.id);
+            const proyectoCerrado = await this.proyectoService.cerrar(req.params.id);
 
             return res.status(200).json({
                 id: proyectoCerrado.id,

@@ -8,19 +8,19 @@ export class PerfilService {
         this.habilidadRepository = habilidadRepository;
     }
 
-    crear(request) {
+    async crear(request) {
 
-        const habilidadesRequeridas = request.habilidadesRequeridas.map((id) => {
-            const habilidad = this.habilidadRepository.buscarPorId(id);
+        const habilidadesRequeridas = await Promise.all(request.habilidadesRequeridas.map(async (id) => {
+            const habilidad = await this.habilidadRepository.buscarPorId(id);
             if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
             return habilidad;
-        });
+        }));
 
-        const habilidadesOpcionales = request.habilidadesOpcionales.map((id) => {
-            const habilidad = this.habilidadRepository.buscarPorId(id);
+        const habilidadesOpcionales = await Promise.all(request.habilidadesOpcionales.map(async (id) => {
+            const habilidad = await this.habilidadRepository.buscarPorId(id);
             if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
             return habilidad;
-        });
+        }));
 
         const perfil = new Perfil(
             request.nombre,
@@ -32,11 +32,11 @@ export class PerfilService {
             habilidadesOpcionales
         );
 
-        return this.perfilRepository.crear(perfil);
+        return await this.perfilRepository.crear(perfil);
     }
 
-    obtenerPerfiles() {
-        return this.perfilRepository.obtenerTodos();
+    async obtenerPerfiles() {
+        return await this.perfilRepository.obtenerTodos();
     }
 
     obtenerPorId(id) {

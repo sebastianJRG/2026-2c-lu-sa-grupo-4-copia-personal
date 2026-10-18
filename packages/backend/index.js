@@ -2,6 +2,7 @@ import cors from "cors";
 import "dotenv/config";
 import express from "express";
 import swaggerDocs from "./swagger.js";
+import { conectarDB } from "./db.js";
 
 import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
@@ -36,8 +37,8 @@ import { TipoColectivoController } from "./Controllers/TipoColectivoController.j
 import { PerfilController } from "./Controllers/PerfilController.js";
 import { HitoController } from "./Controllers/HitoController.js";
 
-import { notFoundHandler } from "./middlewares/NotFoundHandler.js";
-import { errorLogger } from "./middlewares/ErrorLogger.js";
+import { notFoundHandler } from "./middlewares/notFoundHandler.js";
+import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
@@ -177,7 +178,20 @@ app.use(notFoundHandler)
 app.use(errorLogger)
 app.use(errorHandler)
 
-app.listen(process.env.SERVER_PORT, () => {
-  console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
+async function iniciar() {
+  await conectarDB();
+
+  await paisRepository.sembrar();
+  await provinciaRepository.sembrar();
+  await tipoColectivoRepository.sembrar();
+
+  app.listen(process.env.SERVER_PORT, () => {
+    console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
+  });
+}
+
+iniciar().catch((error) => {
+  console.error("No se pudo iniciar el backend:", error);
+  process.exit(1);
 });
 
