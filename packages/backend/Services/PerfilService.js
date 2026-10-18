@@ -38,4 +38,68 @@ export class PerfilService {
     obtenerPerfiles() {
         return this.perfilRepository.obtenerTodos();
     }
+
+    obtenerPorId(id) {
+        const perfil = this.perfilRepository.buscarPorId(Number(id));
+
+        if (!perfil) {
+            throw new NotFoundError(`no existe el perfil con id ${id}`);
+        }
+
+        return perfil;
+    }
+
+    actualizar(id, request) {
+        const perfil = this.perfilRepository.buscarPorId(Number(id));
+
+        if (!perfil) {
+            throw new NotFoundError(`no existe el perfil con id ${id}`);
+        }
+
+        if (request.nombre !== undefined) {
+            perfil.nombre = request.nombre;
+        }
+
+        if (request.descripcion !== undefined) {
+            perfil.descripcion = request.descripcion;
+        }
+
+        if (request.unidadCompromiso !== undefined) {
+            perfil.unidadCompromiso = request.unidadCompromiso;
+        }
+
+        if (request.cantidadHoras !== undefined) {
+            perfil.cantidadHoras = request.cantidadHoras;
+        }
+
+        if (request.modalidadesColaboracion !== undefined) {
+            perfil.modalidadesColaboracion = request.modalidadesColaboracion;
+        }
+
+        if (request.habilidadesRequeridas !== undefined) {
+            perfil.habilidadesRequeridas = request.habilidadesRequeridas;
+        }
+
+        if (request.habilidadesOpcionales !== undefined) {
+            perfil.habilidadesOpcionales = request.habilidadesOpcionales;
+        }
+
+        return this.perfilRepository.actualizar(perfil);
+    }
+
+    eliminar(id) {
+        const perfil = this.perfilRepository.buscarPorId(Number(id));
+
+        if (!perfil) {
+            throw new NotFoundError(`no existe el perfil con id ${id}`);
+        }
+
+        const proyecto = perfil.proyecto;
+
+        proyecto.perfiles = proyecto.perfiles.filter(
+            (perfilProyecto) => perfilProyecto.id !== perfil.id
+        );
+
+        return this.perfilRepository.eliminar(Number(id));
+    }
 }

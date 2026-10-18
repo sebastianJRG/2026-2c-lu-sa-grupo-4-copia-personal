@@ -51,5 +51,16 @@ export function perfilRoutes(perfilController) {
     .get((req, res, next) => perfilController.obtenerPerfiles(req, res, next))
     .post((req, res, next) => perfilController.crearPerfil(req, res, next))
 
+  router.route("/:id")
+    .get((req, res, next) =>
+        perfilController.obtenerPerfilPorId(req, res, next)
+    )
+    .patch((req, res, next) =>
+        perfilController.actualizarPerfil(req, res, next)
+    )
+    .delete((req, res, next) =>
+        perfilController.eliminarPerfil(req, res, next)
+    );
+
   return router;
 }
