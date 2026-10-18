@@ -101,7 +101,8 @@ describe("ProyectoService", () => {
         expect(proyectoRepository.crear)
             .toHaveBeenCalledTimes(1);
 
-        expect(resultado.titulo).toBe("Página web");
+        expect(resultado.titulo)
+            .toBe("Página web");
 
         expect(resultado.perfiles)
             .toContain(perfil);
@@ -128,7 +129,8 @@ describe("ProyectoService", () => {
         expect(proyecto.cerrar)
             .toHaveBeenCalledTimes(1);
 
-        expect(resultado).toBe(proyecto);
+        expect(resultado)
+            .toBe(proyecto);
     });
 
     test("no permite cerrar un proyecto inexistente", async () => {

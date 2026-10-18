@@ -16,4 +16,15 @@ export class Perfil {
         this.habilidadesOpcionales = habilidadesOpcionales;
         this.proyecto;
     }
+
+    /**
+     * 
+     * @param {string[]} habilidades 
+     * @returns bool
+     */
+    esCompatible(habilidades) {
+        return this.habilidadesRequeridas.every(habilidad =>
+            habilidades.some(codigoHabilidad => codigoHabilidad === habilidad.codigo)
+        )
+    }
 }

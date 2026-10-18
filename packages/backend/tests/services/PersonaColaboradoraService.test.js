@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import { PersonaColaboradoraService } from "../../Services/PersonaColaboradoraService.js";
 import { NotFoundError } from "../../errors/AppError.js";
 import { Cuenta } from "../../Models/cuenta.js";
+import { MedioContacto } from "../../Models/medioContacto.js";
 
 describe("PersonaColaboradoraService", () => {
     let personaColaboradoraRepository;
@@ -29,7 +30,9 @@ describe("PersonaColaboradoraService", () => {
 
         const request = {
             habilidadesIds: [10],
-            cuentas: []
+            cuentas: [],
+            mediosContacto: [],
+            aceptaMensajeriaInterna: false
         };
 
         await expect(service.crear(request))
@@ -67,7 +70,8 @@ describe("PersonaColaboradoraService", () => {
                     tipoCuenta: "GITHUB"
                 }
             ],
-            mediosContacto: []
+            mediosContacto: [],
+            aceptaMensajeriaInterna: false
         };
 
         const resultado = await service.crear(request);
@@ -97,7 +101,9 @@ describe("PersonaColaboradoraService", () => {
 
         const request = {
             habilidadesIds: [1, 999],
-            cuentas: []
+            cuentas: [],
+            mediosContacto: [],
+            aceptaMensajeriaInterna: false
         };
 
         await expect(service.crear(request))
@@ -111,5 +117,87 @@ describe("PersonaColaboradoraService", () => {
 
         expect(personaColaboradoraRepository.crear)
             .not.toHaveBeenCalled();
+    });
+
+    test("crea una persona colaboradora con sus medios de contacto", () => {
+        const habilidad = {
+            codigo: "NODE",
+            titulo: "Node.js"
+        };
+
+        habilidadRepository.buscarPorId.mockReturnValue(habilidad);
+
+        personaColaboradoraRepository.crear.mockImplementation(
+            persona => persona
+        );
+
+        const request = {
+            nombreFantasia: "backendDev",
+            nombre: "Juan",
+            apellido: "Perez",
+            pronombres: "HE/HIM",
+            presentacion: "Desarrollador backend",
+            habilidadesIds: [1],
+            cuentas: [],
+            mediosContacto: [
+                {
+                    tipo: "EMAIL",
+                    valor: "juan@email.com"
+                },
+                {
+                    tipo: "WHATSAPP",
+                    valor: "+5491112345678"
+                }
+            ],
+            aceptaMensajeriaInterna: true
+        };
+
+        const resultado = service.crear(request);
+
+        expect(resultado.mediosContacto).toHaveLength(2);
+
+        expect(resultado.mediosContacto[0])
+            .toBeInstanceOf(MedioContacto);
+
+        expect(resultado.mediosContacto[0].tipo)
+            .toBe("EMAIL");
+
+        expect(resultado.mediosContacto[0].valor)
+            .toBe("juan@email.com");
+
+        expect(resultado.aceptaMensajeriaInterna)
+            .toBe(true);
+
+        expect(personaColaboradoraRepository.crear)
+            .toHaveBeenCalledTimes(1);
+    });
+
+    test("permite crear una persona colaboradora sin medios de contacto", () => {
+        personaColaboradoraRepository.crear.mockImplementation(
+            persona => persona
+        );
+
+        const request = {
+            nombreFantasia: "sinContacto",
+            nombre: "Ana",
+            apellido: "Lopez",
+            pronombres: "SHE/HER",
+            presentacion: "",
+            habilidadesIds: [],
+            cuentas: [],
+            mediosContacto: [],
+            aceptaMensajeriaInterna: false
+        };
+
+        const resultado = service.crear(request);
+
+        expect(resultado.mediosContacto)
+            .toEqual([]);
+
+        expect(resultado.aceptaMensajeriaInterna)
+            .toBe(false);
+
+        expect(personaColaboradoraRepository.crear)
+            .toHaveBeenCalledTimes(1);
     });
 });

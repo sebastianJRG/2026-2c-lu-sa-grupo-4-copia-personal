@@ -1,16 +1,16 @@
+import cors from "cors";
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import swaggerDocs from "./swagger.js";
 import { conectarDB } from "./db.js";
 
-import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
+import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { ColectivoRepository } from "./Repositories/ColectivoRepository.js";
 import { HabilidadRepository } from "./Repositories/HabilidadRepository.js";
-import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
-import { ColaboracionRepository } from "./Repositories/ColaboracionRepository.js";
 import { PaisRepository } from "./Repositories/PaisRepository.js";
+import { PersonaColaboradoraRepository } from "./Repositories/PersonaColaboradoraRepository.js";
 import { ProvinciaRepository } from "./Repositories/ProvinciaRepository.js";
+import { ProyectoRepository } from "./Repositories/ProyectoRepository.js";
 import { TipoColectivoRepository } from "./Repositories/TipoColectivoRepository.js";
 import { PerfilRepository } from "./Repositories/PerfilRepository.js";
 import { HitoRepository } from "./Repositories/HitoRepository.js";

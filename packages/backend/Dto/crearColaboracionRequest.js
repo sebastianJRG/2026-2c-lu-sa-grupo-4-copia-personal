@@ -1,10 +1,11 @@
-import { BadRequestError } from "../errors/AppError.js";
 import { z } from "zod";
-import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
+import { BadRequestError } from "../errors/AppError.js";
+import { campoBooleanoRequerido, campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 
 const colaboracionSchema = z.object({
     personaColaboradoraId: campoTextoRequerido("personaColaboradoraId"),
-    proyectoId: campoTextoRequerido("proyectoId")
+    proyectoId: campoTextoRequerido("proyectoId"),
+    anonimidad: campoBooleanoRequerido("anonimidad")
 }).strict()
 
 export class CrearColaboracionRequest {

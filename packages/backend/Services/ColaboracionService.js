@@ -26,7 +26,8 @@ export class ColaboracionService {
 
         const colaboracion = new Colaboracion(
             request.personaColaboradoraId,
-            request.proyectoId
+            request.proyectoId,
+            request.anonimidad
         )
 
         const resultado = await this.colaboracionRepository.crear(colaboracion);
