@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
-import { HitoService } from "../../Services/HitoService.js";
 import { Hito } from "../../Models/hito.js";
+import { HitoService } from "../../Services/HitoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
 
 describe("HitoService", () => {
@@ -18,7 +18,8 @@ describe("HitoService", () => {
         };
 
         proyectoRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         service = new HitoService(
@@ -27,8 +28,8 @@ describe("HitoService", () => {
         );
     });
 
-    test("no permite crear un hito si el proyecto no existe", () => {
-        proyectoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite crear un hito si el proyecto no existe", async () => {
+        proyectoRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             fecha: "2026-10-15",
@@ -37,8 +38,8 @@ describe("HitoService", () => {
             proyectoId: 10
         };
 
-        expect(() => service.crear(request))
-            .toThrow(NotFoundError);
+        await expect(service.crear(request))
+            .rejects.toThrow(NotFoundError);
 
         expect(proyectoRepository.buscarPorId)
             .toHaveBeenCalledWith(10);
@@ -47,7 +48,7 @@ describe("HitoService", () => {
             .not.toHaveBeenCalled();
     });
 
-    test("crea un hito cuando el proyecto existe", () => {
+    test("crea un hito cuando el proyecto existe", async () => {
         const proyecto = {
             id: 10,
             titulo: "Proyecto de prueba",
@@ -55,9 +56,10 @@ describe("HitoService", () => {
             agregarHito: jest.fn()
         };
 
-        proyectoRepository.buscarPorId.mockReturnValue(proyecto);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        proyectoRepository.actualizar.mockResolvedValue(proyecto);
 
-        hitoRepository.crear.mockImplementation((hito) => {
+        hitoRepository.crear.mockImplementation(async (hito) => {
             hito.id = 1;
             return hito;
         });
@@ -69,10 +71,9 @@ describe("HitoService", () => {
             proyectoId: 10
         };
 
-        const resultado = service.crear(request);
+        const resultado = await service.crear(request);
 
         expect(resultado).toBeInstanceOf(Hito);
-
         expect(resultado.id).toBe(1);
         expect(resultado.fecha).toBe("2026-10-15");
         expect(resultado.porcentajeConcrecion).toBe(25);
@@ -84,51 +85,53 @@ describe("HitoService", () => {
 
         expect(proyecto.agregarHito)
             .toHaveBeenCalledWith(resultado);
+
+        expect(proyectoRepository.actualizar)
+            .toHaveBeenCalledWith(proyecto);
     });
 
-    test("obtiene todos los hitos", () => {
+    test("obtiene todos los hitos", async () => {
         const hitos = [
             { id: 1, descripcion: "Inicio" },
             { id: 2, descripcion: "Mitad del proyecto" }
         ];
 
-        hitoRepository.obtenerTodos.mockReturnValue(hitos);
+        hitoRepository.obtenerTodos.mockResolvedValue(hitos);
 
-        const resultado = service.obtenerHitos();
+        const resultado = await service.obtenerHitos();
 
         expect(resultado).toBe(hitos);
-
         expect(hitoRepository.obtenerTodos)
             .toHaveBeenCalledTimes(1);
     });
 
-    test("obtiene un hito por id", () => {
+    test("obtiene un hito por id", async () => {
         const hito = {
             id: 1,
             descripcion: "Primera versión"
         };
 
-        hitoRepository.buscarPorId.mockReturnValue(hito);
+        hitoRepository.buscarPorId.mockResolvedValue(hito);
 
-        const resultado = service.obtenerPorId("1");
+        const resultado = await service.obtenerPorId("1");
 
         expect(hitoRepository.buscarPorId)
-            .toHaveBeenCalledWith(1);
+            .toHaveBeenCalledWith("1");
 
         expect(resultado).toBe(hito);
     });
 
-    test("no permite obtener un hito inexistente", () => {
-        hitoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite obtener un hito inexistente", async () => {
+        hitoRepository.buscarPorId.mockResolvedValue(null);
 
-        expect(() => service.obtenerPorId("99"))
-            .toThrow(NotFoundError);
+        await expect(service.obtenerPorId("99"))
+            .rejects.toThrow(NotFoundError);
 
         expect(hitoRepository.buscarPorId)
-            .toHaveBeenCalledWith(99);
+            .toHaveBeenCalledWith("99");
     });
 
-    test("actualiza todos los datos de un hito", () => {
+    test("actualiza todos los datos de un hito", async () => {
         const hito = {
             id: 1,
             fecha: "2026-10-01",
@@ -136,9 +139,9 @@ describe("HitoService", () => {
             descripcion: "Estado inicial"
         };
 
-        hitoRepository.buscarPorId.mockReturnValue(hito);
+        hitoRepository.buscarPorId.mockResolvedValue(hito);
         hitoRepository.actualizar.mockImplementation(
-            hitoActualizado => hitoActualizado
+            async (hitoActualizado) => hitoActualizado
         );
 
         const request = {
@@ -147,22 +150,17 @@ describe("HitoService", () => {
             descripcion: "Proyecto a mitad de camino"
         };
 
-        const resultado = service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request);
 
-        expect(resultado.fecha)
-            .toBe("2026-10-15");
-
-        expect(resultado.porcentajeConcrecion)
-            .toBe(50);
-
-        expect(resultado.descripcion)
-            .toBe("Proyecto a mitad de camino");
+        expect(resultado.fecha).toBe("2026-10-15");
+        expect(resultado.porcentajeConcrecion).toBe(50);
+        expect(resultado.descripcion).toBe("Proyecto a mitad de camino");
 
         expect(hitoRepository.actualizar)
             .toHaveBeenCalledWith(hito);
     });
 
-    test("permite actualizar parcialmente un hito", () => {
+    test("permite actualizar parcialmente un hito", async () => {
         const hito = {
             id: 1,
             fecha: "2026-10-01",
@@ -170,45 +168,41 @@ describe("HitoService", () => {
             descripcion: "Estado inicial"
         };
 
-        hitoRepository.buscarPorId.mockReturnValue(hito);
+        hitoRepository.buscarPorId.mockResolvedValue(hito);
         hitoRepository.actualizar.mockImplementation(
-            hitoActualizado => hitoActualizado
+            async (hitoActualizado) => hitoActualizado
         );
 
         const request = {
             porcentajeConcrecion: 75
         };
 
-        const resultado = service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request);
 
-        expect(resultado.fecha)
-            .toBe("2026-10-01");
-
-        expect(resultado.porcentajeConcrecion)
-            .toBe(75);
-
-        expect(resultado.descripcion)
-            .toBe("Estado inicial");
+        expect(resultado.fecha).toBe("2026-10-01");
+        expect(resultado.porcentajeConcrecion).toBe(75);
+        expect(resultado.descripcion).toBe("Estado inicial");
     });
 
-    test("no permite actualizar un hito inexistente", () => {
-        hitoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite actualizar un hito inexistente", async () => {
+        hitoRepository.buscarPorId.mockResolvedValue(null);
 
         const request = {
             porcentajeConcrecion: 80
         };
 
-        expect(() => service.actualizar(99, request))
-            .toThrow(NotFoundError);
+        await expect(service.actualizar(99, request))
+            .rejects.toThrow(NotFoundError);
 
         expect(hitoRepository.actualizar)
             .not.toHaveBeenCalled();
     });
 
-    test("elimina un hito y lo quita del proyecto", () => {
+    test("elimina un hito y lo quita del proyecto", async () => {
         const hito = {
             id: 1,
-            descripcion: "Hito a eliminar"
+            descripcion: "Hito a eliminar",
+            proyecto: { id: 10 }
         };
 
         const otroHito = {
@@ -221,34 +215,30 @@ describe("HitoService", () => {
             hitos: [hito, otroHito]
         };
 
-        hito.proyecto = proyecto;
+        hitoRepository.buscarPorId.mockResolvedValue(hito);
+        proyectoRepository.buscarPorId.mockResolvedValue(proyecto);
+        proyectoRepository.actualizar.mockResolvedValue(proyecto);
+        hitoRepository.eliminar.mockResolvedValue(hito);
 
-        hitoRepository.buscarPorId.mockReturnValue(hito);
-        hitoRepository.eliminar.mockReturnValue(hito);
+        const resultado = await service.eliminar(1);
 
-        const resultado = service.eliminar(1);
-
-        expect(proyecto.hitos)
-            .toEqual([otroHito]);
-
-        expect(hitoRepository.eliminar)
-            .toHaveBeenCalledWith(1);
-
-        expect(resultado)
-            .toBe(hito);
+        expect(proyecto.hitos).toEqual([otroHito]);
+        expect(hitoRepository.eliminar).toHaveBeenCalledWith(1);
+        expect(proyectoRepository.actualizar).toHaveBeenCalledWith(proyecto);
+        expect(resultado).toBe(hito);
     });
 
-    test("no permite eliminar un hito inexistente", () => {
-        hitoRepository.buscarPorId.mockReturnValue(null);
+    test("no permite eliminar un hito inexistente", async () => {
+        hitoRepository.buscarPorId.mockResolvedValue(null);
 
-        expect(() => service.eliminar(99))
-            .toThrow(NotFoundError);
+        await expect(service.eliminar(99))
+            .rejects.toThrow(NotFoundError);
 
         expect(hitoRepository.eliminar)
             .not.toHaveBeenCalled();
     });
 
-    test("permite actualizar un hito sin modificar el porcentaje de concreción", () => {
+    test("permite actualizar un hito sin modificar el porcentaje de concreción", async () => {
         const hito = {
             id: 1,
             fecha: "2026-10-01",
@@ -256,26 +246,20 @@ describe("HitoService", () => {
             descripcion: "Estado inicial"
         };
 
-        hitoRepository.buscarPorId.mockReturnValue(hito);
-
+        hitoRepository.buscarPorId.mockResolvedValue(hito);
         hitoRepository.actualizar.mockImplementation(
-            hitoActualizado => hitoActualizado
+            async (hitoActualizado) => hitoActualizado
         );
 
         const request = {
             descripcion: "Nueva descripción"
         };
 
-        const resultado = service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request);
 
-        expect(resultado.fecha)
-            .toBe("2026-10-01");
-
-        expect(resultado.porcentajeConcrecion)
-            .toBe(20);
-
-        expect(resultado.descripcion)
-            .toBe("Nueva descripción");
+        expect(resultado.fecha).toBe("2026-10-01");
+        expect(resultado.porcentajeConcrecion).toBe(20);
+        expect(resultado.descripcion).toBe("Nueva descripción");
 
         expect(hitoRepository.actualizar)
             .toHaveBeenCalledWith(hito);
