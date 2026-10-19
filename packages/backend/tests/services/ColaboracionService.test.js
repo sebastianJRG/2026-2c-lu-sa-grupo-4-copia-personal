@@ -152,14 +152,16 @@ describe("ColaboracionService", () => {
         const colaborador = {
             habilidades: [
                 { codigo: "REACT" }
-            ]
+            ],
+            agregarColaboracion: jest.fn()
         };
 
         const proyecto = {
             perfiles: [
                 { habilidadesRequeridas: [{ codigo: "PYTHON" }] },
                 { habilidadesRequeridas: [{ codigo: "REACT" }] }
-            ]
+            ],
+            agregarColaboracion: jest.fn()
         };
 
         const colaboracionGuardada = {
