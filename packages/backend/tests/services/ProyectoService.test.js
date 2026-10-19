@@ -1,7 +1,6 @@
 import { jest } from "@jest/globals";
-import { ProyectoService } from "../../Services/ProyectoService.js";
 import { NotFoundError } from "../../errors/AppError.js";
-import { EstadoProyecto } from "../../Models/estadoProyecto.js";
+import { ProyectoService } from "../../Services/ProyectoService.js";
 
 describe("ProyectoService", () => {
     let proyectoRepository;
@@ -77,7 +76,8 @@ describe("ProyectoService", () => {
         };
 
         const perfil = {
-            nombre: "Frontend"
+            nombre: "Frontend",
+            agregarProyecto: jest.fn()
         };
 
         colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
