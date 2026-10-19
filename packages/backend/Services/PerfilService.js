@@ -96,17 +96,10 @@ export class PerfilService {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
         }
 
-        if (perfil.proyecto) {
-            const proyectoId = perfil.proyecto.id ?? perfil.proyecto;
-            const proyecto = await this.proyectoRepository.buscarPorId(proyectoId);
-
-            if (proyecto) {
-                proyecto.perfiles = proyecto.perfiles.filter(
-                    (perfilProyecto) => String(perfilProyecto.id ?? perfilProyecto) !== String(perfil.id)
-                );
-                await this.proyectoRepository.actualizar(proyecto);
-            }
-        }
+        await this.proyectoRepository.modelo.updateMany(
+            { perfiles: id},
+            { $pull: { perfiles: id} }
+        );
 
         return await this.perfilRepository.eliminar(id);
     }
