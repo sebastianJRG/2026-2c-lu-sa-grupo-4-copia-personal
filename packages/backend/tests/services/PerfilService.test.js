@@ -6,15 +6,22 @@ import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
 describe("PerfilService", () => {
     let perfilRepository;
     let habilidadRepository;
+    let proyectoRepository;
     let personaColaboradoraRepository;
     let service;
 
     beforeEach(() => {
         perfilRepository = { buscarPorId: jest.fn() };
         habilidadRepository = { buscarPorId: jest.fn() };
+        proyectoRepository = { buscarPorId: jest.fn(), actualizar: jest.fn() };
         personaColaboradoraRepository = { obtenerTodos: jest.fn() };
 
-        service = new PerfilService(perfilRepository, habilidadRepository, personaColaboradoraRepository);
+        service = new PerfilService(
+            perfilRepository, 
+            habilidadRepository, 
+            proyectoRepository,
+            personaColaboradoraRepository,
+        );
     });
 
     describe("obtenerColaboradoresCompatibles", () => {
