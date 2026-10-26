@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@mongodb-js/saslprep": "^1.6.1",
+    "jest-circus": "^30.5.2",
     "sparse-bitfield": "^3.0.3",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
