@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
-import { Proyecto } from "../Models/proyecto.js";
 import { EstadoProyecto } from "../Models/estadoProyecto.js";
-import "./colectivo.js";
-import "./perfil.js";
-import "./hito.js";
+import { Proyecto } from "../Models/proyecto.js";
 import "./colaboracion.js";
+import "./colectivo.js";
+import "./hito.js";
+import "./perfil.js";
 
 const proyectoSchema = new mongoose.Schema({
     titulo: { type: String, required: true },
@@ -16,6 +16,8 @@ const proyectoSchema = new mongoose.Schema({
     perfiles: [{ type: mongoose.Schema.Types.ObjectId, ref: "Perfil" }],
     colaboraciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Colaboracion" }],
     hitos: [{ type: mongoose.Schema.Types.ObjectId, ref: "Hito" }],
+    busquedaAbierta: { type: Boolean, required: true },
+    busquedaAbiertaHasta: { type: Date, required: false },
 });
 
 proyectoSchema.loadClass(Proyecto);

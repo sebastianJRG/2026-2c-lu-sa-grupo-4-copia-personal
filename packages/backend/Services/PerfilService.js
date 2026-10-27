@@ -2,7 +2,6 @@ import { Perfil } from "../Models/perfil.js";
 import { NotFoundError } from "../errors/AppError.js";
 
 export class PerfilService {
-
     constructor(perfilRepository, habilidadRepository, proyectoRepository, personaColaboradoraRepository) {
         this.perfilRepository = perfilRepository;
         this.habilidadRepository = habilidadRepository;
@@ -11,18 +10,21 @@ export class PerfilService {
     }
 
     async crear(request) {
+        const habilidadesRequeridas = await Promise.all(
+            request.habilidadesRequeridas.map(async id => {
+                const habilidad = await this.habilidadRepository.buscarPorId(id);
+                if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
+                return habilidad;
+            }),
+        );
 
-        const habilidadesRequeridas = await Promise.all(request.habilidadesRequeridas.map(async (id) => {
-            const habilidad = await this.habilidadRepository.buscarPorId(id);
-            if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
-            return habilidad;
-        }));
-
-        const habilidadesOpcionales = await Promise.all(request.habilidadesOpcionales.map(async (id) => {
-            const habilidad = await this.habilidadRepository.buscarPorId(id);
-            if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
-            return habilidad;
-        }));
+        const habilidadesOpcionales = await Promise.all(
+            request.habilidadesOpcionales.map(async id => {
+                const habilidad = await this.habilidadRepository.buscarPorId(id);
+                if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
+                return habilidad;
+            }),
+        );
 
         const perfil = new Perfil(
             request.nombre,
@@ -31,7 +33,8 @@ export class PerfilService {
             request.cantidadHoras,
             request.modalidadesColaboracion,
             habilidadesRequeridas,
-            habilidadesOpcionales
+            habilidadesOpcionales,
+            request.limiteColaboraciones ?? null,
         );
 
         return await this.perfilRepository.crear(perfil);
@@ -96,10 +99,7 @@ export class PerfilService {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
         }
 
-        await this.proyectoRepository.modelo.updateMany(
-            { perfiles: id},
-            { $pull: { perfiles: id} }
-        );
+        await this.proyectoRepository.modelo.updateMany({ perfiles: id }, { $pull: { perfiles: id } });
 
         return await this.perfilRepository.eliminar(id);
     }
@@ -109,6 +109,6 @@ export class PerfilService {
         if (!perfil) throw new NotFoundError(`no existe el perfil con id ${perfilId}`);
 
         const personasColaboradoras = await this.personaColaboradoraRepository.obtenerTodos();
-        return personasColaboradoras.filter((persona) => persona.cumplePerfil(perfil));
+        return personasColaboradoras.filter(persona => persona.cumplePerfil(perfil));
     }
 }

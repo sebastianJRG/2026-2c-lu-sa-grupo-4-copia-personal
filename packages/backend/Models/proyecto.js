@@ -1,13 +1,15 @@
-import {EstadoProyecto} from "./estadoProyecto.js"
+import { EstadoProyecto } from "./estadoProyecto.js";
 
 export class Proyecto {
     constructor(
-        titulo, 
-        descripcion, 
-        fechaAlta, 
-        fechaCierre, 
+        titulo,
+        descripcion,
+        fechaAlta,
+        fechaCierre,
         colectivo,
-        perfiles
+        perfiles,
+        busquedaAbierta,
+        busquedaAbiertaHasta = null,
     ) {
         this.titulo = titulo;
         this.descripcion = descripcion;
@@ -18,6 +20,8 @@ export class Proyecto {
         this.perfiles = perfiles;
         this.colaboraciones = [];
         this.hitos = [];
+        this.busquedaAbierta = busquedaAbierta;
+        this.busquedaAbiertaHasta = busquedaAbiertaHasta;
     }
 
     agregarColaboracion(colaboracion) {
@@ -44,17 +48,16 @@ export class Proyecto {
         }
 
         this.estado = EstadoProyecto.CERRADO;
-        this.fechaCierre = new Date;
+        this.fechaCierre = new Date();
 
         return this;
     }
 
     perfilesCompatiblesCon(personaColaboradora) {
-        return this.perfiles.filter((perfil) => personaColaboradora.cumplePerfil(perfil));
+        return this.perfiles.filter(perfil => personaColaboradora.cumplePerfil(perfil));
     }
 
     esCompatibleCon(personaColaboradora) {
         return !this.estaCerrado() && this.perfilesCompatiblesCon(personaColaboradora).length > 0;
     }
-
 }
