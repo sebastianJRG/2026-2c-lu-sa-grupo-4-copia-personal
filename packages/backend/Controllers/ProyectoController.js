@@ -1,7 +1,6 @@
 import { CrearProyectoRequest } from "../Dto/crearProyectoRequest.js";
 
 export class ProyectoController {
-
     constructor(proyectoService) {
         this.proyectoService = proyectoService;
     }
@@ -23,35 +22,37 @@ export class ProyectoController {
                 fechaAlta: proyectoCreado.fechaAlta,
                 fechaCierre: proyectoCreado.fechaCierre,
                 colectivo: { id: proyectoCreado.colectivo.id, nombre: proyectoCreado.colectivo.nombre },
-                perfiles: proyectoCreado.perfiles.map((perfil) => ({
+                perfiles: proyectoCreado.perfiles.map(perfil => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
                     descripcion: perfil.descripcion,
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
-                    habilidadesRequeridas: perfil.habilidadesRequeridas.map((habilidad) => ({
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(habilidad => ({
                         id: habilidad.id,
                         titulo: habilidad.titulo,
                         codigo: habilidad.codigo,
                     })),
-                    habilidadesOpcionales: perfil.habilidadesOpcionales.map((habilidad) => ({
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(habilidad => ({
                         id: habilidad.id,
                         titulo: habilidad.titulo,
                         codigo: habilidad.codigo,
-                    }))
-                }))
+                    })),
+                })),
+                busquedaAbierta: proyectoCreado.busquedaAbierta,
+                busquedaAbiertaHasta: proyectoCreado.busquedaAbiertaHasta,
             });
         } catch (error) {
-            return next(error)
+            return next(error);
         }
-    }
+    };
 
     obtenerProyectos = async (req, res, next) => {
         try {
             const proyectos = await this.proyectoService.obtenerProyectos();
 
-            const data = proyectos.map((proyecto) => ({
+            const data = proyectos.map(proyecto => ({
                 id: proyecto.id,
                 titulo: proyecto.titulo,
                 descripcion: proyecto.descripcion,
@@ -59,31 +60,33 @@ export class ProyectoController {
                 fechaAlta: proyecto.fechaAlta,
                 fechaCierre: proyecto.fechaCierre,
                 colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
-                perfiles: proyecto.perfiles.map((perfil) => ({
+                perfiles: proyecto.perfiles.map(perfil => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
                     descripcion: perfil.descripcion,
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
-                    habilidadesRequeridas: perfil.habilidadesRequeridas.map((habilidad) => ({
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(habilidad => ({
                         id: habilidad.id,
                         titulo: habilidad.titulo,
                         codigo: habilidad.codigo,
                     })),
-                    habilidadesOpcionales: perfil.habilidadesOpcionales.map((habilidad) => ({
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(habilidad => ({
                         id: habilidad.id,
                         titulo: habilidad.titulo,
                         codigo: habilidad.codigo,
-                    }))
-                }))
+                    })),
+                })),
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta,
             }));
 
             return res.status(200).json({ data });
         } catch (error) {
-            return next(error)
+            return next(error);
         }
-    }
+    };
 
     cerrarProyecto = async (req, res, next) => {
         try {
@@ -93,11 +96,10 @@ export class ProyectoController {
                 id: proyectoCerrado.id,
                 titulo: proyectoCerrado.titulo,
                 estado: proyectoCerrado.estado,
-                fechaCierre: proyectoCerrado.fechaCierre
+                fechaCierre: proyectoCerrado.fechaCierre,
             });
         } catch (error) {
-            return next(error)
+            return next(error);
         }
-    }
-
+    };
 }
