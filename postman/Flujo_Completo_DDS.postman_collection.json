@@ -1,0 +1,445 @@
+{
+  "info": {
+    "_postman_id": "flujo-completo-habilidades-perfil-colaboracion",
+    "name": "Flujo Completo TP DDS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Crear Habilidad 1",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"habilidad1Id\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"React Frontend\",\n  \"codigo\": \"react-frontend\",\n  \"descripcion\": \"Desarrollo frontend con React\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["habilidad"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Crear Habilidad 2",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"habilidad2Id\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Node.js Backend\",\n  \"codigo\": \"node-backend\",\n  \"descripcion\": \"Desarrollo backend con Node.js y Express\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["habilidad"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.1 Crear Habilidad 3",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"habilidad3Id\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Python Data Science\",\n  \"codigo\": \"python-data-science\",\n  \"descripcion\": \"Analisis de datos y machine learning con Python\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["habilidad"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.2 Crear Habilidad 4",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"habilidad4Id\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Docker DevOps\",\n  \"codigo\": \"docker-devops\",\n  \"descripcion\": \"Contenedorizacion y despliegue con Docker\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/habilidad",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["habilidad"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Crear Colectivo",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"colectivoId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Colectivo Tecnológico Open Source\",\n  \"descripcion\": \"Comunidad de desarrollo de software libre\",\n  \"tipoColectivo\": \"ONG\",\n  \"pais\": \"Argentina\",\n  \"provincia\": \"Buenos Aires\",\n  \"ciudad\": \"La Plata\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/colectivo",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["colectivo"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4.1 Crear Persona Colaboradora Nueva",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"personaColaboradoraNuevaId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Pérez\",\n  \"nombreFantasia\": \"CarlitosDev\",\n  \"pronombres\": \"HE/HIM\",\n  \"presentacion\": \"Especialista en Data Science y DevOps\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"carlos-perez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["persona-colaboradora"]
+        }
+      },
+      "response": []
+    },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"personaColaboradoraId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"nombreFantasia\": \"LuDev\",\n  \"pronombres\": \"SHE/HER\",\n  \"presentacion\": \"Desarrolladora Fullstack\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"lucia-gomez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad1Id}}\",\n    \"{{habilidad2Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/persona-colaboradora",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["persona-colaboradora"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5.1 Crear Perfil Nuevo con Limite Colaboraciones",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\n  \"perfilNuevoId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Especialista Data & DevOps\",\n  \"descripcion\": \"Perfil avanzado con limite de colaboraciones\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 30,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"limiteColaboraciones\": 5\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/perfil",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["perfil"]
+        }
+      },
+      "response": []
+    },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\n  \"perfilId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Desarrollador Fullstack Senior\",\n  \"descripcion\": \"Perfil para liderar el desarrollo web\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 20,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad1Id}}\"\n  ],\n  \"habilidadesOpcionales\": [\n    \"{{habilidad2Id}}\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/perfil",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["perfil"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Crear Proyecto",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"proyectoId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Plataforma de Impacto Social\",\n  \"descripcion\": \"Proyecto open source para conectar ONGs y voluntarios\",\n  \"fechaAlta\": \"2026-10-27\",\n  \"colectivoId\": \"{{colectivoId}}\",\n  \"perfiles\": [\n    \"{{perfilId}}\"\n  ],\n  \"busquedaAbierta\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/proyecto",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["proyecto"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Crear Colaboración",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/colaboracion",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["colaboracion"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7.1 Crear Colaboración Nueva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraNuevaId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/colaboracion",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["colaboracion"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "habilidad1Id",
+      "value": ""
+    },
+    {
+      "key": "habilidad2Id",
+      "value": ""
+    },
+    {
+      "key": "habilidad3Id",
+      "value": ""
+    },
+    {
+      "key": "habilidad4Id",
+      "value": ""
+    },
+    {
+      "key": "colectivoId",
+      "value": ""
+    },
+    {
+      "key": "personaColaboradoraId",
+      "value": ""
+    },
+    {
+      "key": "personaColaboradoraNuevaId",
+      "value": ""
+    },
+    {
+      "key": "perfilId",
+      "value": ""
+    },
+    {
+      "key": "perfilNuevoId",
+      "value": ""
+    },
+    {
+      "key": "proyectoId",
+      "value": ""
+    }
+  ]
+}
