@@ -1,11 +1,13 @@
 export class Perfil {
-    constructor(nombre, 
-        descripcion, 
-        unidadCompromiso, 
+    constructor(
+        nombre,
+        descripcion,
+        unidadCompromiso,
         cantidadHoras,
-        modalidadesColaboracion, 
-        habilidadesRequeridas, 
-        habilidadesOpcionales, 
+        modalidadesColaboracion,
+        habilidadesRequeridas,
+        habilidadesOpcionales,
+        limiteColaboraciones = null,
     ) {
         this.nombre = nombre;
         this.descripcion = descripcion;
@@ -15,17 +17,18 @@ export class Perfil {
         this.habilidadesRequeridas = habilidadesRequeridas;
         this.habilidadesOpcionales = habilidadesOpcionales;
         this.proyecto;
+        this.limiteColaboraciones = limiteColaboraciones;
     }
 
     /**
-     * 
-     * @param {string[]} habilidades 
+     *
+     * @param {string[]} habilidades
      * @returns bool
      */
     esCompatible(habilidades) {
         return this.habilidadesRequeridas.every(habilidad =>
-            habilidades.some(codigoHabilidad => codigoHabilidad === habilidad.codigo)
-        )
+            habilidades.some(codigoHabilidad => codigoHabilidad === habilidad.codigo),
+        );
     }
 
     agregarProyecto(proyecto) {
