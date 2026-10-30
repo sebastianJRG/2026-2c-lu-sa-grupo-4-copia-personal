@@ -5,7 +5,7 @@ import { Pronombres } from "../Models/pronombres.js";
 import { TipoCuenta } from "../Models/tipoCuenta.js";
 import { medioContactoSchema } from "./medioContacto.js";
 import "./habilidad.js";
-import "./colaboracion.js";
+import "./postulacion.js";
 
 const cuentaSchema = new mongoose.Schema({
     nombreUsuario: { type: String, required: true },
@@ -24,7 +24,7 @@ const personaColaboradoraSchema = new mongoose.Schema({
     habilidades: [{ type: mongoose.Schema.Types.ObjectId, ref: "Habilidad" }],
     mediosContacto: [medioContactoSchema],
     aceptaMensajeriaInterna: { type: Boolean, default: false },
-    colaboraciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Colaboracion" }],
+    postulaciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Postulacion" }],
     notificacionesRecibidas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
 });
 

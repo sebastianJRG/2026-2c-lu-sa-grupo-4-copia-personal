@@ -9,12 +9,12 @@ export class PersonaColaboradora {
         this.habilidades = habilidades;
         this.mediosContacto = mediosContacto;
         this.aceptaMensajeriaInterna = aceptaMensajeriaInterna;
-        this.colaboraciones = [];
+        this.postulaciones = [];
         this.notificacionesRecibidas = [];
     }
 
-    agregarColaboracion(colaboracion) {
-        this.colaboraciones.push(colaboracion);
+    agregarPostulacion(postulacion) {
+        this.postulaciones.push(postulacion);
         return this;
     }
 
