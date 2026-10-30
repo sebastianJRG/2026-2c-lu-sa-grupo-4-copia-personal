@@ -11,7 +11,7 @@ const postulacionSchema = new mongoose.Schema({
     estado: { type: String, enum: Object.values(EstadoPostulacion), required: true },
     esAnonima: { type: Boolean, required: true },
     fechaBaja: { type: Date },
-    origenBaja: { type: String, enum: Object.values(OrigenBaja), required: true },
+    origenBaja: { type: String, enum: Object.values(OrigenBaja) },
     personaColaboradoraId: { type: mongoose.Schema.Types.ObjectId, ref: "PersonaColaboradora", required: true },
     perfilId: { type: mongoose.Schema.Types.ObjectId, ref: "Perfil", required: true },
 });

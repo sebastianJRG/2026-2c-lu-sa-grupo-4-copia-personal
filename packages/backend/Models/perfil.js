@@ -17,6 +17,7 @@ export class Perfil {
         this.habilidadesRequeridas = habilidadesRequeridas;
         this.habilidadesOpcionales = habilidadesOpcionales;
         this.proyecto;
+        this.postulaciones = [];
         this.limiteColaboraciones = limiteColaboraciones;
     }
 
@@ -36,7 +37,12 @@ export class Perfil {
             throw new Error("No se puede modificar un proyecto cerrado.");
         }
 
-        this.proyecto = proyecto;
+        this.proyecto = proyecto.id;
+        return this;
+    }
+
+    agregarPostulacion(postulacion) {
+        this.postulaciones.push(postulacion.id);
         return this;
     }
 }

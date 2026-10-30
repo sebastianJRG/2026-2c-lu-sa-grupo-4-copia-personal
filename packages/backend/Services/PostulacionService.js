@@ -32,13 +32,12 @@ export class PostulacionService {
 
         const resultado = await this.postulacionRepository.crear(postulacion);
 
-        colaboradorExistente.agregarPostulacion(resultado);
+        colaboradorExistente.agregarPostulacion(resultado.id);
         await this.personaColaboradoraRepository.actualizar(colaboradorExistente);
         
-        //a checkear cuando thiago responda discord
-        //perfilExistente.agregarPostulacion(resultado);
+        perfilExistente.agregarPostulacion(resultado.id);
+        await this.perfilRepository.actualizar(perfilExistente);
 
-        //await this.perfilRepository.actualizar(perfilExistente);
         return resultado;
     }
 

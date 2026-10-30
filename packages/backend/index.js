@@ -166,7 +166,7 @@ const hitoService = new HitoService(
     proyectoRepository
 );
 const postulacionService = new PostulacionService(
-  proyectoRepository,
+  perfilRepository,
   postulacionRepository,
   personaColaboradoraRepository,
 );

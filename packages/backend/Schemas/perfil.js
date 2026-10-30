@@ -3,6 +3,8 @@ import { ModalidadColaboracion } from "../Models/modalidadColaboracion.js";
 import { Perfil } from "../Models/perfil.js";
 import { UnidadCompromiso } from "../Models/unidadCompromiso.js";
 import "./habilidad.js";
+import "./postulacion.js"
+import "./proyecto.js"
 
 const perfilSchema = new mongoose.Schema({
     nombre: { type: String, required: true },
@@ -13,6 +15,8 @@ const perfilSchema = new mongoose.Schema({
     habilidadesRequeridas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Habilidad" }],
     habilidadesOpcionales: [{ type: mongoose.Schema.Types.ObjectId, ref: "Habilidad" }],
     limiteColaboraciones: { type: Number, required: false },
+    proyectoId: { type: mongoose.Schema.Types.ObjectId, ref: "Proyecto" },
+    postulaciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Postulacion" }],
 });
 
 perfilSchema.loadClass(Perfil);
