@@ -50,8 +50,12 @@ export class PostulacionService {
     }
 
     async actualizarEstadoPostulacion(id, estado) {
-        if (estado !== EstadoPostulacion.ACEPTADA && estado !== EstadoPostulacion.RECHAZADA) throw new ConflictError(
-            "La postulacion solo se puede cambiar a ACEPTADA o RECHAZADA")
+
+        const estadosValidos = [EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA];
+
+        if (!estadosValidos.includes(estado)) { 
+            throw new ConflictError("La postulacion solo se puede cambiar a ACEPTADA o RECHAZADA")
+        }
 
         const postulacion = await this.postulacionRepository.buscarPorId(id);
 
@@ -61,7 +65,13 @@ export class PostulacionService {
         if (postulacion.estado == EstadoPostulacion.RECHAZADA && estado == EstadoPostulacion.RECHAZADA)
             throw new ConflictError("El estado de la postulacion ya es RECHAZADA")
 
+        const perfilPostulado = await this.perfilRepository.buscarPorId(postulacion.perfilId)
+        
+        if (perfilPostulado.limiteColaboraciones === perfilPostulado.postulaciones.length) 
+            throw new ConflictError("Se alcanzó el limite de colaboraciones")
+
         postulacion.estado = estado;
+        postulacion.fechaRevision = new Date();
 
         return await this.postulacionRepository.actualizar(postulacion);
     }

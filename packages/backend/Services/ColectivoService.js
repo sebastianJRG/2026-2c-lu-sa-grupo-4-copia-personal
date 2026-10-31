@@ -49,10 +49,12 @@ export class ColectivoService {
 
         if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
 
-        const proyectos = colectivo.proyectos;
+        const proyectos = colectivo.proyectos || [];
 
         if (!proyectos) throw new NotFoundError("El colectivo no tiene proyectos cargados");
 
-        
+        return proyectos
+            .flatMap(proyecto => proyecto.perfiles || [])
+            .flatMap(perfil => perfil.postulaciones || []);
     }
 }

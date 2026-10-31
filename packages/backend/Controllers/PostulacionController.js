@@ -38,9 +38,9 @@ export class PostulacionController {
 
     actualizarEstadoPostulacion = async (req, res, next) => {
         try {
-            estadoPostulacion = new ActualizarPostulacionRequest(req.body ?? {});
+            const estadoPostulacion = new ActualizarPostulacionRequest(req.body ?? {});
 
-            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(req.params.id, estadoRecibido);
+            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(req.params.id, estadoPostulacion.estado);
 
             return res.status(201).json({
                 id: estadoRecibido.id,

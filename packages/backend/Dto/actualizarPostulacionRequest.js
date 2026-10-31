@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { enumRequerido } from "../validadoresZod/zodHelpers";
-import { EstadoPostulacion } from "../Models/estadoPostulacion";
+import { enumRequerido } from "../validadoresZod/zodHelpers.js";
+import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
+import { BadRequestError } from "../errors/AppError.js";
 
 const actualizarPostulacionSchema = z.object({
     estado: enumRequerido(EstadoPostulacion, "estado") 
