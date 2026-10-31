@@ -1,4 +1,5 @@
-import { NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
+import { ConflictError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
+import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import { Postulacion } from "../Models/postulacion.js";
 
 export class PostulacionService {
@@ -24,6 +25,9 @@ export class PostulacionService {
         );
         if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
 
+        if (!perfilExistente.proyecto.busquedaAbierta) throw new ConflictError(
+            `el proyecto asociado al perfil ${request.perfilId} no se encuentra con las postulaciones abiertas`)
+
         const postulacion = new Postulacion(
             request.esAnonima,
             request.personaColaboradoraId,
@@ -43,5 +47,22 @@ export class PostulacionService {
 
     async obtenerPostulaciones() {
         return await this.postulacionRepository.obtenerTodos();
+    }
+
+    async actualizarEstadoPostulacion(id, estado) {
+        if (estado !== EstadoPostulacion.ACEPTADA && estado !== EstadoPostulacion.RECHAZADA) throw new ConflictError(
+            "La postulacion solo se puede cambiar a ACEPTADA o RECHAZADA")
+
+        const postulacion = await this.postulacionRepository.buscarPorId(id);
+
+        if (postulacion.estado == EstadoPostulacion.ACEPTADA && estado == EstadoPostulacion.ACEPTADA)
+            throw new ConflictError("El estado de la postulacion ya es ACEPTADA")
+
+        if (postulacion.estado == EstadoPostulacion.RECHAZADA && estado == EstadoPostulacion.RECHAZADA)
+            throw new ConflictError("El estado de la postulacion ya es RECHAZADA")
+
+        postulacion.estado = estado;
+
+        return await this.postulacionRepository.actualizar(postulacion);
     }
 }

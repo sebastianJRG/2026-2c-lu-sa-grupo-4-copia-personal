@@ -1,3 +1,4 @@
+import { ActualizarPostulacionRequest } from "../Dto/actualizarPostulacionRequest.js";
 import { CrearPostulacionRequest } from "../Dto/crearPostulacionRequest.js";
 
 export class PostulacionController {
@@ -34,4 +35,23 @@ export class PostulacionController {
             return next(error);
         }
     };
+
+    actualizarEstadoPostulacion = async (req, res, next) => {
+        try {
+            estadoPostulacion = new ActualizarPostulacionRequest(req.body ?? {});
+
+            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(req.params.id, estadoRecibido);
+
+            return res.status(201).json({
+                id: estadoRecibido.id,
+                fechaPostulacion: estadoRecibido.fechaPostulacion,
+                estado: estadoRecibido.estado,
+                esAnonima: estadoRecibido.esAnonima,
+                personaColaboradoraId: estadoRecibido.personaColaboradoraId,
+                perfilId: estadoRecibido.perfilId
+            });
+        } catch (error) {
+            return next(error);
+        }
+    }
 }

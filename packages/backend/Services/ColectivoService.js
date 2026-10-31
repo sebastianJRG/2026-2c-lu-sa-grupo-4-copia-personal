@@ -43,4 +43,16 @@ export class ColectivoService {
     async obtenerColectivos() {
         return await this.colectivoRepository.obtenerTodos();
     }
+
+    async obtenerPostulaciones(id) {
+        const colectivo = await this.colectivoRepository.buscarPorId(id);
+
+        if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
+
+        const proyectos = colectivo.proyectos;
+
+        if (!proyectos) throw new NotFoundError("El colectivo no tiene proyectos cargados");
+
+        
+    }
 }

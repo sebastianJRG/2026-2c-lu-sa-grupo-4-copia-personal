@@ -60,5 +60,8 @@ export function colectivoRoutes(colectivoController) {
     .get((req, res, next) => colectivoController.obtenerColectivos(req, res, next))
     .post((req, res, next) => colectivoController.crearColectivo(req, res, next))
 
+  router.route("/:id/postulaciones")
+    .get((req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
+
   return router;
 }
