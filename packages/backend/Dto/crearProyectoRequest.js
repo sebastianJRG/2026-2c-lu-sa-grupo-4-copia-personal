@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BadRequestError } from "../errors/AppError.js";
-import { campoTextoRequerido, validarArray } from "../validadoresZod/zodHelpers.js";
+import { campoTextoRequerido, validarArray, campoBooleanoRequerido } from "../validadoresZod/zodHelpers.js";
 
 const proyectoSchema = z
     .object({
@@ -15,8 +15,8 @@ const proyectoSchema = z
             1,
             "perfiles debe tener por lo menos un elemento",
         ),
-        busquedaAbierta: z.boolean(),
-        busquedaAbiertaHasta: z.date().optional(),
+        busquedaAbierta: campoBooleanoRequerido("busquedaAbierta"),
+        busquedaAbiertaHasta: z.iso.date().optional(),
     })
     .strict();
 

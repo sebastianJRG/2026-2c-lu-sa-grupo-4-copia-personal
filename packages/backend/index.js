@@ -133,6 +133,7 @@ const colectivoService = new ColectivoService(
     paisService,
     provinciaService,
     tipoColectivoService,
+    postulacionRepository,
 );
 const proyectoService = new ProyectoService(
   proyectoRepository,
@@ -169,6 +170,7 @@ const postulacionService = new PostulacionService(
   perfilRepository,
   postulacionRepository,
   personaColaboradoraRepository,
+  proyectoRepository,
 );
 
 const habilidadController = new HabilidadController(habilidadService);

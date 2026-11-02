@@ -4,10 +4,11 @@ import { Postulacion } from "../Models/postulacion.js";
 
 export class PostulacionService {
 
-    constructor(perfilRepository, postulacionRepository, personaColaboradoraRepository) {
+    constructor(perfilRepository, postulacionRepository, personaColaboradoraRepository, proyectoRepository) {
         this.perfilRepository = perfilRepository;
         this.postulacionRepository = postulacionRepository;
         this.personaColaboradoraRepository = personaColaboradoraRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
     async crear(request) {
@@ -25,8 +26,18 @@ export class PostulacionService {
         );
         if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
 
-        if (!perfilExistente.proyecto.busquedaAbierta) throw new ConflictError(
+        const proyectoExistente = await this.proyectoRepository.buscarPorId(perfilExistente.proyectoId);
+
+        if (!proyectoExistente.busquedaAbierta) throw new ConflictError(
             `el proyecto asociado al perfil ${request.perfilId} no se encuentra con las postulaciones abiertas`)
+
+        if (proyectoExistente.busquedaAbiertaHasta) {
+            const hoyStr = new Date().toISOString().split('T')[0];
+            const fechaLimiteStr = new Date(proyectoExistente.busquedaAbiertaHasta).toISOString().split('T')[0];
+
+            if (hoyStr > fechaLimiteStr) throw new ConflictError(
+                `el proyecto asociado al perfil ${request.perfilId} ya no se encuentra con las postulaciones abiertas`)
+        }
 
         const postulacion = new Postulacion(
             request.esAnonima,
