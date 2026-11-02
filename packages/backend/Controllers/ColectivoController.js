@@ -34,7 +34,17 @@ export class ColectivoController {
                 data: await this.colectivoService.obtenerColectivos()
             })
         } catch (error) {
-            return next(error)
+            return next(error);
+        }
+    }
+
+    obtenerPostulaciones = async (req, res, next) => {
+        try {
+            res.status(200).json({
+                data: await this.colectivoService.obtenerPostulaciones(req.params.id)
+            })
+        } catch(error) {
+            return next(error);
         }
     }
 }

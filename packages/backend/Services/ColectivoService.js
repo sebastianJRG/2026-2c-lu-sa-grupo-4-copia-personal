@@ -3,11 +3,12 @@ import { NotFoundError } from "../errors/AppError.js";
 
 export class ColectivoService {
 
-    constructor(colectivoRepository, paisService, provinciaService, tipoColectivoService) {
+    constructor(colectivoRepository, paisService, provinciaService, tipoColectivoService, postulacionRepository) {
         this.colectivoRepository = colectivoRepository;
         this.paisService = paisService;
         this.provinciaService = provinciaService;
         this.tipoColectivoService = tipoColectivoService;
+        this.postulacionRepository = postulacionRepository;
     }
 
     async crear(request) {
@@ -42,5 +43,22 @@ export class ColectivoService {
 
     async obtenerColectivos() {
         return await this.colectivoRepository.obtenerTodos();
+    }
+
+    async obtenerPostulaciones(id) {
+        const colectivo = await this.colectivoRepository.buscarPorId(id);
+
+        if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
+
+        // Extrae los IDs de los perfiles asociados a los proyectos del colectivo
+        const proyectos = colectivo.proyectos || [];
+        const perfilesIds = proyectos.flatMap(proyecto => 
+            (proyecto.perfiles || []).map(perfil => perfil._id || perfil)
+        );
+
+        // Consulta al postulacionRepository filtrando directamente por los perfiles
+        return await this.postulacionRepository.buscarPorFiltro({
+            perfilId: { $in: perfilesIds }
+        });
     }
 }

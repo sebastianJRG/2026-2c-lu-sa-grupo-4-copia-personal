@@ -39,4 +39,8 @@ export class MongoRepositorio {
         if (await this.modelo.countDocuments() > 0) return;
         await this.modelo.insertMany(elementos);
     }
+
+    async buscarPorFiltro(filtro) {
+        return this.modelo.find(filtro).populate(this.populate);
+    }
 }

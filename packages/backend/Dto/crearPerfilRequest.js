@@ -20,7 +20,7 @@ const perfilSchema = z
             1,
             "habilidadesRequeridas debe tener por lo menos un elemento",
         ),
-        habilidadesOpcionales: validarArray(campoTextoRequerido("habilidadesOpcionales"), "habilidadesOpcionales"),
+        habilidadesOpcionales: validarArray(campoTextoRequerido("habilidadesOpcionales"), "habilidadesOpcionales").default([]),
         limiteColaboraciones: z.number().optional(),
     })
     .strict();

@@ -4,6 +4,6 @@ import { MongoRepositorio } from "./MongoRepositorio.js";
 export class ColectivoRepository extends MongoRepositorio {
 
     constructor() {
-        super(ColectivoModelo, ["tipoColectivo", "pais", "provincia"]);
+        super(ColectivoModelo, ["tipoColectivo", "pais", "provincia", "proyectos"]);
     }
 }
