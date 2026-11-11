@@ -22,4 +22,8 @@ export default defineConfig([
     files: ["packages/frontend/src/**/*.{js,jsx,mjs,cjs}"],
     ...pluginReact.configs.flat["jsx-runtime"],
   },
+  {
+    files: ["packages/frontend/src/**/*.{js,jsx,mjs,cjs}"],
+    rules: { "react/prop-types": "off" },
+  },
 ]);

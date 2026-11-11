@@ -1,0 +1,85 @@
+:root {
+  --surface: #eceef0;
+  --surface-raised: #ffffff;
+  --surface-sunken: #dcdfe4;
+  --ink: #1d1b3a;
+  --ink-muted: #4a4866;
+  --trazo: var(--ink);
+  --brand: #0078bf;
+  --on-brand: #ffffff;
+  --brand-text: #005a91;
+  --rosa: #ff48b0;
+  --on-rosa: #1d1b3a;
+  --disco: var(--rosa);
+  --amarillo: #ffe800;
+  --on-amarillo: #1d1b3a;
+  --focus: #005a91;
+  --success: var(--brand-text);
+  --success-soft: #d3e8f6;
+  --warning-soft: #fff7a8;
+  --danger: #b3122e;
+  --danger-soft: #ffdce8;
+
+  --shadow-sm: 3px 3px 0 #1d1b3a;
+  --shadow-btn: 4px 4px 0 #1d1b3a;
+  --shadow-card: 8px 8px 0 #0078bf;
+  --shadow-card-hover: 11px 11px 0 #0078bf;
+  --shadow-float: 6px 6px 0 #1d1b3a;
+
+  --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-0: 0;
+  --radius-pill: 999px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #13122a;
+    --surface-raised: #1f1d42;
+    --surface-sunken: #0b0a1c;
+    --ink: #eceef0;
+    --ink-muted: #b4b2cc;
+    --brand-text: #6cc0ff;
+    --disco: #c2207f;
+    --focus: #ffe800;
+    --success-soft: #0f2c45;
+    --warning-soft: #39340f;
+    --danger: #ff7a8a;
+    --danger-soft: #3d1426;
+    --shadow-sm: 3px 3px 0 #0078bf;
+    --shadow-btn: 4px 4px 0 #0078bf;
+    --shadow-float: 6px 6px 0 #0078bf;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface: #13122a;
+  --surface-raised: #1f1d42;
+  --surface-sunken: #0b0a1c;
+  --ink: #eceef0;
+  --ink-muted: #b4b2cc;
+  --brand-text: #6cc0ff;
+  --disco: #c2207f;
+  --focus: #ffe800;
+  --success-soft: #0f2c45;
+  --warning-soft: #39340f;
+  --danger: #ff7a8a;
+  --danger-soft: #3d1426;
+  --shadow-sm: 3px 3px 0 #0078bf;
+  --shadow-btn: 4px 4px 0 #0078bf;
+  --shadow-float: 6px 6px 0 #0078bf;
+  color-scheme: dark;
+}
