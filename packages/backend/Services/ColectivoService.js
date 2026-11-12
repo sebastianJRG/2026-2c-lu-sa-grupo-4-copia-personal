@@ -50,15 +50,8 @@ export class ColectivoService {
 
         if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
 
-        // Extrae los IDs de los perfiles asociados a los proyectos del colectivo
-        const proyectos = colectivo.proyectos || [];
-        const perfilesIds = proyectos.flatMap(proyecto => 
-            (proyecto.perfiles || []).map(perfil => perfil._id || perfil)
-        );
-
-        // Consulta al postulacionRepository filtrando directamente por los perfiles
         return await this.postulacionRepository.buscarPorFiltro({
-            perfilId: { $in: perfilesIds }
+            perfilId: { $in: colectivo.perfilesIds() }
         });
     }
 }

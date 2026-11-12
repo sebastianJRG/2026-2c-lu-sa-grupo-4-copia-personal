@@ -10,6 +10,12 @@ export class Colectivo {
         this.notificacionesEnviadas = [];
     }
 
+    perfilesIds() {
+        return (this.proyectos || []).flatMap((proyecto) =>
+            (proyecto.perfiles || []).map((perfil) => perfil._id || perfil.id || perfil),
+        );
+    }
+
     registrarNotificacionEnviada(notificacion) {
         this.notificacionesEnviadas.push(notificacion);
         return this;

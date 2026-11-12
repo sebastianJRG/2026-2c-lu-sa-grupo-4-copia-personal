@@ -1,5 +1,25 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
-import { AppError } from "../errors/AppError.js";
+
+function aRespuestaPublica(persona) {
+    return {
+        id: persona.id,
+        nombreFantasia: persona.nombreFantasia,
+        nombre: persona.nombre,
+        apellido: persona.apellido,
+        pronombres: persona.pronombres,
+        presentacion: persona.presentacion,
+        aceptaMensajeriaInterna: persona.aceptaMensajeriaInterna,
+        cuentas: persona.cuentas.map((cuenta) => ({
+            nombreUsuario: cuenta.nombreUsuario,
+            tipoCuenta: cuenta.tipoCuenta,
+        })),
+        habilidades: persona.habilidades.map((habilidad) => ({
+            id: habilidad.id,
+            titulo: habilidad.titulo,
+            codigo: habilidad.codigo,
+        })),
+    };
+}
 
 export class PersonaColaboradoraController {
 
@@ -8,30 +28,10 @@ export class PersonaColaboradoraController {
     }
 
     crearPersonaColaboradora = async (req, res, next) => {
-        let colaborador;
         try {
-            colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
-
+            const colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
             const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
-
-            return res.status(201).json({
-                id: colaboradorCreado.id,
-                nombreFantasia: colaboradorCreado.nombreFantasia,
-                nombre: colaboradorCreado.nombre,
-                apellido: colaboradorCreado.apellido,
-                pronombres: colaboradorCreado.pronombres,
-                presentacion: colaboradorCreado.presentacion,
-                aceptaMensajeriaInterna: colaboradorCreado.aceptaMensajeriaInterna,
-                cuentas: colaboradorCreado.cuentas.map((cuenta) => ({
-                    nombreUsuario: cuenta.nombreUsuario,
-                    tipoCuenta: cuenta.tipoCuenta,
-                })),
-                habilidades: colaboradorCreado.habilidades.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
-            });
+            return res.status(201).json(aRespuestaPublica(colaboradorCreado));
         } catch (error) {
             return next(error)
         }
@@ -39,32 +39,31 @@ export class PersonaColaboradoraController {
 
     obtenerPersonasColaboradoras = async (req, res, next) => {
         try {
-            const colaboradores =
-                await this.personaColaboradoraService.obtenerPersonasColaboradoras();
+            const colaboradores = await this.personaColaboradoraService.obtenerPersonasColaboradoras();
+            return res.status(200).json({ data: colaboradores.map(aRespuestaPublica) });
+        } catch (error) {
+            return next(error);
+        }
+    }
 
-            const data = colaboradores.map((colaborador) => ({
-                id: colaborador.id,
-                nombreFantasia: colaborador.nombreFantasia,
-                nombre: colaborador.nombre,
-                apellido: colaborador.apellido,
-                pronombres: colaborador.pronombres,
-                presentacion: colaborador.presentacion,
-                aceptaMensajeriaInterna: colaborador.aceptaMensajeriaInterna,
+    obtenerPersonaColaboradora = async (req, res, next) => {
+        try {
+            const persona = await this.personaColaboradoraService.obtenerPorId(req.params.id);
+            return res.status(200).json(aRespuestaPublica(persona));
+        } catch (error) {
+            return next(error);
+        }
+    }
 
-                cuentas: colaborador.cuentas.map((cuenta) => ({
-                    nombreUsuario: cuenta.nombreUsuario,
-                    tipoCuenta: cuenta.tipoCuenta,
-                })),
-
-                habilidades: colaborador.habilidades.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
-            }));
-
-            return res.status(200).json({ data });
-
+    obtenerContacto = async (req, res, next) => {
+        try {
+            const mediosContacto = await this.personaColaboradoraService.obtenerContacto(
+                req.params.id,
+                req.query.colectivoId,
+            );
+            return res.status(200).json({
+                data: mediosContacto.map((medio) => ({ tipo: medio.tipo, valor: medio.valor })),
+            });
         } catch (error) {
             return next(error);
         }

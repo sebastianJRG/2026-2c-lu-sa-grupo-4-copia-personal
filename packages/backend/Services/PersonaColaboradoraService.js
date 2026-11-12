@@ -1,14 +1,17 @@
 import { PersonaColaboradora } from "../Models/personaColaboradora.js";
 import { Cuenta } from "../Models/cuenta.js";
 import { MedioContacto } from "../Models/medioContacto.js";
-import { NotFoundError } from "../errors/AppError.js";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../errors/AppError.js";
+import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 
 export class PersonaColaboradoraService {
 
-    constructor(personaColaboradoraRepository, habilidadRepository, proyectoRepository) {
+    constructor(personaColaboradoraRepository, habilidadRepository, proyectoRepository, colectivoRepository, postulacionRepository) {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
         this.habilidadRepository = habilidadRepository;
         this.proyectoRepository = proyectoRepository;
+        this.colectivoRepository = colectivoRepository;
+        this.postulacionRepository = postulacionRepository;
     }
 
     async crear(request) {
@@ -47,6 +50,32 @@ export class PersonaColaboradoraService {
 
     agregarColaboracion(colaboracion) {
         
+    }
+
+    async obtenerPorId(id) {
+        const persona = await this.personaColaboradoraRepository.buscarPorId(id);
+        if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${id}`);
+        return persona;
+    }
+
+    async obtenerContacto(personaColaboradoraId, colectivoId) {
+        if (!colectivoId) throw new BadRequestError("colectivoId es requerido");
+
+        const persona = await this.obtenerPorId(personaColaboradoraId);
+
+        const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
+        if (!colectivo) throw new NotFoundError(`no existe colectivo con id ${colectivoId}`);
+
+        const aceptadas = await this.postulacionRepository.buscarPorFiltro({
+            personaColaboradoraId: persona.id,
+            estado: EstadoPostulacion.ACEPTADA,
+            perfilId: { $in: colectivo.perfilesIds() },
+        });
+
+        if (aceptadas.length === 0) throw new ForbiddenError(
+            "Solo los colectivos con una postulación aceptada de esta persona pueden ver sus datos de contacto");
+
+        return persona.mediosContacto;
     }
 
     async obtenerProyectosCompatibles(personaColaboradoraId) {

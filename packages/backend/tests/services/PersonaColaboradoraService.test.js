@@ -1,6 +1,8 @@
 import { jest } from "@jest/globals";
 import { PersonaColaboradoraService } from "../../Services/PersonaColaboradoraService.js";
-import { NotFoundError } from "../../errors/AppError.js";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../../errors/AppError.js";
+import { Colectivo } from "../../Models/colectivo.js";
+import { EstadoPostulacion } from "../../Models/estadoPostulacion.js";
 import { Cuenta } from "../../Models/cuenta.js";
 import { MedioContacto } from "../../Models/medioContacto.js";
 import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
@@ -10,6 +12,8 @@ describe("PersonaColaboradoraService", () => {
     let personaColaboradoraRepository;
     let habilidadRepository;
     let proyectoRepository;
+    let colectivoRepository;
+    let postulacionRepository;
     let service;
 
     beforeEach(() => {
@@ -27,10 +31,20 @@ describe("PersonaColaboradoraService", () => {
             obtenerTodos: jest.fn()
         };
 
+        colectivoRepository = {
+            buscarPorId: jest.fn()
+        };
+
+        postulacionRepository = {
+            buscarPorFiltro: jest.fn()
+        };
+
         service = new PersonaColaboradoraService(
             personaColaboradoraRepository,
             habilidadRepository,
-            proyectoRepository
+            proyectoRepository,
+            colectivoRepository,
+            postulacionRepository
         );
     });
 
@@ -245,6 +259,78 @@ describe("PersonaColaboradoraService", () => {
 
             expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith("pc1");
             expect(resultado).toEqual([{ proyecto: compatible, perfilesCompatibles: [perfilFront] }]);
+        });
+    });
+
+    describe("obtenerPorId", () => {
+        test("devuelve la persona colaboradora", async () => {
+            const persona = new PersonaColaboradora("dev", "Juan", "Perez", "OTHERS", "", [], []);
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+
+            await expect(service.obtenerPorId("pc1")).resolves.toBe(persona);
+            expect(personaColaboradoraRepository.buscarPorId).toHaveBeenCalledWith("pc1");
+        });
+
+        test("falla con NotFoundError si no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerPorId("noexiste")).rejects.toThrow(NotFoundError);
+        });
+    });
+
+    describe("obtenerContacto", () => {
+        const medios = [new MedioContacto("EMAIL", "juan@email.com")];
+        let persona;
+        let colectivo;
+
+        beforeEach(() => {
+            persona = new PersonaColaboradora("dev", "Juan", "Perez", "OTHERS", "", [], [], medios, true);
+            persona.id = "pc1";
+
+            colectivo = new Colectivo("ONG", "", "ONG", "Argentina", "CABA", "Palermo");
+            colectivo.id = "c1";
+            colectivo.proyectos = [{ perfiles: ["perf1", "perf2"] }, { perfiles: ["perf3"] }];
+
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+            colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+        });
+
+        test("devuelve los medios de contacto si el colectivo tiene una postulación aceptada de la persona", async () => {
+            postulacionRepository.buscarPorFiltro.mockResolvedValue([{ id: "post1" }]);
+
+            const resultado = await service.obtenerContacto("pc1", "c1");
+
+            expect(resultado).toEqual(medios);
+            expect(postulacionRepository.buscarPorFiltro).toHaveBeenCalledWith({
+                personaColaboradoraId: "pc1",
+                estado: EstadoPostulacion.ACEPTADA,
+                perfilId: { $in: ["perf1", "perf2", "perf3"] },
+            });
+        });
+
+        test("falla con ForbiddenError si el colectivo no tiene postulaciones aceptadas de la persona", async () => {
+            postulacionRepository.buscarPorFiltro.mockResolvedValue([]);
+
+            await expect(service.obtenerContacto("pc1", "c1")).rejects.toThrow(ForbiddenError);
+        });
+
+        test("falla con BadRequestError si no se indica el colectivo", async () => {
+            await expect(service.obtenerContacto("pc1", undefined)).rejects.toThrow(BadRequestError);
+            expect(personaColaboradoraRepository.buscarPorId).not.toHaveBeenCalled();
+        });
+
+        test("falla con NotFoundError si la persona no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerContacto("noexiste", "c1")).rejects.toThrow(NotFoundError);
+            expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
+        });
+
+        test("falla con NotFoundError si el colectivo no existe", async () => {
+            colectivoRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerContacto("pc1", "noexiste")).rejects.toThrow(NotFoundError);
+            expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
         });
     });
 });

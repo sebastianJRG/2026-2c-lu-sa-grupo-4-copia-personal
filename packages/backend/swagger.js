@@ -171,6 +171,13 @@ const options = {
             tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
           },
         },
+        MedioContacto: {
+          type: 'object',
+          properties: {
+            tipo: { type: 'string', enum: ['EMAIL', 'WHATSAPP', 'SMS'], example: 'EMAIL' },
+            valor: { type: 'string', example: 'persona@mail.com' },
+          },
+        },
         PersonaColaboradora: {
           type: 'object',
           properties: {
