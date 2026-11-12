@@ -1,4 +1,5 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
+import { ActualizarColectivoRequest } from "../Dto/actualizarColectivoRequest.js";
 import { aColectivoResponse } from "../Dto/colectivoResponse.js";
 
 export class ColectivoController {
@@ -17,6 +18,16 @@ export class ColectivoController {
             return res.status(201).json(aColectivoResponse(colectivoCreado));
         } catch (error) {
             return next(error)
+        }
+    }
+
+    actualizarColectivo = async (req, res, next) => {
+        try {
+            const request = new ActualizarColectivoRequest(req.body ?? {});
+            const colectivo = await this.colectivoService.actualizar(req.params.id, request);
+            return res.status(200).json(aColectivoResponse(colectivo));
+        } catch (error) {
+            return next(error);
         }
     }
 

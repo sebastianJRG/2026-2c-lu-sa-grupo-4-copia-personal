@@ -2,6 +2,11 @@ import { BadRequestError } from "../errors/AppError.js";
 import { z } from "zod";
 import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 
+export const MENSAJES_UBICACION = {
+    provinciaSinPais: "Para indicar una provincia tenés que indicar el país",
+    ciudadSinProvincia: "Para indicar una ciudad tenés que indicar la provincia",
+};
+
 const colectivoSchema = z.object({
     nombre: campoTextoRequerido("nombre"),
     descripcion: z.string().trim().default(''),
@@ -11,10 +16,10 @@ const colectivoSchema = z.object({
     ciudad: z.string("ciudad debe ser un string").trim().optional()
 }).strict().superRefine((colectivo, ctx) => {
     if (colectivo.provincia && !colectivo.pais) {
-        ctx.addIssue({ code: "custom", path: ["provincia"], message: "Para indicar una provincia tenés que indicar el país" });
+        ctx.addIssue({ code: "custom", path: ["provincia"], message: MENSAJES_UBICACION.provinciaSinPais });
     }
     if (colectivo.ciudad && !colectivo.provincia) {
-        ctx.addIssue({ code: "custom", path: ["ciudad"], message: "Para indicar una ciudad tenés que indicar la provincia" });
+        ctx.addIssue({ code: "custom", path: ["ciudad"], message: MENSAJES_UBICACION.ciudadSinProvincia });
     }
 })
 
