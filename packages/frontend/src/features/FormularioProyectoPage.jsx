@@ -9,6 +9,7 @@ import { useFetch } from "../hooks/useFetch";
 import { ROLES } from "../utils/formato";
 import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
+import { HitosProyecto } from "../components/HitosProyecto";
 
 const FORMULARIO_INICIAL = {
     titulo: "",
@@ -410,6 +411,10 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                     </button>
                 </div>
             </form>
+
+            {editando && proyectoId && (
+                <HitosProyecto proyectoId={proyectoId} />
+            )}
         </div>
     );
 }

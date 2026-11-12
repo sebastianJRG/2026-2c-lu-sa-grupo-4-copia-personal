@@ -89,8 +89,16 @@ export function AvanceProyectoPage() {
     }
 
     const { proyecto, hitos } = data;
+
     const ultimoHito = hitos[0] ?? null;
-    const porcentajeActual = ultimoHito?.porcentajeConcrecion ?? 0;
+
+    const porcentajeActual = Math.min(
+        100,
+        hitos.reduce(
+            (total, hito) => total + Number(hito.porcentajeConcrecion ?? 0),
+            0
+        )
+    );
 
     return (
         <div className="g4-avance">

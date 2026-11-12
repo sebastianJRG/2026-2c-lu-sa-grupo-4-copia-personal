@@ -344,6 +344,140 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 }
 
 
+/* Pantalla 6 - Administración de hitos */
+
+.g4-hitos {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px dashed var(--trazo);
+}
+
+.g4-hitos-encabezado {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.g4-hitos-encabezado h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-hitos-encabezado p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-hitos-contenido {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.g4-hitos-panel {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-hitos-panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-hitos-lista {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g4-hitos-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+}
+
+.g4-hitos-item-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.g4-hitos-item-superior strong {
+  color: var(--brand-text);
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.g4-hitos-item-superior time {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.g4-hitos-item p {
+  margin: 0;
+}
+
+.g4-hitos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.g4-hitos-secundario,
+.g4-hitos-eliminar {
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-hitos-eliminar {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.g4-hitos-acciones button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .g4-hitos-contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .g4-hitos-panel {
+    padding: var(--space-4);
+  }
+}
+
+
 /* Pantalla 7 - Detalle del proyecto */
 
 .g4-detalle {

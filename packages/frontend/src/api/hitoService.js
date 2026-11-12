@@ -7,4 +7,16 @@ export const hitoService = {
                 params: { proyectoId },
             })
         ),
+
+    crear: (datos) =>
+        obtenerDatos(apiCliente.post("/hito", datos)),
+
+    actualizar: (id, datos) =>
+        obtenerDatos(
+            apiCliente.patch(`/hito/${encodeURIComponent(id)}`, datos)
+        ),
+
+    eliminar: async (id) => {
+        await apiCliente.delete(`/hito/${encodeURIComponent(id)}`);
+    },
 };
