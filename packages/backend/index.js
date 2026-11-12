@@ -214,6 +214,7 @@ async function iniciar() {
   await paisRepository.sembrar();
   await provinciaRepository.sembrar();
   await tipoColectivoRepository.sembrar();
+  await habilidadRepository.sembrar();
 
   app.listen(process.env.SERVER_PORT, () => {
     console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
