@@ -255,6 +255,157 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
   }
 }
 
+/* Cupos y colaboraciones del detalle de proyecto */
+
+.g4-detalle-cupos,
+.g4-detalle-colaboradores {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.g4-detalle-cupos h4,
+.g4-detalle-colaboradores h4 {
+  margin: 0;
+}
+
+.g4-detalle-cupos p,
+.g4-detalle-colaboradores p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-detalle-cupos progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--brand);
+}
+
+.g4-detalle-colaboradores ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.g4-detalle-colaboradores li {
+  padding: var(--space-1) 0;
+}
+
+
+/* Postulación desde el detalle del proyecto */
+
+.g4-detalle-postulacion {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.g4-detalle-postulacion-ayuda {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.g4-detalle-postular,
+.g4-modal-confirmar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-detalle-postular:disabled,
+.g4-modal-confirmar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g4-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 65%);
+}
+
+.g4-modal-postulacion {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border: 3px solid var(--trazo);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+.g4-modal-postulacion h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-modal-postulacion p {
+  margin: 0;
+}
+
+.g4-modal-postulacion-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.g4-modal-cancelar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-modal-error {
+  padding: var(--space-3);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.g4-detalle-postular:focus-visible,
+.g4-modal-confirmar:focus-visible,
+.g4-modal-cancelar:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .g4-modal-postulacion {
+    padding: var(--space-4);
+  }
+
+  .g4-modal-acciones > button {
+    flex: 1;
+  }
+}
+
 
 /* Pantalla 8 - Avance del proyecto */
 

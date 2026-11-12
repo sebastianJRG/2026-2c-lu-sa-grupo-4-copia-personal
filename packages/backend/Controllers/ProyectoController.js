@@ -144,6 +144,64 @@ export class ProyectoController {
         }
     };
 
+
+    obtenerProyectoPorId = async (req, res, next) => {
+        try {
+            const { proyecto, perfilesPublicos } =
+                await this.proyectoService.obtenerDetallePublico(
+                    req.params.id
+                );
+
+            return res.status(200).json({
+                id: proyecto.id,
+                titulo: proyecto.titulo,
+                descripcion: proyecto.descripcion,
+                estado: proyecto.estado,
+                fechaAlta: proyecto.fechaAlta,
+                fechaCierre: proyecto.fechaCierre,
+                colectivo: {
+                    id: proyecto.colectivo.id,
+                    nombre: proyecto.colectivo.nombre
+                },
+                perfiles: perfilesPublicos.map(item => ({
+                    id: item.perfil.id,
+                    nombre: item.perfil.nombre,
+                    descripcion: item.perfil.descripcion,
+                    unidadCompromiso: item.perfil.unidadCompromiso,
+                    cantidadHoras: item.perfil.cantidadHoras,
+                    modalidadesColaboracion:
+                    item.perfil.modalidadesColaboracion,
+                    habilidadesRequeridas:
+                        item.perfil.habilidadesRequeridas.map(habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })),
+                    habilidadesOpcionales:
+                        item.perfil.habilidadesOpcionales.map(habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })),
+                    limiteColaboraciones: item.limiteColaboraciones,
+                    colaboracionesAceptadas: item.colaboracionesAceptadas,
+                    colaboradores: item.colaboradores
+                })),
+                hitos: (proyecto.hitos ?? []).map(hito => ({
+                    id: hito.id,
+                    fecha: hito.fecha,
+                    porcentajeConcrecion: hito.porcentajeConcrecion,
+                    descripcion: hito.descripcion
+                })),
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
+            });
+        } catch (error) {
+            return next(error);
+        }
+    };
+
+
     actualizarProyecto = async (req, res, next) => {
         try {
             const request = new ActualizarProyectoRequest(req.body);

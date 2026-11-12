@@ -1,7 +1,9 @@
-
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-
+import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import { ROLES } from "../utils/formato";
+import { ModalPostulacion } from "../components/ModalPostulacion";
 import { proyectoService } from "../api/proyectoService";
 import { useFetch } from "../hooks/useFetch";
 import { TituloPagina } from "../components/TituloPagina";
@@ -40,6 +42,17 @@ function busquedaDisponible(proyecto) {
 export function DetalleProyectoPage() {
     const [searchParams] = useSearchParams();
     const proyectoId = searchParams.get("id");
+
+    const { usuario, cargando: cargandoSesion } = useAuth();
+    const { mostrar } = useToast();
+
+    const [perfilSeleccionado, setPerfilSeleccionado] = useState(null);
+    const [perfilesPostulados, setPerfilesPostulados] = useState([]);
+
+    const personaColaboradoraId =
+        usuario?.rol === ROLES.PERSONA_COLABORADORA
+            ? usuario?.perfil?.id
+            : null;
 
     const cargar = useCallback(() => {
         if (!proyectoId) {
@@ -85,6 +98,41 @@ export function DetalleProyectoPage() {
 
     const abierta = busquedaDisponible(proyecto);
     const perfiles = proyecto.perfiles ?? [];
+
+    function motivoPostulacion(perfil) {
+        if (!abierta) {
+            return "La búsqueda de postulaciones está cerrada.";
+        }
+
+        if (
+            perfil.limiteColaboraciones != null &&
+            (perfil.colaboracionesAceptadas ?? 0) >= perfil.limiteColaboraciones
+        ) {
+            return "No quedan cupos disponibles para este perfil.";
+        }
+
+        if (cargandoSesion) {
+            return "Estamos verificando tu sesión.";
+        }
+
+        if (!usuario) {
+            return "Iniciá sesión para postularte.";
+        }
+
+        if (usuario.rol !== ROLES.PERSONA_COLABORADORA) {
+            return "Solo las personas colaboradoras pueden postularse.";
+        }
+
+        if (!personaColaboradoraId) {
+            return "No pudimos identificar tu perfil de colaboradora.";
+        }
+
+        if (perfilesPostulados.includes(perfil.id)) {
+            return "Ya enviaste una postulación para este perfil.";
+        }
+
+        return null;
+    }
 
     return (
         <div className="g4-detalle">
@@ -222,15 +270,86 @@ export function DetalleProyectoPage() {
                                     </p>
                                 </div>
 
-                                <p className="g4-detalle-aviso">
-                                    La información sobre cupos y postulaciones estará disponible
-                                    cuando se complete la integración del backend.
-                                </p>
+
+                                <div className="g4-detalle-cupos">
+                                    <h4>Cupos de colaboración</h4>
+
+                                    <p>
+                                        {perfil.limiteColaboraciones == null
+                                            ? `${perfil.colaboracionesAceptadas ?? 0} colaboraciones aceptadas · Sin límite`
+                                            : `${perfil.colaboracionesAceptadas ?? 0} de ${perfil.limiteColaboraciones} cupos ocupados`}
+                                    </p>
+
+                                    {perfil.limiteColaboraciones != null && (
+                                        <progress
+                                            value={Math.min(
+                                                perfil.colaboracionesAceptadas ?? 0,
+                                                perfil.limiteColaboraciones
+                                            )}
+                                            max={Math.max(perfil.limiteColaboraciones, 1)}
+                                            aria-label={`Cupos ocupados para ${perfil.nombre}`}
+                                        />
+                                    )}
+                                </div>
+
+                                <div className="g4-detalle-colaboradores">
+                                    <h4>Personas colaboradoras</h4>
+
+                                    {(perfil.colaboradores ?? []).length === 0 ? (
+                                        <p>Todavía no hay colaboraciones aceptadas.</p>
+                                    ) : (
+                                        <ul>
+                                            {perfil.colaboradores.map((colaborador, indice) => (
+                                                <li key={indice}>
+                                                    {colaborador.esAnonima
+                                                        ? "Colaboración anónima"
+                                                        : colaborador.nombreVisible}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+
+                                <div className="g4-detalle-postulacion">
+                                    {motivoPostulacion(perfil) && (
+                                        <p className="g4-detalle-postulacion-ayuda">
+                                            {motivoPostulacion(perfil)}
+                                        </p>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        className="g4-detalle-postular"
+                                        disabled={Boolean(motivoPostulacion(perfil))}
+                                        title={motivoPostulacion(perfil) || "Postularme a este perfil"}
+                                        onClick={() => setPerfilSeleccionado(perfil)}
+                                    >
+                                        Postularme
+                                    </button>
+                                </div>
+
                             </article>
                         ))}
                     </div>
                 )}
             </section>
+
+            {perfilSeleccionado && (
+                <ModalPostulacion
+                    perfil={perfilSeleccionado}
+                    personaColaboradoraId={personaColaboradoraId}
+                    onCerrar={() => setPerfilSeleccionado(null)}
+                    onExito={() => {
+                        setPerfilesPostulados((actuales) => [
+                            ...actuales,
+                            perfilSeleccionado.id,
+                        ]);
+
+                        setPerfilSeleccionado(null);
+                        mostrar("Tu postulación se envió correctamente.");
+                    }}
+                />
+            )}
         </div>
     );
 }

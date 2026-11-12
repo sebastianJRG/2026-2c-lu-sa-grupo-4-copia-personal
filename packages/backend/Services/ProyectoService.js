@@ -1,11 +1,13 @@
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { Proyecto } from "../Models/proyecto.js";
+import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 
 export class ProyectoService {
-    constructor(proyectoRepository, colectivoRepository, perfilRepository) {
+    constructor(proyectoRepository, colectivoRepository, perfilRepository, postulacionRepository) {
         this.proyectoRepository = proyectoRepository;
         this.colectivoRepository = colectivoRepository;
         this.perfilRepository = perfilRepository;
+        this.postulacionRepository = postulacionRepository;
     }
 
     async crear(request) {
@@ -63,6 +65,63 @@ export class ProyectoService {
 
         return proyecto;
     }
+
+
+    async obtenerDetallePublico(id) {
+        const proyecto = await this.obtenerPorId(id);
+
+        const perfilesIds = proyecto.perfiles.map(perfil => perfil.id);
+
+        const postulaciones = await this.postulacionRepository.modelo
+            .find({
+                perfilId: { $in: perfilesIds },
+                estado: EstadoPostulacion.ACEPTADA
+            })
+            .populate({
+                path: "personaColaboradoraId",
+                select: "nombreFantasia nombre apellido"
+            });
+
+        const perfilesPublicos = proyecto.perfiles.map(perfil => {
+            const aceptadas = postulaciones.filter(
+                postulacion =>
+                    String(postulacion.perfilId) === String(perfil.id)
+            );
+
+            const colaboradores = aceptadas.map(postulacion => {
+                if (postulacion.esAnonima) {
+                    return {
+                        nombreVisible: "Colaboración anónima",
+                        esAnonima: true
+                    };
+                }
+
+                const persona = postulacion.personaColaboradoraId;
+
+                const nombreVisible =
+                    persona?.nombreFantasia ||
+                    [persona?.nombre, persona?.apellido]
+                        .filter(Boolean)
+                        .join(" ") ||
+                    "Persona colaboradora";
+
+                return {
+                    nombreVisible,
+                    esAnonima: false
+                };
+            });
+
+            return {
+                perfil,
+                limiteColaboraciones: perfil.limiteColaboraciones ?? null,
+                colaboracionesAceptadas: aceptadas.length,
+                colaboradores
+            };
+        });
+
+        return { proyecto, perfilesPublicos };
+    }
+
 
     async actualizar(id, request) {
         const proyecto = await this.proyectoRepository.buscarPorId(id);
