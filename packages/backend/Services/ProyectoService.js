@@ -1,4 +1,4 @@
-import { NotFoundError } from "../errors/AppError.js";
+import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { Proyecto } from "../Models/proyecto.js";
 
 export class ProyectoService {
@@ -44,7 +44,13 @@ export class ProyectoService {
         return proyectoCreado;
     }
 
-    async obtenerProyectos() {
+    async obtenerProyectos(colectivoId = null) {
+        if (colectivoId) {
+            return await this.proyectoRepository.buscarPorFiltro({
+                colectivo: colectivoId
+            });
+        }
+
         return await this.proyectoRepository.obtenerTodos();
     }
 
@@ -56,6 +62,42 @@ export class ProyectoService {
         }
 
         return proyecto;
+    }
+
+    async actualizar(id, request) {
+        const proyecto = await this.proyectoRepository.buscarPorId(id);
+
+        if (!proyecto) {
+            throw new NotFoundError(`no existe el proyecto con id ${id}`);
+        }
+
+        if (proyecto.estaCerrado()) {
+            throw new BadRequestError(
+                "No se puede editar un proyecto cerrado"
+            );
+        }
+
+        if (request.titulo !== undefined) {
+            proyecto.titulo = request.titulo;
+        }
+
+        if (request.descripcion !== undefined) {
+            proyecto.descripcion = request.descripcion;
+        }
+
+        if (request.busquedaAbierta !== undefined) {
+            proyecto.busquedaAbierta = request.busquedaAbierta;
+        }
+
+        if (request.busquedaAbiertaHasta !== undefined) {
+            proyecto.busquedaAbiertaHasta = request.busquedaAbiertaHasta;
+        }
+
+        if (!proyecto.busquedaAbierta) {
+            proyecto.busquedaAbiertaHasta = null;
+        }
+
+        return await this.proyectoRepository.actualizar(proyecto);
     }
 
     async cerrar(id) {

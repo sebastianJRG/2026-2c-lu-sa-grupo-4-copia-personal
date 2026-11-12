@@ -1,4 +1,5 @@
 import { CrearProyectoRequest } from "../Dto/crearProyectoRequest.js";
+import { ActualizarProyectoRequest } from "../Dto/actualizarProyectoRequest.js";
 
 export class ProyectoController {
     constructor(proyectoService) {
@@ -50,7 +51,9 @@ export class ProyectoController {
 
     obtenerProyectos = async (req, res, next) => {
         try {
-            const proyectos = await this.proyectoService.obtenerProyectos();
+            const proyectos = await this.proyectoService.obtenerProyectos(
+                req.query.colectivoId
+            );
 
             const data = proyectos.map(proyecto => ({
                 id: proyecto.id,
@@ -132,6 +135,38 @@ export class ProyectoController {
                     fecha: hito.fecha,
                     porcentajeConcrecion: hito.porcentajeConcrecion,
                     descripcion: hito.descripcion
+                })),
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
+            });
+        } catch (error) {
+            return next(error);
+        }
+    };
+
+    actualizarProyecto = async (req, res, next) => {
+        try {
+            const request = new ActualizarProyectoRequest(req.body);
+
+            const proyecto = await this.proyectoService.actualizar(
+                req.params.id,
+                request
+            );
+
+            return res.status(200).json({
+                id: proyecto.id,
+                titulo: proyecto.titulo,
+                descripcion: proyecto.descripcion,
+                estado: proyecto.estado,
+                fechaAlta: proyecto.fechaAlta,
+                fechaCierre: proyecto.fechaCierre,
+                colectivo: {
+                    id: proyecto.colectivo.id,
+                    nombre: proyecto.colectivo.nombre
+                },
+                perfiles: proyecto.perfiles.map(perfil => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre
                 })),
                 busquedaAbierta: proyecto.busquedaAbierta,
                 busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta

@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 
 /**
@@ -6,6 +7,14 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todos los proyectos
  *     tags: [Proyectos]
+ *     parameters:
+ *       - in: query
+ *         name: colectivoId
+ *         required: false
+ *         description: Filtra los proyectos pertenecientes a un colectivo
+ *         schema:
+ *           type: string
+ *         example: "6af513db83cba6d57835416b"
  *     responses:
  *       200:
  *         description: Listado de proyectos
@@ -20,10 +29,7 @@ import { Router } from "express";
  *                     $ref: '#/components/schemas/Proyecto'
  *       500:
  *         description: Error interno del servidor
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *
  *   post:
  *     summary: Crea un nuevo proyecto
  *     tags: [Proyectos]
@@ -41,18 +47,13 @@ import { Router } from "express";
  *             schema:
  *               $ref: '#/components/schemas/Proyecto'
  *       400:
- *         description: Datos inválidos (colectivo/habilidad inexistente, campos faltantes, etc.)
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         description: Datos inválidos
+ *       404:
+ *         description: Colectivo o perfil inexistente
  *       500:
  *         description: Error interno del servidor
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
  */
+
 /**
  * @swagger
  * /proyecto/{id}:
@@ -63,12 +64,85 @@ import { Router } from "express";
  *       - in: path
  *         name: id
  *         required: true
+ *         description: ID del proyecto
  *         schema:
  *           type: string
- *         description: ID del proyecto
  *     responses:
  *       200:
  *         description: Proyecto encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Proyecto'
+ *       404:
+ *         description: Proyecto inexistente
+ *       500:
+ *         description: Error interno del servidor
+ *
+ *   patch:
+ *     summary: Actualiza los datos de un proyecto
+ *     tags: [Proyectos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID del proyecto a actualizar
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *                 example: "Plataforma de Donaciones Solidarias"
+ *               descripcion:
+ *                 type: string
+ *                 example: "Plataforma web para gestionar donaciones"
+ *               busquedaAbierta:
+ *                 type: boolean
+ *                 example: true
+ *               busquedaAbiertaHasta:
+ *                 type: string
+ *                 format: date
+ *                 nullable: true
+ *                 example: "2026-12-31"
+ *             minProperties: 1
+ *             additionalProperties: false
+ *     responses:
+ *       200:
+ *         description: Proyecto actualizado correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Proyecto'
+ *       400:
+ *         description: Datos inválidos o proyecto cerrado
+ *       404:
+ *         description: Proyecto inexistente
+ *       500:
+ *         description: Error interno del servidor
+ */
+
+/**
+ * @swagger
+ * /proyecto/{id}/cierre:
+ *   patch:
+ *     summary: Cierra un proyecto
+ *     tags: [Proyectos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID del proyecto a cerrar
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Proyecto cerrado correctamente
  *       404:
  *         description: Proyecto inexistente
  *       500:
@@ -79,16 +153,25 @@ export function proyectoRoutes(proyectoController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => proyectoController.obtenerProyectos(req, res, next))
-    .post((req, res, next) => proyectoController.crearProyecto(req, res, next))
+      .get((req, res, next) =>
+          proyectoController.obtenerProyectos(req, res, next)
+      )
+      .post((req, res, next) =>
+          proyectoController.crearProyecto(req, res, next)
+      );
 
   router.route("/:id")
       .get((req, res, next) =>
           proyectoController.obtenerProyectoPorId(req, res, next)
+      )
+      .patch((req, res, next) =>
+          proyectoController.actualizarProyecto(req, res, next)
       );
 
   router.route("/:id/cierre")
-    .patch((req, res, next) => proyectoController.cerrarProyecto(req, res, next))
+      .patch((req, res, next) =>
+          proyectoController.cerrarProyecto(req, res, next)
+      );
 
   return router;
 }
