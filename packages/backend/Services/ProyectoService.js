@@ -170,4 +170,91 @@ export class ProyectoService {
 
         return await this.proyectoRepository.actualizar(proyecto);
     }
+
+
+    async agregarPerfil(idProyecto, idPerfil) {
+        const proyecto = await this.proyectoRepository.buscarPorId(idProyecto);
+
+        if (!proyecto) {
+            throw new NotFoundError("No existe el proyecto.");
+        }
+
+        if (proyecto.estado === "CERRADO") {
+            throw new BadRequestError(
+                "No se pueden agregar perfiles a un proyecto cerrado."
+            );
+        }
+
+        const perfil = await this.perfilRepository.buscarPorId(idPerfil);
+
+        if (!perfil) {
+            throw new NotFoundError("No existe el perfil.");
+        }
+
+        const yaAsociado = proyecto.perfiles.some(
+            (p) => String(p.id) === String(idPerfil)
+        );
+
+        if (yaAsociado) {
+            throw new BadRequestError(
+                "El perfil ya pertenece a este proyecto."
+            );
+        }
+
+        if (
+            perfil.proyectoId &&
+            String(perfil.proyectoId.id ?? perfil.proyectoId) !==
+            String(idProyecto)
+        ) {
+            throw new BadRequestError(
+                "Este perfil ya está asociado a otro proyecto."
+            );
+        }
+
+        proyecto.perfiles.push(perfil._id);
+
+        await this.proyectoRepository.actualizar(proyecto);
+
+        perfil.proyectoId = proyecto._id;
+        await this.perfilRepository.actualizar(perfil);
+
+        return this.proyectoRepository.buscarPorId(idProyecto);
+    }
+
+    async actualizarLimitePerfil(idProyecto, idPerfil, limite) {
+        const proyecto = await this.proyectoRepository.buscarPorId(idProyecto);
+
+        if (!proyecto) {
+            throw new NotFoundError("No existe el proyecto.");
+        }
+
+        if (proyecto.estado === "CERRADO") {
+            throw new BadRequestError(
+                "No se pueden modificar perfiles de un proyecto cerrado."
+            );
+        }
+
+        const asociado = proyecto.perfiles.some(
+            (p) => String(p.id) === String(idPerfil)
+        );
+
+        if (!asociado) {
+            throw new BadRequestError(
+                "El perfil no pertenece a este proyecto."
+            );
+        }
+
+        const perfil = await this.perfilRepository.buscarPorId(idPerfil);
+
+        if (!perfil) {
+            throw new NotFoundError("No existe el perfil.");
+        }
+
+        perfil.limiteColaboraciones = limite;
+
+        await this.perfilRepository.actualizar(perfil);
+
+        return perfil;
+    }
+
 }

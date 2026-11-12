@@ -248,4 +248,66 @@ export class ProyectoController {
             return next(error);
         }
     };
+
+
+    agregarPerfil = async (req, res, next) => {
+        try {
+            const { perfilId } = req.body ?? {};
+
+            if (typeof perfilId !== "string" || !perfilId.trim()) {
+                return res.status(400).json({
+                    message: "perfilId es obligatorio.",
+                });
+            }
+
+            const proyecto = await this.proyectoService.agregarPerfil(
+                req.params.id,
+                perfilId
+            );
+
+            return res.status(200).json({
+                id: proyecto.id,
+                perfiles: proyecto.perfiles.map((perfil) => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre,
+                    limiteColaboraciones: perfil.limiteColaboraciones ?? null,
+                })),
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    actualizarLimitePerfil = async (req, res, next) => {
+        try {
+            const { limiteColaboraciones } = req.body ?? {};
+
+            const valido =
+                limiteColaboraciones === null ||
+                (Number.isInteger(limiteColaboraciones) &&
+                    limiteColaboraciones >= 1);
+
+            if (!valido) {
+                return res.status(400).json({
+                    message:
+                        "El límite debe ser un entero positivo o null.",
+                });
+            }
+
+            const perfil = await this.proyectoService.actualizarLimitePerfil(
+                req.params.id,
+                req.params.perfilId,
+                limiteColaboraciones
+            );
+
+            return res.status(200).json({
+                id: perfil.id,
+                nombre: perfil.nombre,
+                limiteColaboraciones: perfil.limiteColaboraciones ?? null,
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
 }

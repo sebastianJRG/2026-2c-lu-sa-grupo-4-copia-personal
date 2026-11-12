@@ -173,5 +173,9 @@ export function proyectoRoutes(proyectoController) {
           proyectoController.cerrarProyecto(req, res, next)
       );
 
+  router.post("/:id/perfiles", proyectoController.agregarPerfil );
+
+  router.patch("/:id/perfiles/:perfilId/limite", proyectoController.actualizarLimitePerfil);
+
   return router;
 }

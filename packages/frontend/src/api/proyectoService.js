@@ -28,4 +28,20 @@ export const proyectoService = {
       obtenerDatos(
           apiCliente.patch(`/proyecto/${encodeURIComponent(id)}/cierre`)
       ),
+
+  agregarPerfil: (proyectoId, perfilId) =>
+      obtenerDatos(
+          apiCliente.post(
+              `/proyecto/${encodeURIComponent(proyectoId)}/perfiles`,
+              { perfilId }
+          )
+      ),
+
+  actualizarLimitePerfil: (proyectoId, perfilId, limiteColaboraciones) =>
+      obtenerDatos(
+          apiCliente.patch(
+              `/proyecto/${encodeURIComponent(proyectoId)}/perfiles/${encodeURIComponent(perfilId)}/limite`,
+              { limiteColaboraciones }
+          )
+      ),
 };

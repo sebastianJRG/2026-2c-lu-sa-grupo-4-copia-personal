@@ -10,6 +10,7 @@ import { ROLES } from "../utils/formato";
 import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
 import { HitosProyecto } from "../components/HitosProyecto";
+import { PerfilesProyecto } from "../components/PerfilesProyecto";
 
 const FORMULARIO_INICIAL = {
     titulo: "",
@@ -413,7 +414,10 @@ export function FormularioProyectoPage({ modo = "crear" }) {
             </form>
 
             {editando && proyectoId && (
-                <HitosProyecto proyectoId={proyectoId} />
+                <>
+                    <PerfilesProyecto proyectoId={proyectoId} />
+                    <HitosProyecto proyectoId={proyectoId} />
+                </>
             )}
         </div>
     );

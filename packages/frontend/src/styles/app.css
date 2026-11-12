@@ -478,6 +478,176 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 }
 
 
+/* Pantalla 6 - Administración de perfiles */
+
+.g4-perfiles-admin {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px dashed var(--trazo);
+}
+
+.g4-perfiles-admin > h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-perfiles-admin > p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-perfiles-admin-lista {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 300px), 1fr)
+  );
+  gap: var(--space-5);
+}
+
+.g4-perfiles-admin-card,
+.g4-perfiles-admin-agregar {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-perfiles-admin-card h3,
+.g4-perfiles-admin-agregar h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-perfiles-admin-card p {
+  margin: 0;
+}
+
+.g4-perfiles-admin-card button,
+.g4-perfiles-admin-agregar button {
+  justify-self: start;
+}
+
+.g4-perfiles-admin select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-perfiles-admin-card,
+  .g4-perfiles-admin-agregar {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Pantalla 6 - Creación de perfiles */
+
+.g4-crear-perfil {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+}
+
+.g4-crear-perfil h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-crear-perfil > p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-crear-perfil-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-crear-perfil-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.g4-crear-perfil-grupo {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+}
+
+.g4-crear-perfil-grupo legend {
+  padding: 0 var(--space-2);
+  font-weight: 800;
+}
+
+.g4-crear-perfil-opciones {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 220px), 1fr)
+  );
+  gap: var(--space-3);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.g4-crear-perfil-opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.g4-crear-perfil-opcion input {
+  flex-shrink: 0;
+  margin-top: 4px;
+  accent-color: var(--brand);
+}
+
+.g4-crear-perfil select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-crear-perfil {
+    padding: var(--space-4);
+  }
+
+  .g4-crear-perfil-dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 /* Pantalla 7 - Detalle del proyecto */
 
 .g4-detalle {
