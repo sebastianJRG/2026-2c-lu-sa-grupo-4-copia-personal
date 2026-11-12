@@ -184,10 +184,29 @@ const options = {
             origenBaja: { type: 'string', enum: ['COLECTIVO', 'PERSONA_COLABORADORA'], nullable: true },
             personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            persona: {
+              type: 'object',
+              nullable: true,
+              description: 'Datos públicos de la persona (sin medios de contacto)',
+              properties: {
+                id: { type: 'string' },
+                nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+                nombre: { type: 'string', example: 'Santiago' },
+                apellido: { type: 'string', example: 'Barrios' },
+                pronombres: { type: 'string', example: 'HE/HIM' },
+                presentacion: { type: 'string' },
+                aceptaMensajeriaInterna: { type: 'boolean' },
+                habilidades: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
+              },
+            },
             perfil: {
               type: 'object',
               nullable: true,
-              properties: { id: { type: 'string' }, nombre: { type: 'string', example: 'Frontend' } },
+              properties: {
+                id: { type: 'string' },
+                nombre: { type: 'string', example: 'Frontend' },
+                limiteColaboraciones: { type: 'integer', nullable: true, example: 2 },
+              },
             },
             proyecto: {
               type: 'object',

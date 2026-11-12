@@ -53,6 +53,42 @@ import { Router } from "express";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+/**
+ * @swagger
+ * /colectivo/{id}/postulaciones:
+ *   get:
+ *     summary: Obtiene las postulaciones recibidas en los perfiles de los proyectos del colectivo
+ *     description: >
+ *       Incluye los datos públicos de la persona (sin medios de contacto), el perfil con su
+ *       limiteColaboraciones y el proyecto. esAnonima solo afecta lo que se muestra públicamente:
+ *       el colectivo siempre ve quién se postuló.
+ *     tags: [Colectivos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id del colectivo
+ *     responses:
+ *       200:
+ *         description: Postulaciones recibidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/PostulacionDetalle'
+ *       404:
+ *         description: No existe el colectivo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 export function colectivoRoutes(colectivoController) {
   const router = Router();
 

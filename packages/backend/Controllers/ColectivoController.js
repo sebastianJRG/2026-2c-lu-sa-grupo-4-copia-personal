@@ -1,4 +1,5 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
+import { aPostulacionDetalleResponse } from "../Dto/postulacionDetalleResponse.js";
 import { AppError } from "../errors/AppError.js";
 
 export class ColectivoController {
@@ -40,9 +41,8 @@ export class ColectivoController {
 
     obtenerPostulaciones = async (req, res, next) => {
         try {
-            res.status(200).json({
-                data: await this.colectivoService.obtenerPostulaciones(req.params.id)
-            })
+            const postulaciones = await this.colectivoService.obtenerPostulaciones(req.params.id);
+            res.status(200).json({ data: postulaciones.map(aPostulacionDetalleResponse) })
         } catch(error) {
             return next(error);
         }

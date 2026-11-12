@@ -50,8 +50,8 @@ export class ColectivoService {
 
         if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
 
-        return await this.postulacionRepository.buscarPorFiltro({
-            perfilId: { $in: colectivo.perfilesIds() }
+        return await this.postulacionRepository.buscarConDetalle({
+            perfilesIds: colectivo.perfilesIds(),
         });
     }
 }
