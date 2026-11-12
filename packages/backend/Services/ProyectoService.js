@@ -48,6 +48,16 @@ export class ProyectoService {
         return await this.proyectoRepository.obtenerTodos();
     }
 
+    async obtenerPorId(id) {
+        const proyecto = await this.proyectoRepository.buscarPorId(id);
+
+        if (!proyecto) {
+            throw new NotFoundError(`no existe el proyecto con id ${id}`);
+        }
+
+        return proyecto;
+    }
+
     async cerrar(id) {
         const proyecto = await this.proyectoRepository.buscarPorId(id);
 

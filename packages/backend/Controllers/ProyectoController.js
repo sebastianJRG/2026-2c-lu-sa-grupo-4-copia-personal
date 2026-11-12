@@ -88,6 +88,59 @@ export class ProyectoController {
         }
     };
 
+    obtenerProyectoPorId = async (req, res, next) => {
+        try {
+            const proyecto = await this.proyectoService.obtenerPorId(
+                req.params.id
+            );
+
+            return res.status(200).json({
+                id: proyecto.id,
+                titulo: proyecto.titulo,
+                descripcion: proyecto.descripcion,
+                estado: proyecto.estado,
+                fechaAlta: proyecto.fechaAlta,
+                fechaCierre: proyecto.fechaCierre,
+                colectivo: {
+                    id: proyecto.colectivo.id,
+                    nombre: proyecto.colectivo.nombre
+                },
+                perfiles: proyecto.perfiles.map(perfil => ({
+                    id: perfil.id,
+                    nombre: perfil.nombre,
+                    descripcion: perfil.descripcion,
+                    unidadCompromiso: perfil.unidadCompromiso,
+                    cantidadHoras: perfil.cantidadHoras,
+                    modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(
+                        habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })
+                    ),
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(
+                        habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })
+                    )
+                })),
+                hitos: proyecto.hitos.map(hito => ({
+                    id: hito.id,
+                    fecha: hito.fecha,
+                    porcentajeConcrecion: hito.porcentajeConcrecion,
+                    descripcion: hito.descripcion
+                })),
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
+            });
+        } catch (error) {
+            return next(error);
+        }
+    };
+
     cerrarProyecto = async (req, res, next) => {
         try {
             const proyectoCerrado = await this.proyectoService.cerrar(req.params.id);

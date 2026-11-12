@@ -53,12 +53,39 @@ import { Router } from "express";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+/**
+ * @swagger
+ * /proyecto/{id}:
+ *   get:
+ *     summary: Obtiene un proyecto por su ID
+ *     tags: [Proyectos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del proyecto
+ *     responses:
+ *       200:
+ *         description: Proyecto encontrado
+ *       404:
+ *         description: Proyecto inexistente
+ *       500:
+ *         description: Error interno del servidor
+ */
+
 export function proyectoRoutes(proyectoController) {
   const router = Router();
 
   router.route("/")
     .get((req, res, next) => proyectoController.obtenerProyectos(req, res, next))
     .post((req, res, next) => proyectoController.crearProyecto(req, res, next))
+
+  router.route("/:id")
+      .get((req, res, next) =>
+          proyectoController.obtenerProyectoPorId(req, res, next)
+      );
 
   router.route("/:id/cierre")
     .patch((req, res, next) => proyectoController.cerrarProyecto(req, res, next))
