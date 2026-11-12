@@ -25,6 +25,7 @@ const options = {
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
       { name: 'Notificaciones', description: 'Mensajería interna entre colectivos y personas colaboradoras' },
       { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
+      { name: 'Postulaciones', description: 'Postulaciones de personas colaboradoras a perfiles' },
     ],
     components: {
       schemas: {
@@ -169,6 +170,43 @@ const options = {
           properties: {
             nombreUsuario: { type: 'string', example: 'santiRagnar' },
             tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
+          },
+        },
+        PostulacionDetalle: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            estado: { type: 'string', enum: ['PENDIENTE', 'ACEPTADA', 'RECHAZADA', 'BAJA'], example: 'PENDIENTE' },
+            esAnonima: { type: 'boolean', example: false },
+            fechaPostulacion: { type: 'string', format: 'date-time' },
+            fechaRevision: { type: 'string', format: 'date-time', nullable: true },
+            fechaBaja: { type: 'string', format: 'date-time', nullable: true },
+            origenBaja: { type: 'string', enum: ['COLECTIVO', 'PERSONA_COLABORADORA'], nullable: true },
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            perfil: {
+              type: 'object',
+              nullable: true,
+              properties: { id: { type: 'string' }, nombre: { type: 'string', example: 'Frontend' } },
+            },
+            proyecto: {
+              type: 'object',
+              nullable: true,
+              properties: { id: { type: 'string' }, titulo: { type: 'string', example: 'Web del comedor' } },
+            },
+          },
+        },
+        ActualizarEstadoPostulacionRequest: {
+          type: 'object',
+          required: ['estado'],
+          properties: {
+            estado: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA', 'BAJA'], example: 'BAJA' },
+            origenBaja: {
+              type: 'string',
+              enum: ['COLECTIVO', 'PERSONA_COLABORADORA'],
+              description: 'Requerido si estado es BAJA; no se permite en otro caso',
+              example: 'PERSONA_COLABORADORA',
+            },
           },
         },
         MedioContacto: {

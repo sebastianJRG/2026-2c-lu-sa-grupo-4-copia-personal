@@ -1,6 +1,25 @@
 import { ActualizarPostulacionRequest } from "../Dto/actualizarPostulacionRequest.js";
 import { CrearPostulacionRequest } from "../Dto/crearPostulacionRequest.js";
 
+// perfilId llega poblado (con su proyecto) desde buscarConDetalle
+function aRespuestaConDetalle(postulacion) {
+    const perfil = postulacion.perfilId;
+    const proyecto = perfil?.proyectoId;
+    return {
+        id: postulacion.id,
+        estado: postulacion.estado,
+        esAnonima: postulacion.esAnonima,
+        fechaPostulacion: postulacion.fechaPostulacion,
+        fechaRevision: postulacion.fechaRevision ?? null,
+        fechaBaja: postulacion.fechaBaja ?? null,
+        origenBaja: postulacion.origenBaja ?? null,
+        personaColaboradoraId: postulacion.personaColaboradoraId,
+        perfilId: perfil?.id ?? null,
+        perfil: perfil ? { id: perfil.id, nombre: perfil.nombre } : null,
+        proyecto: proyecto ? { id: proyecto.id, titulo: proyecto.titulo } : null,
+    };
+}
+
 export class PostulacionController {
     constructor(postulacionService) {
         this.postulacionService = postulacionService;
@@ -28,9 +47,10 @@ export class PostulacionController {
 
     obtenerPostulaciones = async (req, res, next) => {
         try {
-            res.status(200).json({
-                data: await this.postulacionService.obtenerPostulaciones(),
+            const postulaciones = await this.postulacionService.obtenerPostulaciones({
+                personaColaboradoraId: req.query.personaColaboradoraId,
             });
+            res.status(200).json({ data: postulaciones.map(aRespuestaConDetalle) });
         } catch (error) {
             return next(error);
         }
@@ -40,13 +60,19 @@ export class PostulacionController {
         try {
             const estadoPostulacion = new ActualizarPostulacionRequest(req.body ?? {});
 
-            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(req.params.id, estadoPostulacion.estado);
+            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(
+                req.params.id,
+                estadoPostulacion.estado,
+                estadoPostulacion.origenBaja,
+            );
 
             return res.status(201).json({
                 id: estadoRecibido.id,
                 fechaPostulacion: estadoRecibido.fechaPostulacion,
                 estado: estadoRecibido.estado,
                 esAnonima: estadoRecibido.esAnonima,
+                fechaBaja: estadoRecibido.fechaBaja,
+                origenBaja: estadoRecibido.origenBaja,
                 personaColaboradoraId: estadoRecibido.personaColaboradoraId,
                 perfilId: estadoRecibido.perfilId
             });
