@@ -648,6 +648,70 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 }
 
 
+/* Pantalla 6 - Edición de perfiles */
+
+.g4-editar-perfil {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-editar-perfil h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-editar-perfil select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-editar-perfil {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Resumen del avance de hitos */
+
+.g4-hitos-resumen {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+}
+
+.g4-hitos-resumen p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.g4-hitos-resumen strong {
+  font-weight: 800;
+}
+
+.g4-hitos-resumen progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--brand);
+}
+
+
 /* Pantalla 7 - Detalle del proyecto */
 
 .g4-detalle {

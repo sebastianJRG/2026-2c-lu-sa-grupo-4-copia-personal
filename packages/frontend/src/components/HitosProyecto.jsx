@@ -45,6 +45,20 @@ export function HitosProyecto({ proyectoId }) {
         (a, b) => new Date(b.fecha) - new Date(a.fecha)
     );
 
+    const avanceTotal = hitos.reduce(
+        (total, hito) => total + Number(hito.porcentajeConcrecion ?? 0),
+        0
+    );
+
+    const hitoOriginal = hitos.find(
+        (hito) => hito.id === hitoEditando
+    );
+
+    const avanceDisponible = Math.max(
+        0,
+        100 - avanceTotal + Number(hitoOriginal?.porcentajeConcrecion ?? 0)
+    );
+
     function cambiar(campo, valor) {
         setFormulario((actual) => ({
             ...actual,
@@ -87,6 +101,21 @@ export function HitosProyecto({ proyectoId }) {
 
         if (!formulario.fecha || !formulario.descripcion.trim()) {
             setErrorGuardar("Completá la fecha y la descripción.");
+            return;
+        }
+
+        if (cargando || error || !data) {
+            setErrorGuardar(
+                "Esperá a que se carguen los hitos antes de guardar."
+            );
+            return;
+        }
+
+        if (porcentaje > avanceDisponible) {
+            setErrorGuardar(
+                `El porcentaje supera el avance disponible (${avanceDisponible} %). ` +
+                `La suma de los hitos no puede superar el 100 %.`
+            );
             return;
         }
 
@@ -196,6 +225,23 @@ export function HitosProyecto({ proyectoId }) {
                             <small>Ingresá un valor entre 0 y 100.</small>
                         </label>
 
+                        <div className="g4-hitos-resumen">
+                            <p>
+                                Avance acumulado: <strong>{avanceTotal} %</strong>
+                            </p>
+
+                            <p>
+                                Disponible para este hito:{" "}
+                                <strong>{avanceDisponible} %</strong>
+                            </p>
+
+                            <progress
+                                value={Math.min(100, avanceTotal)}
+                                max="100"
+                                aria-label="Avance acumulado del proyecto"
+                            />
+                        </div>
+
                         <label className="g4-proyecto-campo">
                             <span>Descripción del avance *</span>
                             <textarea
@@ -230,7 +276,13 @@ export function HitosProyecto({ proyectoId }) {
 
                             <button
                                 type="submit"
-                                disabled={guardando || Boolean(eliminandoId)}
+                                disabled={
+                                    guardando ||
+                                    Boolean(eliminandoId) ||
+                                    cargando ||
+                                    Boolean(error) ||
+                                    !data
+                                }
                                 className="g4-proyecto-guardar"
                             >
                                 {guardando

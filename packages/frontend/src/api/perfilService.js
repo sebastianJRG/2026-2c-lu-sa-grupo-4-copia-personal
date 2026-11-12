@@ -5,4 +5,12 @@ export const perfilService = {
 
     crear: (datos) =>
         obtenerDatos(apiCliente.post("/perfil", datos)),
+
+    actualizar: (id, datos) =>
+        obtenerDatos(
+            apiCliente.patch(
+                `/perfil/${encodeURIComponent(id)}`,
+                datos
+            )
+        ),
 };

@@ -3,6 +3,7 @@ import { proyectoService } from "../api/proyectoService";
 import { perfilService } from "../api/perfilService";
 import { useToast } from "../context/ToastContext";
 import { CrearPerfilProyecto } from "./CrearPerfilProyecto";
+import { EditarPerfilProyecto } from "./EditarPerfilProyecto";
 
 export function PerfilesProyecto({ proyectoId }) {
     const { mostrar } = useToast();
@@ -14,6 +15,7 @@ export function PerfilesProyecto({ proyectoId }) {
     const [cargando, setCargando] = useState(true);
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState("");
+    const [perfilEditando, setPerfilEditando] = useState(null);
 
     const cargar = useCallback(async () => {
         const [datosProyecto, datosPerfiles] = await Promise.all([
@@ -217,10 +219,31 @@ export function PerfilesProyecto({ proyectoId }) {
                             >
                                 Guardar límite
                             </button>
+
+                            <button
+                                type="button"
+                                className="g4-hitos-secundario"
+                                onClick={() => setPerfilEditando(perfil)}
+                                disabled={guardando}
+                            >
+                                Editar perfil
+                            </button>
                         </article>
                     ))
                 )}
             </div>
+
+            {perfilEditando && (
+                <EditarPerfilProyecto
+                    key={perfilEditando.id}
+                    perfil={perfilEditando}
+                    onCancelar={() => setPerfilEditando(null)}
+                    onGuardado={async () => {
+                        await cargar();
+                        setPerfilEditando(null);
+                    }}
+                />
+            )}
 
             <form onSubmit={agregar} className="g4-perfiles-admin-agregar">
                 <h3>Agregar perfil existente</h3>
