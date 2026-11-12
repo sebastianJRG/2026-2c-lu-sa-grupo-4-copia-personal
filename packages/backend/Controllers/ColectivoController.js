@@ -1,5 +1,5 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
-import { AppError } from "../errors/AppError.js";
+import { aColectivoResponse } from "../Dto/colectivoResponse.js";
 
 export class ColectivoController {
 
@@ -14,15 +14,7 @@ export class ColectivoController {
 
             const colectivoCreado = await this.colectivoService.crear(colectivo);
 
-            return res.status(201).json({
-                id: colectivoCreado.id,
-                nombre: colectivoCreado.nombre,
-                descripcion: colectivoCreado.descripcion,
-                tipoColectivo: colectivoCreado.tipoColectivo.nombre,
-                pais: colectivoCreado.pais?.nombre ?? null,
-                provincia: colectivoCreado.provincia?.nombre ?? null,
-                ciudad: colectivoCreado.ciudad ?? null,
-            });
+            return res.status(201).json(aColectivoResponse(colectivoCreado));
         } catch (error) {
             return next(error)
         }

@@ -1,5 +1,5 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
-import { AppError } from "../errors/AppError.js";
+import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/personaColaboradoraResponse.js";
 
 export class PersonaColaboradoraController {
 
@@ -14,24 +14,7 @@ export class PersonaColaboradoraController {
 
             const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
 
-            return res.status(201).json({
-                id: colaboradorCreado.id,
-                nombreFantasia: colaboradorCreado.nombreFantasia,
-                nombre: colaboradorCreado.nombre,
-                apellido: colaboradorCreado.apellido,
-                pronombres: colaboradorCreado.pronombres,
-                presentacion: colaboradorCreado.presentacion,
-                aceptaMensajeriaInterna: colaboradorCreado.aceptaMensajeriaInterna,
-                cuentas: colaboradorCreado.cuentas.map((cuenta) => ({
-                    nombreUsuario: cuenta.nombreUsuario,
-                    tipoCuenta: cuenta.tipoCuenta,
-                })),
-                habilidades: colaboradorCreado.habilidades.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
-            });
+            return res.status(201).json(aPersonaColaboradoraPropia(colaboradorCreado));
         } catch (error) {
             return next(error)
         }
@@ -42,26 +25,7 @@ export class PersonaColaboradoraController {
             const colaboradores =
                 await this.personaColaboradoraService.obtenerPersonasColaboradoras();
 
-            const data = colaboradores.map((colaborador) => ({
-                id: colaborador.id,
-                nombreFantasia: colaborador.nombreFantasia,
-                nombre: colaborador.nombre,
-                apellido: colaborador.apellido,
-                pronombres: colaborador.pronombres,
-                presentacion: colaborador.presentacion,
-                aceptaMensajeriaInterna: colaborador.aceptaMensajeriaInterna,
-
-                cuentas: colaborador.cuentas.map((cuenta) => ({
-                    nombreUsuario: cuenta.nombreUsuario,
-                    tipoCuenta: cuenta.tipoCuenta,
-                })),
-
-                habilidades: colaborador.habilidades.map((habilidad) => ({
-                    id: habilidad.id,
-                    titulo: habilidad.titulo,
-                    codigo: habilidad.codigo,
-                })),
-            }));
+            const data = colaboradores.map(aPersonaColaboradoraPublica);
 
             return res.status(200).json({ data });
 
