@@ -39,9 +39,54 @@ import { Router } from "express";
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/PersonaColaboradora'
+ *               $ref: '#/components/schemas/PersonaColaboradoraPropia'
  *       400:
- *         description: Datos inválidos (habilidad inexistente, campos faltantes, etc.)
+ *         description: Datos inválidos (sin nombre de fantasía ni nombre completo, campos con formato incorrecto, etc.)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+/**
+ * @swagger
+ * /persona-colaboradora/{id}:
+ *   patch:
+ *     summary: Actualiza parcialmente el perfil de una persona colaboradora
+ *     tags: [Personas Colaboradoras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ActualizarPersonaColaboradoraRequest'
+ *     responses:
+ *       200:
+ *         description: Persona colaboradora actualizada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PersonaColaboradoraPropia'
+ *       400:
+ *         description: Datos inválidos, body vacío o la persona queda sin nombre de fantasía ni nombre completo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No existe la persona colaboradora o alguna de las habilidades
  *         content:
  *           application/json:
  *             schema:

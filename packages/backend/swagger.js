@@ -76,21 +76,34 @@ const options = {
             nombre: { type: 'string', example: 'ONG Ejemplo' },
             descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
             tipoColectivo: { type: 'string', example: 'ONG' },
-            pais: { type: 'string', example: 'Argentina' },
-            provincia: { type: 'string', example: 'Buenos Aires' },
-            ciudad: { type: 'string', example: 'La Plata' },
+            pais: { type: 'string', nullable: true, example: 'ARGENTINA' },
+            provincia: { type: 'string', nullable: true, example: 'BUENOS AIRES' },
+            ciudad: { type: 'string', nullable: true, example: 'La Plata' },
           },
         },
         CrearColectivoRequest: {
           type: 'object',
-          required: ['nombre', 'tipoColectivo', 'pais', 'provincia', 'ciudad'],
+          description: 'La ubicación es opcional y jerárquica: para indicar una provincia hay que indicar el país, y para indicar una ciudad hay que indicar la provincia.',
+          required: ['nombre', 'tipoColectivo'],
           properties: {
             nombre: { type: 'string', example: 'ONG Ejemplo' },
             descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
             tipoColectivo: { type: 'string', example: 'ONG' },
-            pais: { type: 'string', example: 'Argentina' },
-            provincia: { type: 'string', example: 'Buenos Aires' },
+            pais: { type: 'string', example: 'ARGENTINA' },
+            provincia: { type: 'string', example: 'BUENOS AIRES' },
             ciudad: { type: 'string', example: 'La Plata' },
+          },
+        },
+        ActualizarColectivoRequest: {
+          type: 'object',
+          description: 'Todos los campos son opcionales, pero hay que enviar al menos uno. En la ubicación, null borra el campo. La jerarquía país → provincia → ciudad se valida sobre cómo queda el colectivo.',
+          properties: {
+            nombre: { type: 'string', example: 'ONG Ejemplo' },
+            descripcion: { type: 'string', example: 'Colectivo dedicado a...' },
+            tipoColectivo: { type: 'string', example: 'COOPERATIVA' },
+            pais: { type: 'string', nullable: true, example: 'ARGENTINA' },
+            provincia: { type: 'string', nullable: true, example: null },
+            ciudad: { type: 'string', nullable: true, example: null },
           },
         },
 
@@ -171,13 +184,21 @@ const options = {
             tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
           },
         },
+        MedioContacto: {
+          type: 'object',
+          properties: {
+            tipo: { type: 'string', enum: ['EMAIL', 'WHATSAPP', 'SMS'], example: 'EMAIL' },
+            valor: { type: 'string', example: 'santiago@email.com' },
+          },
+        },
         PersonaColaboradora: {
           type: 'object',
+          description: 'Datos públicos de la persona. No incluye los medios de contacto.',
           properties: {
             id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
             nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
-            nombre: { type: 'string', example: 'Santiago' },
-            apellido: { type: 'string', example: 'Barrios' },
+            nombre: { type: 'string', nullable: true, example: 'Santiago' },
+            apellido: { type: 'string', nullable: true, example: 'Barrios' },
             pronombres: {
               type: 'string',
               enum: ['HE/HIM', 'SHE/HER', 'OTHERS'],
@@ -202,9 +223,39 @@ const options = {
           },
         },
 
+        PersonaColaboradoraPropia: {
+          description: 'Datos de la persona vistos por ella misma: incluye los medios de contacto.',
+          allOf: [
+            { $ref: '#/components/schemas/PersonaColaboradora' },
+            {
+              type: 'object',
+              properties: {
+                mediosContacto: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/MedioContacto' },
+                },
+              },
+            },
+          ],
+        },
+        ActualizarPersonaColaboradoraRequest: {
+          type: 'object',
+          description: 'Todos los campos son opcionales, pero hay que enviar al menos uno. En los nombres, null borra el campo. Las listas reemplazan a las anteriores. Al final la persona tiene que tener nombre de fantasía, o nombre y apellido.',
+          properties: {
+            nombreFantasia: { type: 'string', nullable: true, example: null },
+            nombre: { type: 'string', nullable: true, example: 'Santiago' },
+            apellido: { type: 'string', nullable: true, example: 'Barrios' },
+            pronombres: { type: 'string', enum: ['HE/HIM', 'SHE/HER', 'OTHERS'], example: 'HE/HIM' },
+            presentacion: { type: 'string', example: 'Desarrollador de software' },
+            cuentas: { type: 'array', items: { $ref: '#/components/schemas/Cuenta' } },
+            habilidadesIds: { type: 'array', items: { type: 'string' }, example: ['665f1c2e8b3a4d0012345678'] },
+            mediosContacto: { type: 'array', items: { $ref: '#/components/schemas/MedioContacto' } },
+            aceptaMensajeriaInterna: { type: 'boolean', example: true },
+          },
+        },
         CrearPersonaColaboradoraRequest: {
           type: 'object',
-          required: ['nombre', 'apellido'],
+          description: 'Hay que indicar un nombre de fantasía, o nombre y apellido.',
           properties: {
             nombreFantasia: {
               type: 'string',
