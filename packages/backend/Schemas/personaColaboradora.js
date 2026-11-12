@@ -16,8 +16,8 @@ cuentaSchema.loadClass(Cuenta);
 
 const personaColaboradoraSchema = new mongoose.Schema({
     nombreFantasia: String,
-    nombre: { type: String, required: true },
-    apellido: { type: String, required: true },
+    nombre: String,
+    apellido: String,
     pronombres: { type: String, enum: Object.values(Pronombres) },
     presentacion: String,
     cuentas: [cuentaSchema],

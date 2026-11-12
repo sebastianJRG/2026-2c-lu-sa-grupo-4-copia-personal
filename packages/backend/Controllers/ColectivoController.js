@@ -19,9 +19,9 @@ export class ColectivoController {
                 nombre: colectivoCreado.nombre,
                 descripcion: colectivoCreado.descripcion,
                 tipoColectivo: colectivoCreado.tipoColectivo.nombre,
-                pais: colectivoCreado.pais.nombre,
-                provincia: colectivoCreado.provincia.nombre,
-                ciudad: colectivoCreado.ciudad,
+                pais: colectivoCreado.pais?.nombre ?? null,
+                provincia: colectivoCreado.provincia?.nombre ?? null,
+                ciudad: colectivoCreado.ciudad ?? null,
             });
         } catch (error) {
             return next(error)

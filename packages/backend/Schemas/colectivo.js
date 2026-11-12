@@ -9,9 +9,9 @@ const colectivoSchema = new mongoose.Schema({
     nombre: { type: String, required: true },
     descripcion: String,
     tipoColectivo: { type: mongoose.Schema.Types.ObjectId, ref: "TipoColectivo", required: true },
-    pais: { type: mongoose.Schema.Types.ObjectId, ref: "Pais", required: true },
-    provincia: { type: mongoose.Schema.Types.ObjectId, ref: "Provincia", required: true },
-    ciudad: { type: String, required: true },
+    pais: { type: mongoose.Schema.Types.ObjectId, ref: "Pais" },
+    provincia: { type: mongoose.Schema.Types.ObjectId, ref: "Provincia" },
+    ciudad: String,
     proyectos: [{ type: mongoose.Schema.Types.ObjectId, ref: "Proyecto" }],
     notificacionesEnviadas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
 });

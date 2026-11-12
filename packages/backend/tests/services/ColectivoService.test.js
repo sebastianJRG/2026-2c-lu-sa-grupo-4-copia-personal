@@ -170,4 +170,23 @@ describe("ColectivoService", () => {
         expect(colectivoRepository.crear)
             .not.toHaveBeenCalled();
     });
+
+    test("crea un colectivo sin ubicación", async () => {
+        const tipoColectivo = { nombre: "ONG" };
+        tipoColectivoService.buscarPorNombre.mockResolvedValue(tipoColectivo);
+        colectivoRepository.crear.mockImplementation(async colectivo => colectivo);
+
+        const resultado = await service.crear({
+            nombre: "Fundación Ejemplo",
+            descripcion: "",
+            tipoColectivo: "ONG"
+        });
+
+        expect(paisService.buscarPorNombre).not.toHaveBeenCalled();
+        expect(provinciaService.buscarPorNombre).not.toHaveBeenCalled();
+        expect(resultado.tipoColectivo).toBe(tipoColectivo);
+        expect(resultado.pais).toBeNull();
+        expect(resultado.provincia).toBeNull();
+        expect(resultado.ciudad).toBeNull();
+    });
 });
