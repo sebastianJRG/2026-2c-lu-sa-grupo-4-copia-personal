@@ -251,6 +251,99 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
   }
 }
 
+
+/* Pantalla 6 - Crear y editar proyecto */
+
+.g4-proyecto-formulario {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+}
+
+.g4-proyecto-campo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.g4-proyecto-campo > span {
+  font-weight: 700;
+}
+
+.g4-proyecto-campo input,
+.g4-proyecto-campo textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  border-radius: 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.g4-proyecto-campo textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.g4-proyecto-campo input:focus-visible,
+.g4-proyecto-campo textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.g4-proyecto-campo small {
+  color: var(--ink-muted);
+}
+
+.g4-proyecto-perfiles-lista {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g4-proyecto-perfiles-lista > li {
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+}
+
+.g4-proyecto-guardar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-proyecto-guardar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g4-proyecto-error {
+  padding: var(--space-3);
+  border-left: 4px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .g4-proyecto-formulario .g4-form {
+    max-width: 100%;
+  }
+}
+
+
 /* Pantalla 7 - Detalle del proyecto */
 
 .g4-detalle {
