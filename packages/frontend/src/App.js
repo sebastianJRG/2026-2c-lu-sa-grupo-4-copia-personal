@@ -5,6 +5,7 @@ import { Layout } from "./components/Layout";
 import { NotFoundPage } from "./features/NotFoundPage";
 import { AvanceProyectoPage } from "./features/AvanceProyectoPage";
 import { DetalleProyectoPage } from "./features/DetalleProyectoPage";
+import { MisProyectosPage } from "./features/MisProyectosPage";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <ToastProvider>
           <Routes>
             <Route element={<Layout />}>
+              <Route path="/mis-proyectos" element={<MisProyectosPage />} />
               <Route path="/proyecto" element={<DetalleProyectoPage />} />
               <Route path="/proyecto/avance" element={<AvanceProyectoPage />} />
 

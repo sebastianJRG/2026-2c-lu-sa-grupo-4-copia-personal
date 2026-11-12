@@ -72,7 +72,184 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 
 
 
+/* Pantalla 5 - Mis proyectos */
 
+.g4-mis-proyectos {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.g4-mis-proyectos-cabecera,
+.g4-mis-proyectos-tarjeta-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.g4-mis-proyectos-crear,
+.g4-mis-proyectos-confirmar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  background: var(--brand);
+  color: var(--on-brand);
+  border: 2px solid var(--trazo);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-mis-proyectos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-6);
+}
+
+.g4-mis-proyectos-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--surface-raised);
+  border: 2px solid var(--trazo);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-mis-proyectos-tarjeta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-mis-proyectos-descripcion {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.g4-mis-proyectos-datos {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.g4-mis-proyectos-datos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.g4-mis-proyectos-datos dt {
+  color: var(--ink-muted);
+}
+
+.g4-mis-proyectos-datos dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.g4-mis-proyectos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--trazo);
+  margin-top: auto;
+}
+
+.g4-mis-proyectos-acciones a,
+.g4-mis-proyectos-cerrar {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.g4-mis-proyectos-cerrar {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.g4-mis-proyectos-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 65%);
+}
+
+.g4-mis-proyectos-modal {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 3px solid var(--trazo);
+  box-shadow: var(--shadow-float);
+}
+
+.g4-mis-proyectos-modal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  text-transform: uppercase;
+}
+
+.g4-mis-proyectos-modal p {
+  margin: 0;
+}
+
+.g4-mis-proyectos-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.g4-mis-proyectos-modal-acciones button {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-mis-proyectos-modal-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.g4-mis-proyectos-error {
+  padding: var(--space-3);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+@media (max-width: 600px) {
+  .g4-mis-proyectos-tarjeta,
+  .g4-mis-proyectos-modal {
+    padding: var(--space-4);
+  }
+}
 
 /* Pantalla 7 - Detalle del proyecto */
 
