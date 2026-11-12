@@ -93,6 +93,9 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
     .get((req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
     .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
 
+  router.route("/:id")
+    .patch((req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next))
+
   router.route("/:id/proyectos-compatibles")
     .get((req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
 

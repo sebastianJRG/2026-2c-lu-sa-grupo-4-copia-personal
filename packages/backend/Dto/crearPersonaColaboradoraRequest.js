@@ -5,7 +5,9 @@ import { TipoMedioContacto } from "../Models/tipoMedioContacto.js";
 import { z } from "zod";
 import { campoTextoRequerido, enumRequerido, validarArray } from "../validadoresZod/zodHelpers.js";
 
-const Cuenta = z.object({
+export const MENSAJE_NOMBRE = "Indicá un nombre de fantasía, o nombre y apellido";
+
+export const CuentaSchema = z.object({
     nombreUsuario: campoTextoRequerido("nombreUsuario"),
     tipoCuenta: enumRequerido(TipoCuenta, "tipoCuenta")
 }, 
@@ -16,7 +18,7 @@ const Cuenta = z.object({
     return undefined
 }});
 
-const MedioContactoSchema = z.object({
+export const MedioContactoSchema = z.object({
     tipo: enumRequerido(TipoMedioContacto, "tipo"),
     valor: campoTextoRequerido("valor")
 });
@@ -27,7 +29,7 @@ const personaColaboradoraSchema = z.object({
     apellido: z.string("apellido debe ser un string").trim().optional(),
     pronombres: z.enum(Pronombres, `pronombres debe ser uno de ${Object.values(Pronombres).join(', ')}`).default(Pronombres.OTHERS),
     presentacion: z.string("presentacion debe ser un string").default(""),
-    cuentas: validarArray(Cuenta, "cuentas").default([]),
+    cuentas: validarArray(CuentaSchema, "cuentas").default([]),
     habilidadesIds: validarArray(campoTextoRequerido("habilidadesIds"), "habilidadesIds").default([]),
     mediosContacto: validarArray(
         MedioContactoSchema,
@@ -36,7 +38,7 @@ const personaColaboradoraSchema = z.object({
     aceptaMensajeriaInterna: z.boolean().default(false)
 }).strict().superRefine((persona, ctx) => {
     if (!persona.nombreFantasia?.trim() && !(persona.nombre && persona.apellido)) {
-        ctx.addIssue({ code: "custom", path: ["nombreFantasia"], message: "Indicá un nombre de fantasía, o nombre y apellido" });
+        ctx.addIssue({ code: "custom", path: ["nombreFantasia"], message: MENSAJE_NOMBRE });
     }
 })
 

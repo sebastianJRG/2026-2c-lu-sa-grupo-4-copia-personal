@@ -1,4 +1,5 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
+import { ActualizarPersonaColaboradoraRequest } from "../Dto/actualizarPersonaColaboradoraRequest.js";
 import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/personaColaboradoraResponse.js";
 
 export class PersonaColaboradoraController {
@@ -17,6 +18,16 @@ export class PersonaColaboradoraController {
             return res.status(201).json(aPersonaColaboradoraPropia(colaboradorCreado));
         } catch (error) {
             return next(error)
+        }
+    }
+
+    actualizarPersonaColaboradora = async (req, res, next) => {
+        try {
+            const request = new ActualizarPersonaColaboradoraRequest(req.body ?? {});
+            const persona = await this.personaColaboradoraService.actualizar(req.params.id, request);
+            return res.status(200).json(aPersonaColaboradoraPropia(persona));
+        } catch (error) {
+            return next(error);
         }
     }
 
