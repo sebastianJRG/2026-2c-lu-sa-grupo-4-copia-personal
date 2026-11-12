@@ -32,7 +32,13 @@ export class HitoService {
         return hitoCreado;
     }
 
-    async obtenerHitos() {
+    async obtenerHitos(proyectoId = null) {
+        if (proyectoId) {
+            return await this.hitoRepository.buscarPorFiltro({
+                proyecto: proyectoId
+            });
+        }
+
         return await this.hitoRepository.obtenerTodos();
     }
 
