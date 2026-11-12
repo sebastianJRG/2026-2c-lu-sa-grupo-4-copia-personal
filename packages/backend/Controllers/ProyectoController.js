@@ -1,3 +1,4 @@
+
 import { CrearProyectoRequest } from "../Dto/crearProyectoRequest.js";
 import { ActualizarProyectoRequest } from "../Dto/actualizarProyectoRequest.js";
 
@@ -7,13 +8,10 @@ export class ProyectoController {
     }
 
     crearProyecto = async (req, res, next) => {
-        console.log("BODY RECIBIDO:", req.body);
-
-        let proyecto;
         try {
-            proyecto = new CrearProyectoRequest(req.body ?? {});
+            const request = new CrearProyectoRequest(req.body ?? {});
 
-            const proyectoCreado = await this.proyectoService.crear(proyecto);
+            const proyectoCreado = await this.proyectoService.crear(request);
 
             return res.status(201).json({
                 id: proyectoCreado.id,
@@ -22,7 +20,10 @@ export class ProyectoController {
                 estado: proyectoCreado.estado,
                 fechaAlta: proyectoCreado.fechaAlta,
                 fechaCierre: proyectoCreado.fechaCierre,
-                colectivo: { id: proyectoCreado.colectivo.id, nombre: proyectoCreado.colectivo.nombre },
+                colectivo: {
+                    id: proyectoCreado.colectivo.id,
+                    nombre: proyectoCreado.colectivo.nombre
+                },
                 perfiles: proyectoCreado.perfiles.map(perfil => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
@@ -30,19 +31,25 @@ export class ProyectoController {
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
-                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(habilidad => ({
-                        id: habilidad.id,
-                        titulo: habilidad.titulo,
-                        codigo: habilidad.codigo,
-                    })),
-                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(habilidad => ({
-                        id: habilidad.id,
-                        titulo: habilidad.titulo,
-                        codigo: habilidad.codigo,
-                    })),
+                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(
+                        habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })
+                    ),
+                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(
+                        habilidad => ({
+                            id: habilidad.id,
+                            titulo: habilidad.titulo,
+                            codigo: habilidad.codigo
+                        })
+                    )
                 })),
                 busquedaAbierta: proyectoCreado.busquedaAbierta,
                 busquedaAbiertaHasta: proyectoCreado.busquedaAbiertaHasta,
+                urlRepositorio: proyectoCreado.urlRepositorio ?? null,
+                urlProduccion: proyectoCreado.urlProduccion ?? null
             });
         } catch (error) {
             return next(error);
@@ -55,49 +62,10 @@ export class ProyectoController {
                 req.query.colectivoId
             );
 
+            const pendientesPorProyecto =
+                await this.proyectoService.contarPendientesPorProyecto(proyectos);
+
             const data = proyectos.map(proyecto => ({
-                id: proyecto.id,
-                titulo: proyecto.titulo,
-                descripcion: proyecto.descripcion,
-                estado: proyecto.estado,
-                fechaAlta: proyecto.fechaAlta,
-                fechaCierre: proyecto.fechaCierre,
-                colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
-                perfiles: proyecto.perfiles.map(perfil => ({
-                    id: perfil.id,
-                    nombre: perfil.nombre,
-                    descripcion: perfil.descripcion,
-                    unidadCompromiso: perfil.unidadCompromiso,
-                    cantidadHoras: perfil.cantidadHoras,
-                    modalidadesColaboracion: perfil.modalidadesColaboracion,
-                    habilidadesRequeridas: perfil.habilidadesRequeridas.map(habilidad => ({
-                        id: habilidad.id,
-                        titulo: habilidad.titulo,
-                        codigo: habilidad.codigo,
-                    })),
-                    habilidadesOpcionales: perfil.habilidadesOpcionales.map(habilidad => ({
-                        id: habilidad.id,
-                        titulo: habilidad.titulo,
-                        codigo: habilidad.codigo,
-                    })),
-                })),
-                busquedaAbierta: proyecto.busquedaAbierta,
-                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta,
-            }));
-
-            return res.status(200).json({ data });
-        } catch (error) {
-            return next(error);
-        }
-    };
-
-    obtenerProyectoPorId = async (req, res, next) => {
-        try {
-            const proyecto = await this.proyectoService.obtenerPorId(
-                req.params.id
-            );
-
-            return res.status(200).json({
                 id: proyecto.id,
                 titulo: proyecto.titulo,
                 descripcion: proyecto.descripcion,
@@ -130,20 +98,19 @@ export class ProyectoController {
                         })
                     )
                 })),
-                hitos: proyecto.hitos.map(hito => ({
-                    id: hito.id,
-                    fecha: hito.fecha,
-                    porcentajeConcrecion: hito.porcentajeConcrecion,
-                    descripcion: hito.descripcion
-                })),
                 busquedaAbierta: proyecto.busquedaAbierta,
-                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
-            });
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta,
+                postulacionesPendientes:
+                    pendientesPorProyecto[proyecto.id] ?? 0,
+                urlRepositorio: proyecto.urlRepositorio ?? null,
+                urlProduccion: proyecto.urlProduccion ?? null
+            }));
+
+            return res.status(200).json({ data });
         } catch (error) {
             return next(error);
         }
     };
-
 
     obtenerProyectoPorId = async (req, res, next) => {
         try {
@@ -172,17 +139,21 @@ export class ProyectoController {
                     modalidadesColaboracion:
                     item.perfil.modalidadesColaboracion,
                     habilidadesRequeridas:
-                        item.perfil.habilidadesRequeridas.map(habilidad => ({
-                            id: habilidad.id,
-                            titulo: habilidad.titulo,
-                            codigo: habilidad.codigo
-                        })),
+                        item.perfil.habilidadesRequeridas.map(
+                            habilidad => ({
+                                id: habilidad.id,
+                                titulo: habilidad.titulo,
+                                codigo: habilidad.codigo
+                            })
+                        ),
                     habilidadesOpcionales:
-                        item.perfil.habilidadesOpcionales.map(habilidad => ({
-                            id: habilidad.id,
-                            titulo: habilidad.titulo,
-                            codigo: habilidad.codigo
-                        })),
+                        item.perfil.habilidadesOpcionales.map(
+                            habilidad => ({
+                                id: habilidad.id,
+                                titulo: habilidad.titulo,
+                                codigo: habilidad.codigo
+                            })
+                        ),
                     limiteColaboraciones: item.limiteColaboraciones,
                     colaboracionesAceptadas: item.colaboracionesAceptadas,
                     colaboradores: item.colaboradores
@@ -194,17 +165,20 @@ export class ProyectoController {
                     descripcion: hito.descripcion
                 })),
                 busquedaAbierta: proyecto.busquedaAbierta,
-                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta,
+                urlRepositorio: proyecto.urlRepositorio ?? null,
+                urlProduccion: proyecto.urlProduccion ?? null
             });
         } catch (error) {
             return next(error);
         }
     };
 
-
     actualizarProyecto = async (req, res, next) => {
         try {
-            const request = new ActualizarProyectoRequest(req.body);
+            const request = new ActualizarProyectoRequest(
+                req.body ?? {}
+            );
 
             const proyecto = await this.proyectoService.actualizar(
                 req.params.id,
@@ -227,7 +201,9 @@ export class ProyectoController {
                     nombre: perfil.nombre
                 })),
                 busquedaAbierta: proyecto.busquedaAbierta,
-                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta,
+                urlRepositorio: proyecto.urlRepositorio ?? null,
+                urlProduccion: proyecto.urlProduccion ?? null
             });
         } catch (error) {
             return next(error);
@@ -236,27 +212,30 @@ export class ProyectoController {
 
     cerrarProyecto = async (req, res, next) => {
         try {
-            const proyectoCerrado = await this.proyectoService.cerrar(req.params.id);
+            const proyectoCerrado =
+                await this.proyectoService.cerrar(req.params.id);
 
             return res.status(200).json({
                 id: proyectoCerrado.id,
                 titulo: proyectoCerrado.titulo,
                 estado: proyectoCerrado.estado,
-                fechaCierre: proyectoCerrado.fechaCierre,
+                fechaCierre: proyectoCerrado.fechaCierre
             });
         } catch (error) {
             return next(error);
         }
     };
 
-
     agregarPerfil = async (req, res, next) => {
         try {
             const { perfilId } = req.body ?? {};
 
-            if (typeof perfilId !== "string" || !perfilId.trim()) {
+            if (
+                typeof perfilId !== "string" ||
+                !perfilId.trim()
+            ) {
                 return res.status(400).json({
-                    message: "perfilId es obligatorio.",
+                    message: "perfilId es obligatorio."
                 });
             }
 
@@ -267,14 +246,15 @@ export class ProyectoController {
 
             return res.status(200).json({
                 id: proyecto.id,
-                perfiles: proyecto.perfiles.map((perfil) => ({
+                perfiles: proyecto.perfiles.map(perfil => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
-                    limiteColaboraciones: perfil.limiteColaboraciones ?? null,
-                })),
+                    limiteColaboraciones:
+                        perfil.limiteColaboraciones ?? null
+                }))
             });
         } catch (error) {
-            next(error);
+            return next(error);
         }
     };
 
@@ -284,30 +264,33 @@ export class ProyectoController {
 
             const valido =
                 limiteColaboraciones === null ||
-                (Number.isInteger(limiteColaboraciones) &&
-                    limiteColaboraciones >= 1);
+                (
+                    Number.isInteger(limiteColaboraciones) &&
+                    limiteColaboraciones >= 1
+                );
 
             if (!valido) {
                 return res.status(400).json({
                     message:
-                        "El límite debe ser un entero positivo o null.",
+                        "El límite debe ser un entero positivo o null."
                 });
             }
 
-            const perfil = await this.proyectoService.actualizarLimitePerfil(
-                req.params.id,
-                req.params.perfilId,
-                limiteColaboraciones
-            );
+            const perfil =
+                await this.proyectoService.actualizarLimitePerfil(
+                    req.params.id,
+                    req.params.perfilId,
+                    limiteColaboraciones
+                );
 
             return res.status(200).json({
                 id: perfil.id,
                 nombre: perfil.nombre,
-                limiteColaboraciones: perfil.limiteColaboraciones ?? null,
+                limiteColaboraciones:
+                    perfil.limiteColaboraciones ?? null
             });
         } catch (error) {
-            next(error);
+            return next(error);
         }
     };
-
 }

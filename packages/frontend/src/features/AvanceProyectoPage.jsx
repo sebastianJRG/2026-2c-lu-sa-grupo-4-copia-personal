@@ -145,6 +145,38 @@ export function AvanceProyectoPage() {
                 </p>
             </section>
 
+
+            {(proyecto.urlRepositorio || proyecto.urlProduccion) && (
+                <section className="g4-avance-enlaces">
+                    <h2>Enlaces del proyecto</h2>
+
+                    <div className="g4-avance-enlaces-lista">
+                        {proyecto.urlRepositorio && (
+                            <a
+                                href={proyecto.urlRepositorio}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="g4-avance-enlace"
+                            >
+                                Ver repositorio de código
+                            </a>
+                        )}
+
+                        {proyecto.urlProduccion && (
+                            <a
+                                href={proyecto.urlProduccion}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="g4-avance-enlace"
+                            >
+                                Abrir sistema publicado
+                            </a>
+                        )}
+                    </div>
+                </section>
+            )}
+
+
             <section
                 className="g4-avance-historial"
                 aria-labelledby="g4-avance-historial-titulo"

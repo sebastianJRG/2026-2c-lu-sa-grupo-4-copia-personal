@@ -187,6 +187,11 @@ export function MisProyectosPage() {
                                         <dd>{proyecto.perfiles?.length ?? 0}</dd>
                                     </div>
 
+                                    <div>
+                                        <dt>Postulaciones pendientes</dt>
+                                        <dd>{proyecto.postulacionesPendientes ?? 0}</dd>
+                                    </div>
+
                                     {cerrado && (
                                         <div>
                                             <dt>Fecha de cierre</dt>

@@ -10,6 +10,8 @@ export class Proyecto {
         perfiles,
         busquedaAbierta,
         busquedaAbiertaHasta = null,
+        urlRepositorio = null,
+        urlProduccion = null,
     ) {
         this.titulo = titulo;
         this.descripcion = descripcion;
@@ -22,6 +24,8 @@ export class Proyecto {
         this.hitos = [];
         this.busquedaAbierta = busquedaAbierta;
         this.busquedaAbiertaHasta = busquedaAbiertaHasta;
+        this.urlRepositorio = urlRepositorio;
+        this.urlProduccion = urlProduccion;
     }
 
     agregarColaboracion(colaboracion) {

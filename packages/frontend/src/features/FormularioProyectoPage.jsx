@@ -18,6 +18,8 @@ const FORMULARIO_INICIAL = {
     busquedaAbierta: true,
     busquedaAbiertaHasta: "",
     perfiles: [],
+    urlRepositorio: "",
+    urlProduccion: "",
 };
 
 function fechaLocal() {
@@ -79,6 +81,8 @@ export function FormularioProyectoPage({ modo = "crear" }) {
             busquedaAbiertaHasta:
                 proyecto.busquedaAbiertaHasta?.slice(0, 10) ?? "",
             perfiles: (proyecto.perfiles ?? []).map((perfil) => perfil.id),
+            urlRepositorio: proyecto.urlRepositorio ?? "",
+            urlProduccion: proyecto.urlProduccion ?? "",
         });
 
         setCargadoId(proyecto.id);
@@ -136,6 +140,8 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                     formulario.busquedaAbiertaHasta
                         ? formulario.busquedaAbiertaHasta
                         : null,
+                urlRepositorio: formulario.urlRepositorio.trim() || null,
+                urlProduccion: formulario.urlProduccion.trim() || null,
             };
 
             let proyectoGuardado;
@@ -288,6 +294,46 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                             onChange={(e) => cambiar("descripcion", e.target.value)}
                             rows={5}
                             placeholder="Contá qué busca lograr el proyecto..."
+                        />
+                    </label>
+                </fieldset>
+
+
+                <fieldset className="g4-form-seccion">
+                    <legend>Enlaces del proyecto</legend>
+
+                    <p className="g4-texto-ayuda">
+                        Estos enlaces son opcionales y serán visibles
+                        públicamente en la página de avances del proyecto.
+                    </p>
+
+                    <label className="g4-proyecto-campo">
+                        <span>Repositorio de código</span>
+
+                        <input
+                            type="url"
+                            value={formulario.urlRepositorio}
+                            onChange={(e) =>
+                                cambiar("urlRepositorio", e.target.value)
+                            }
+                            placeholder="https://github.com/usuario/proyecto"
+                            pattern="https://.+"
+                            title="Ingresá una URL que comience con https://"
+                        />
+                    </label>
+
+                    <label className="g4-proyecto-campo">
+                        <span>Sistema publicado</span>
+
+                        <input
+                            type="url"
+                            value={formulario.urlProduccion}
+                            onChange={(e) =>
+                                cambiar("urlProduccion", e.target.value)
+                            }
+                            placeholder="https://mi-proyecto.com"
+                            pattern="https://.+"
+                            title="Ingresá una URL que comience con https://"
                         />
                     </label>
                 </fieldset>

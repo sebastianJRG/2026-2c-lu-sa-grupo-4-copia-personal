@@ -14,6 +14,23 @@ const actualizarProyectoSchema = z.object({
     busquedaAbiertaHasta: z.iso.date()
         .nullable()
         .optional(),
+    urlRepositorio: z
+        .url("Ingresá una URL válida para el repositorio")
+        .refine(
+            (url) => url.startsWith("https://"),
+            "El repositorio debe utilizar HTTPS"
+        )
+        .nullable()
+        .optional(),
+
+    urlProduccion: z
+        .url("Ingresá una URL válida para el sistema publicado")
+        .refine(
+            (url) => url.startsWith("https://"),
+            "El sistema publicado debe utilizar HTTPS"
+        )
+        .nullable()
+        .optional(),
 })
     .strict()
     .refine(

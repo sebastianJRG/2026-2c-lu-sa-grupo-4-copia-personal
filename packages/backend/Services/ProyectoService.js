@@ -1,6 +1,7 @@
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { Proyecto } from "../Models/proyecto.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
+import mongoose from "mongoose";
 
 export class ProyectoService {
     constructor(proyectoRepository, colectivoRepository, perfilRepository, postulacionRepository) {
@@ -31,6 +32,8 @@ export class ProyectoService {
             perfiles,
             request.busquedaAbierta,
             request.busquedaAbiertaHasta ?? null,
+            request.urlRepositorio ?? null,
+            request.urlProduccion ?? null,
         );
 
         const proyectoCreado = await this.proyectoRepository.crear(proyecto);
@@ -156,6 +159,14 @@ export class ProyectoService {
             proyecto.busquedaAbiertaHasta = null;
         }
 
+        if (request.urlRepositorio !== undefined) {
+            proyecto.urlRepositorio = request.urlRepositorio;
+        }
+
+        if (request.urlProduccion !== undefined) {
+            proyecto.urlProduccion = request.urlProduccion;
+        }
+
         return await this.proyectoRepository.actualizar(proyecto);
     }
 
@@ -256,5 +267,60 @@ export class ProyectoService {
 
         return perfil;
     }
+
+
+    async contarPendientesPorProyecto(proyectos) {
+        const contador = {};
+
+        for (const proyecto of proyectos) {
+            contador[proyecto.id] = 0;
+        }
+
+        const perfiles = proyectos.flatMap((proyecto) =>
+            (proyecto.perfiles ?? []).map((perfil) => ({
+                proyectoId: proyecto.id,
+                perfilId: perfil.id,
+            }))
+        );
+
+        if (perfiles.length === 0) {
+            return contador;
+        }
+
+        const postulaciones = await this.postulacionRepository.modelo.aggregate([
+            {
+                $match: {
+                    perfilId: {
+                        $in: perfiles.map(
+                            (perfil) =>
+                                new mongoose.Types.ObjectId(perfil.perfilId)
+                        ),
+                    },
+                    estado: "PENDIENTE",
+                },
+            },
+            {
+                $group: {
+                    _id: "$perfilId",
+                    cantidad: { $sum: 1 },
+                },
+            },
+        ]);
+
+        const cantidadesPorPerfil = new Map(
+            postulaciones.map((resultado) => [
+                String(resultado._id),
+                resultado.cantidad,
+            ])
+        );
+
+        for (const perfil of perfiles) {
+            contador[perfil.proyectoId] +=
+                cantidadesPorPerfil.get(String(perfil.perfilId)) ?? 0;
+        }
+
+        return contador;
+    }
+
 
 }
