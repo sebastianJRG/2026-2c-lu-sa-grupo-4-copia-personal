@@ -37,8 +37,7 @@
                     "port": "8000",
                     "path": ["habilidad"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "2. Crear Habilidad 2",
@@ -72,8 +71,7 @@
                     "port": "8000",
                     "path": ["habilidad"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "2.1 Crear Habilidad 3",
@@ -107,8 +105,7 @@
                     "port": "8000",
                     "path": ["habilidad"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "2.2 Crear Habilidad 4",
@@ -142,8 +139,7 @@
                     "port": "8000",
                     "path": ["habilidad"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "3. Crear Colectivo",
@@ -177,8 +173,7 @@
                     "port": "8000",
                     "path": ["colectivo"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "4.1 Crear Persona Colaboradora Nueva",
@@ -212,8 +207,7 @@
                     "port": "8000",
                     "path": ["persona-colaboradora"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "4.2 Crear Persona Colaboradora",
@@ -247,8 +241,7 @@
                     "port": "8000",
                     "path": ["persona-colaboradora"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "5.1 Crear Perfil Nuevo con Limite Colaboraciones",
@@ -282,8 +275,7 @@
                     "port": "8000",
                     "path": ["perfil"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "5.2 Crear Perfil",
@@ -317,8 +309,7 @@
                     "port": "8000",
                     "path": ["perfil"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "6. Crear Proyecto",
@@ -352,8 +343,7 @@
                     "port": "8000",
                     "path": ["proyecto"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "7. Crear Colaboración",
@@ -376,8 +366,7 @@
                     "port": "8000",
                     "path": ["colaboracion"]
                 }
-            },
-            "response": []
+            }
         },
         {
             "name": "7.1 Crear Colaboración Nueva",
@@ -400,8 +389,164 @@
                     "port": "8000",
                     "path": ["colaboracion"]
                 }
-            },
-            "response": []
+            }
+        },
+        {
+            "name": "Login y Seguridad",
+            "item": [
+                {
+                    "name": "8. Crear Usuario (Colectivo)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"admin_colectivo\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"COLECTIVO\",\n  \"perfilId\": \"{{colectivoId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["usuario"]
+                        }
+                    }
+                },
+                {
+                    "name": "9. Crear Usuario (Persona Colaboradora)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"lucia_gomez\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"PERSONA_COLABORADORA\",\n  \"perfilId\": \"{{personaColaboradoraId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["usuario"]
+                        }
+                    }
+                },
+                {
+                    "name": "10. Login (Persona Colaboradora)",
+                    "event": [
+                        {
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if(jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if(jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"lucia_gomez\",\n  \"contrasenia\": \"S3cur3P@ss!\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/login",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["usuario", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "11. Renovar Tokens (Refresh)",
+                    "event": [
+                        {
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if(jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if(jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-refresh-token",
+                                "value": "{{refreshToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/refresh",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["usuario", "refresh"]
+                        }
+                    }
+                },
+                {
+                    "name": "12. Cerrar Sesión (Logout)",
+                    "event": [
+                        {
+                            "script": {
+                                "exec": [
+                                    "if(pm.response.code === 200) {",
+                                    "    pm.collectionVariables.unset(\"accessToken\");",
+                                    "    pm.collectionVariables.unset(\"refreshToken\");",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-refresh-token",
+                                "value": "{{refreshToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/logout",
+                            "protocol": "http",
+                            "host": ["localhost"],
+                            "port": "8000",
+                            "path": ["usuario", "logout"]
+                        }
+                    }
+                }
+            ]
         }
     ],
     "variable": [
@@ -443,6 +588,14 @@
         },
         {
             "key": "proyectoId",
+            "value": ""
+        },
+        {
+            "key": "accessToken",
+            "value": ""
+        },
+        {
+            "key": "refreshToken",
             "value": ""
         }
     ]

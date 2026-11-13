@@ -16,6 +16,7 @@ import { PerfilRepository } from "./Repositories/PerfilRepository.js";
 import { NotificacionRepository } from "./Repositories/NotificacionRepository.js";
 import { HitoRepository } from "./Repositories/HitoRepository.js";
 import { PostulacionRepository } from "./Repositories/PostulacionRepository.js";
+import { UsuarioRepository } from "./Repositories/UsuarioRepository.js"; // <-- Agregado
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
@@ -29,6 +30,7 @@ import { PerfilService } from "./Services/PerfilService.js";
 import { NotificacionService } from "./Services/NotificacionService.js";
 import { HitoService } from "./Services/HitoService.js";
 import { PostulacionService } from "./Services/PostulacionService.js";
+import { UsuarioService } from "./Services/UsuarioService.js"; // <-- Agregado
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
@@ -42,6 +44,7 @@ import { PerfilController } from "./Controllers/PerfilController.js";
 import { NotificacionController } from "./Controllers/NotificacionController.js";
 import { HitoController } from "./Controllers/HitoController.js";
 import { PostulacionController } from "./Controllers/PostulacionController.js";
+import { UsuarioController } from "./Controllers/UsuarioController.js"; // <-- Agregado
 
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 import { errorLogger } from "./middlewares/errorLogger.js";
@@ -59,6 +62,7 @@ import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 import { perfilRoutes } from "./routes/perfilRoutes.js";
 import { hitoRoutes } from "./routes/hitoRoutes.js";
 import { postulacionRoutes } from "./routes/postulacionRoutes.js";
+import { usuarioRoutes } from "./routes/usuarioRoutes.js"; // <-- Agregado
 
 const app = express();
 
@@ -123,6 +127,7 @@ const perfilRepository = new PerfilRepository();
 const notificacionRepository = new NotificacionRepository();
 const hitoRepository = new HitoRepository();
 const postulacionRepository = new PostulacionRepository();
+const usuarioRepository = new UsuarioRepository(); // <-- Instanciado
 
 const habilidadService = new HabilidadService(habilidadRepository);
 const paisService = new PaisService(paisRepository);
@@ -172,6 +177,7 @@ const postulacionService = new PostulacionService(
   personaColaboradoraRepository,
   proyectoRepository,
 );
+const usuarioService = new UsuarioService(usuarioRepository); // <-- Instanciado
 
 const habilidadController = new HabilidadController(habilidadService);
 const paisController = new PaisController(paisService);
@@ -187,6 +193,7 @@ const perfilController = new PerfilController(perfilService);
 const notificacionController = new NotificacionController(notificacionService);
 const hitoController = new HitoController(hitoService);
 const postulacionController = new PostulacionController(postulacionService);
+const usuarioController = new UsuarioController(usuarioService); // <-- Instanciado
 
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
@@ -203,6 +210,7 @@ app.use("/perfil", perfilRoutes(perfilController));
 app.use("/notificaciones", notificacionRoutes(notificacionController));
 app.use("/hito", hitoRoutes(hitoController));
 app.use("/postulacion", postulacionRoutes(postulacionController));
+app.use("/usuario", usuarioRoutes(usuarioController)); // <-- Ruta expuesta
 
 app.use(notFoundHandler)
 app.use(errorLogger)
@@ -224,4 +232,3 @@ iniciar().catch((error) => {
   console.error("No se pudo iniciar el backend:", error);
   process.exit(1);
 });
-
