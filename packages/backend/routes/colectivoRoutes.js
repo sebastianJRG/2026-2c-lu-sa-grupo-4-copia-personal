@@ -63,5 +63,8 @@ export function colectivoRoutes(colectivoController) {
   router.route("/:id/postulaciones")
     .get((req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
 
+  router.route("/baja-colaborador")
+    .patch((req, res, next) => colectivoController.desanotarColaborador(req, res, next))
+
   return router;
 }

@@ -129,11 +129,12 @@ const paisService = new PaisService(paisRepository);
 const provinciaService = new ProvinciaService(provinciaRepository);
 const tipoColectivoService = new TipoColectivoService(tipoColectivoRepository);
 const colectivoService = new ColectivoService(
-    colectivoRepository,
-    paisService,
-    provinciaService,
-    tipoColectivoService,
-    postulacionRepository,
+  colectivoRepository,
+  paisService,
+  provinciaService,
+  tipoColectivoService,
+  postulacionRepository,
+  personaColaboradoraRepository,
 );
 const proyectoService = new ProyectoService(
   proyectoRepository,
