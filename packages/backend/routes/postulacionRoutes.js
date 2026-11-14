@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { ROLES } from "../Models/rol.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
 
 /**
  * @swagger
@@ -27,6 +28,10 @@ import { ROLES } from "../Models/rol.js";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/PostulacionDetalle'
+ *       401:
+ *         description: Falta el token o no es válido
+ *       403:
+ *         description: El usuario no es una persona colaboradora o personaColaboradoraId no es el suyo
  */
 /**
  * @swagger
@@ -74,7 +79,11 @@ export function postulacionRoutes(postulacionController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => postulacionController.obtenerPostulaciones(req, res, next))
+    .get(
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      autorizarPropietario((req) => req.query.personaColaboradoraId),
+      (req, res, next) => postulacionController.obtenerPostulaciones(req, res, next)
+    )
     .post(autorizarRoles(ROLES.PERSONA_COLABORADORA), (req, res, next) => postulacionController.crearPostulacion(req, res, next))
 
   router.route("/:id/estado")

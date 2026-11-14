@@ -2,6 +2,7 @@ import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { ROLES } from "../Models/rol.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
 
 /**
  * @swagger
@@ -88,6 +89,10 @@ import { ROLES } from "../Models/rol.js";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/PostulacionDetalle'
+ *       401:
+ *         description: Falta el token o no es válido
+ *       403:
+ *         description: El usuario no es un colectivo o el id no es el suyo
  *       404:
  *         description: No existe el colectivo
  *         content:
@@ -110,6 +115,7 @@ export function colectivoRoutes(colectivoController) {
     .get(
       autenticar,
       autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next)
     )
 

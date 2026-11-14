@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { ROLES } from "../Models/rol.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
+
+const idConsultado = (req) =>
+    req.usuario.rol === ROLES.COLECTIVO ? req.query.colectivoId : req.query.personaColaboradoraId;
 
 /**
  * @swagger
@@ -42,8 +46,10 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: La persona solo puede leer sus mensajes recibidos y el colectivo solo los que envió
  *       404:
  *         description: No existe la persona colaboradora o el colectivo
  *         content:
@@ -73,8 +79,10 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
+ *         description: El usuario no es un colectivo o colectivoId no es el suyo
  *       404:
  *         description: No existe la persona colaboradora, el colectivo o el perfil
  *         content:
@@ -92,8 +100,16 @@ export function notificacionRoutes(notificacionController) {
   const router = Router();
 
   router.route("/")
-    .get(autorizarRoles(ROLES.PERSONA_COLABORADORA), (req, res, next) => notificacionController.obtenerNotificaciones(req, res, next))
-    .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => notificacionController.enviarNotificacion(req, res, next))
+    .get(
+      autorizarRoles(ROLES.PERSONA_COLABORADORA, ROLES.COLECTIVO),
+      autorizarPropietario(idConsultado),
+      (req, res, next) => notificacionController.obtenerNotificaciones(req, res, next)
+    )
+    .post(
+      autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.body?.colectivoId),
+      (req, res, next) => notificacionController.enviarNotificacion(req, res, next)
+    )
 
   return router;
 }

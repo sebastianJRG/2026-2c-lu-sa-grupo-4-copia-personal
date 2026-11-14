@@ -2,6 +2,7 @@ import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { ROLES } from "../Models/rol.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
 
 /**
  * @swagger
@@ -85,8 +86,10 @@ import { ROLES } from "../Models/rol.js";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/ProyectoCompatible'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: El usuario no es una persona colaboradora o el id no es el suyo
  *       404:
  *         description: No existe la persona colaboradora
  *         content:
@@ -115,6 +118,8 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/PersonaColaboradora'
+ *       401:
+ *         description: Falta el token o no es válido
  *       404:
  *         description: No existe la persona colaboradora
  *         content:
@@ -162,8 +167,10 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: El colectivo no tiene una postulación aceptada de esta persona
+ *         description: El usuario no es un colectivo, colectivoId no es el suyo o el colectivo no tiene una postulación aceptada de esta persona
  *         content:
  *           application/json:
  *             schema:
@@ -187,15 +194,25 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
     );
 
   router.route("/:id")
-    .get((req, res, next) => personaColaboradoraController.obtenerPersonaColaboradora(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO, ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.obtenerPersonaColaboradora(req, res, next)
+    )
 
   router.route("/:id/contacto")
-    .get((req, res, next) => personaColaboradoraController.obtenerContacto(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.query.colectivoId),
+      (req, res, next) => personaColaboradoraController.obtenerContacto(req, res, next)
+    )
 
   router.route("/:id/proyectos-compatibles")
     .get(
       autenticar,
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next)
     )
 
