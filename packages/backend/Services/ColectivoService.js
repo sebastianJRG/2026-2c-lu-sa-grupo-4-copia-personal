@@ -1,14 +1,22 @@
 import { Colectivo } from "../Models/colectivo.js";
-import { NotFoundError } from "../errors/AppError.js";
+import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
+import { ConflictError, NotFoundError } from "../errors/AppError.js";
+import { OrigenBaja } from "../Models/origenBaja.js";
 
 export class ColectivoService {
 
-    constructor(colectivoRepository, paisService, provinciaService, tipoColectivoService, postulacionRepository) {
+    constructor(colectivoRepository, 
+        paisService, 
+        provinciaService, 
+        tipoColectivoService, 
+        postulacionRepository, 
+        personaColaboradoraRepository) {
         this.colectivoRepository = colectivoRepository;
         this.paisService = paisService;
         this.provinciaService = provinciaService;
         this.tipoColectivoService = tipoColectivoService;
         this.postulacionRepository = postulacionRepository;
+        this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
     async crear(request) {
@@ -60,5 +68,26 @@ export class ColectivoService {
         return await this.postulacionRepository.buscarPorFiltro({
             perfilId: { $in: perfilesIds }
         });
+    }
+
+    async desanotarColaborador(request) {
+
+        const colaborador = await this.personaColaboradoraRepository.buscarPorId(request.personaColaboradoraId);
+        if (!colaborador) throw new NotFoundError(`No existe colaborador con id '${request.personaColaboradoraId}'`);
+
+        const postulacion = await this.postulacionRepository.buscarPorId(request.postulacionId);
+        if (!postulacion) throw new NotFoundError(`No existe postulacion con id '${request.postulacionId}'`);
+
+        if (!postulacion.personaColaboradoraId || String(postulacion.personaColaboradoraId) !== String(request.personaColaboradoraId))
+            throw new NotFoundError("No se encontró al colaborador en la postulación seleccionada")
+
+        if (postulacion.estado !== EstadoPostulacion.ACEPTADA) 
+            throw new ConflictError("Para dar de baja a un colaborador de un proyecto, el estado de su postulacion debe ser ACEPTADA")
+
+        postulacion.estado = EstadoPostulacion.BAJA;
+        postulacion.fechaBaja = new Date();
+        postulacion.origenBaja = OrigenBaja.COLECTIVO;
+
+        return await this.postulacionRepository.actualizar(postulacion);
     }
 }
