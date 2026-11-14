@@ -16,6 +16,7 @@ import { PerfilRepository } from "./Repositories/PerfilRepository.js";
 import { NotificacionRepository } from "./Repositories/NotificacionRepository.js";
 import { HitoRepository } from "./Repositories/HitoRepository.js";
 import { PostulacionRepository } from "./Repositories/PostulacionRepository.js";
+import { UsuarioRepository } from "./Repositories/UsuarioRepository.js"; // <-- Agregado
 
 import { PersonaColaboradoraService } from "./Services/PersonaColaboradoraService.js";
 import { ColectivoService } from "./Services/ColectivoService.js";
@@ -29,6 +30,7 @@ import { PerfilService } from "./Services/PerfilService.js";
 import { NotificacionService } from "./Services/NotificacionService.js";
 import { HitoService } from "./Services/HitoService.js";
 import { PostulacionService } from "./Services/PostulacionService.js";
+import { UsuarioService } from "./Services/UsuarioService.js"; // <-- Agregado
 
 import { PersonaColaboradoraController } from "./Controllers/PersonaColaboradoraController.js";
 import { ColectivoController } from "./Controllers/ColectivoController.js";
@@ -42,10 +44,12 @@ import { PerfilController } from "./Controllers/PerfilController.js";
 import { NotificacionController } from "./Controllers/NotificacionController.js";
 import { HitoController } from "./Controllers/HitoController.js";
 import { PostulacionController } from "./Controllers/PostulacionController.js";
+import { UsuarioController } from "./Controllers/UsuarioController.js"; // <-- Agregado
 
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import { autenticar } from "./middlewares/autenticar.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
 import { notificacionRoutes } from "./routes/notificacionRoutes.js";
@@ -59,6 +63,7 @@ import { tipoColectivoRoutes } from "./routes/tipoColectivoRoutes.js";
 import { perfilRoutes } from "./routes/perfilRoutes.js";
 import { hitoRoutes } from "./routes/hitoRoutes.js";
 import { postulacionRoutes } from "./routes/postulacionRoutes.js";
+import { usuarioRoutes } from "./routes/usuarioRoutes.js"; // <-- Agregado
 
 const app = express();
 
@@ -81,6 +86,7 @@ app.get("/hello", (req, res) => {
  *   get:
  *     summary: Verifica que el backend este operativo
  *     tags: [Sistema]
+ *     security: []
  *     responses:
  *       200:
  *         description: El backend responde correctamente
@@ -123,6 +129,7 @@ const perfilRepository = new PerfilRepository();
 const notificacionRepository = new NotificacionRepository();
 const hitoRepository = new HitoRepository();
 const postulacionRepository = new PostulacionRepository();
+const usuarioRepository = new UsuarioRepository(); // <-- Instanciado
 
 const habilidadService = new HabilidadService(habilidadRepository);
 const paisService = new PaisService(paisRepository);
@@ -175,6 +182,11 @@ const postulacionService = new PostulacionService(
   personaColaboradoraRepository,
   proyectoRepository,
 );
+const usuarioService = new UsuarioService(
+    usuarioRepository,
+    colectivoRepository,
+    personaColaboradoraRepository
+);
 
 const habilidadController = new HabilidadController(habilidadService);
 const paisController = new PaisController(paisService);
@@ -190,28 +202,47 @@ const perfilController = new PerfilController(perfilService);
 const notificacionController = new NotificacionController(notificacionService);
 const hitoController = new HitoController(hitoService);
 const postulacionController = new PostulacionController(postulacionService);
+const usuarioController = new UsuarioController(usuarioService); // <-- Instanciado
 
+// Rutas publicas: catalogos y autenticacion.
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
 app.use("/provincia", provinciaRoutes(provinciaController));
 app.use("/tipo-colectivo", tipoColectivoRoutes(tipoColectivoController));
+app.use("/usuario", usuarioRoutes(usuarioController));
+
+// Estos dos aplican autenticar adentro de su router: el alta (POST /) queda publica
+// porque es el registro, y de ahi sale el perfilId que exige POST /usuario.
+// El resto de sus endpoints si requiere token.
 app.use("/colectivo", colectivoRoutes(colectivoController));
-app.use("/proyecto", proyectoRoutes(proyectoController));
 app.use(
   "/persona-colaboradora",
   personaColaboradoraRoutes(personaColaboradoraController),
 );
-app.use("/colaboracion", colaboracionRoutes(colaboracionController));
-app.use("/perfil", perfilRoutes(perfilController));
-app.use("/notificaciones", notificacionRoutes(notificacionController));
-app.use("/hito", hitoRoutes(hitoController));
-app.use("/postulacion", postulacionRoutes(postulacionController));
+
+// Rutas protegidas: requieren Authorization: Bearer <accessToken>.
+app.use("/proyecto", autenticar, proyectoRoutes(proyectoController));
+app.use("/colaboracion", autenticar, colaboracionRoutes(colaboracionController));
+app.use("/perfil", autenticar, perfilRoutes(perfilController));
+app.use("/notificaciones", autenticar, notificacionRoutes(notificacionController));
+app.use("/hito", autenticar, hitoRoutes(hitoController));
+app.use("/postulacion", autenticar, postulacionRoutes(postulacionController));
 
 app.use(notFoundHandler)
 app.use(errorLogger)
 app.use(errorHandler)
 
+const VARIABLES_REQUERIDAS = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
+
 async function iniciar() {
+  const faltantes = VARIABLES_REQUERIDAS.filter((clave) => !process.env[clave]);
+
+  if (faltantes.length > 0) {
+    throw new Error(
+      `Faltan variables de entorno obligatorias: ${faltantes.join(", ")}`,
+    );
+  }
+
   await conectarDB();
 
   await paisRepository.sembrar();
@@ -227,4 +258,3 @@ iniciar().catch((error) => {
   console.error("No se pudo iniciar el backend:", error);
   process.exit(1);
 });
-

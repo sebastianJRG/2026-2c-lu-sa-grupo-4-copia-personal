@@ -6,6 +6,7 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todas las provincias
  *     tags: [Provincias]
+ *     security: []
  *     responses:
  *       200:
  *         description: Listado de provincias
@@ -23,6 +24,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea una nueva provincia
  *     tags: [Provincias]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:

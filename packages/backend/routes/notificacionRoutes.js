@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -32,6 +34,8 @@ import { Router } from "express";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
  *       404:
  *         description: No existe la persona colaboradora
  *         content:
@@ -61,6 +65,8 @@ import { Router } from "express";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: No existe la persona colaboradora, el colectivo o el perfil
  *         content:
@@ -78,8 +84,8 @@ export function notificacionRoutes(notificacionController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => notificacionController.obtenerNotificaciones(req, res, next))
-    .post((req, res, next) => notificacionController.enviarNotificacion(req, res, next))
+    .get(autorizarRoles(ROLES.PERSONA_COLABORADORA), (req, res, next) => notificacionController.obtenerNotificaciones(req, res, next))
+    .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => notificacionController.enviarNotificacion(req, res, next))
 
   return router;
 }
