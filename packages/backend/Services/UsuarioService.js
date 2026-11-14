@@ -1,7 +1,7 @@
 import { Usuario } from "../Models/usuario.js";
 import { hashearContrasenia, verificarContrasenia } from "../utils/hashing.js";
 import { generarAccessToken, generarRefreshToken, verificarToken } from "../utils/jwt.js";
-import { NotFoundError } from "../errors/AppError.js";
+import { ConflictError, NotFoundError, UnauthorizedError } from "../errors/AppError.js";
 
 export class UsuarioService {
     constructor(usuarioRepository) {
@@ -11,7 +11,7 @@ export class UsuarioService {
     async crear(request) {
         const usuarioExistente = await this.usuarioRepository.buscarPorNombreUsuario(request.nombreUsuario);
         if (usuarioExistente) {
-            throw new Error(`El nombre de usuario '${request.nombreUsuario}' ya está registrado.`);
+            throw new ConflictError(`El nombre de usuario '${request.nombreUsuario}' ya está registrado.`);
         }
 
         const contraseniaHasheada = await hashearContrasenia(request.contrasenia);
@@ -36,7 +36,7 @@ export class UsuarioService {
         const contraseniaValida = await verificarContrasenia(contraseniaPlana, usuario.contrasenia);
         
         if (!contraseniaValida) {
-            throw new Error("Credenciales inválidas");
+            throw new UnauthorizedError("Credenciales inválidas");
         }
 
         const payload = { id: usuario.id, rol: usuario.rol, perfilId: usuario.perfilId };
@@ -53,29 +53,38 @@ export class UsuarioService {
     }
 
     async renovarTokens(refreshTokenActual) {
-        if (!refreshTokenActual) {
-            throw new Error("Refresh token requerido");
-        }
-
-        verificarToken(refreshTokenActual, process.env.JWT_REFRESH_SECRET);
-
-        const usuario = await this.usuarioRepository.buscarPorRefreshToken(refreshTokenActual);
-        
-        if (!usuario) {
-            throw new Error("Refresh token revocado o no coincide");
-        }
-
-        const payload = { id: usuario.id, rol: usuario.rol, perfilId: usuario.perfilId };
-        const nuevoAccessToken = generarAccessToken(payload);
-        const nuevoRefreshToken = generarRefreshToken({ id: usuario.id });
-
-        usuario.asignarRefreshToken(nuevoRefreshToken);
-        
-        // CORRECCIÓN: Llamamos al nuevo método optimizado
-        await this.usuarioRepository.actualizarRefreshToken(usuario.id, usuario.refreshToken);
-
-        return { accessToken: nuevoAccessToken, refreshToken: nuevoRefreshToken };
+    if (!refreshTokenActual) {
+        throw new UnauthorizedError("Refresh token requerido");
     }
+
+    try {
+        verificarToken(refreshTokenActual, process.env.JWT_REFRESH_SECRET);
+    } catch (error) {
+        if (error.name === "TokenExpiredError") {
+            throw new UnauthorizedError("El refresh token expiró, volvé a iniciar sesión");
+        }
+        if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+            throw new UnauthorizedError("Refresh token inválido");
+        }
+        // Cualquier otro error (ej. JWT_REFRESH_SECRET sin configurar) se relanza para que errorHandler lo devuelva como 500
+        throw error;
+    }
+
+    const usuario = await this.usuarioRepository.buscarPorRefreshToken(refreshTokenActual);
+
+    if (!usuario) {
+        throw new UnauthorizedError("Refresh token revocado o no coincide");
+    }
+
+    const payload = { id: usuario.id, rol: usuario.rol, perfilId: usuario.perfilId };
+    const nuevoAccessToken = generarAccessToken(payload);
+    const nuevoRefreshToken = generarRefreshToken({ id: usuario.id });
+
+    usuario.asignarRefreshToken(nuevoRefreshToken);
+    await this.usuarioRepository.actualizarRefreshToken(usuario.id, usuario.refreshToken);
+
+    return { accessToken: nuevoAccessToken, refreshToken: nuevoRefreshToken };
+}
 
     async cerrarSesion(refreshToken) {
         const usuario = await this.usuarioRepository.buscarPorRefreshToken(refreshToken);
