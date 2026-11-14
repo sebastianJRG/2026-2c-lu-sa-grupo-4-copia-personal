@@ -50,6 +50,8 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -69,10 +71,18 @@ export function colectivoRoutes(colectivoController) {
     );
 
   router.route("/:id/postulaciones")
-    .get(autenticar, (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next)
+    )
 
   router.route("/baja-colaborador")
-    .patch(autenticar, (req, res, next) => colectivoController.desanotarColaborador(req, res, next))
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.desanotarColaborador(req, res, next)
+    )
 
   return router;
 }

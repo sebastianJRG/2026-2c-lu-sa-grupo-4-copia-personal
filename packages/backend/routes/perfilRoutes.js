@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -38,6 +40,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Perfil'
  *       400:
  *         description: Datos inválidos
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       409:
  *         description: El perfil ya existe
  *       500:
@@ -70,6 +74,8 @@ import { Router } from "express";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/ColaboradorCompatible'
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: No existe el perfil
  *         content:
@@ -128,6 +134,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Perfil'
  *       400:
  *         description: Datos inválidos, tipos incorrectos o payload vacío
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Perfil no encontrado
  *       500:
@@ -146,6 +154,8 @@ import { Router } from "express";
  *     responses:
  *       204:
  *         description: Perfil eliminado correctamente (sin contenido)
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Perfil no encontrado
  *       500:
@@ -156,19 +166,19 @@ export function perfilRoutes(perfilController) {
 
   router.route("/")
     .get((req, res, next) => perfilController.obtenerPerfiles(req, res, next))
-    .post((req, res, next) => perfilController.crearPerfil(req, res, next))
+    .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => perfilController.crearPerfil(req, res, next))
 
   router.route("/:id/colaboradores-compatibles")
-    .get((req, res, next) => perfilController.obtenerColaboradoresCompatibles(req, res, next))
+    .get(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => perfilController.obtenerColaboradoresCompatibles(req, res, next))
 
   router.route("/:id")
     .get((req, res, next) =>
         perfilController.obtenerPerfilPorId(req, res, next)
     )
-    .patch((req, res, next) =>
+    .patch(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
         perfilController.actualizarPerfil(req, res, next)
     )
-    .delete((req, res, next) =>
+    .delete(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
         perfilController.eliminarPerfil(req, res, next)
     );
 

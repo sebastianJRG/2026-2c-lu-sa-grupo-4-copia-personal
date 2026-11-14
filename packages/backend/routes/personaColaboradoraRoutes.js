@@ -50,6 +50,8 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -83,6 +85,8 @@ import { ROLES } from "../Models/rol.js";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/ProyectoCompatible'
+ *       403:
+ *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
  *       404:
  *         description: No existe la persona colaboradora
  *         content:
@@ -102,10 +106,18 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
     );
 
   router.route("/:id/proyectos-compatibles")
-    .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next)
+    )
 
   router.route("/baja-postulacion")
-    .patch(autenticar, (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next))
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next)
+    )
 
   return router;
 }

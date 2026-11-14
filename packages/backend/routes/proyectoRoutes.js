@@ -1,5 +1,7 @@
 
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -48,6 +50,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Proyecto'
  *       400:
  *         description: Datos inválidos
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Colectivo o perfil inexistente
  *       500:
@@ -121,6 +125,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Proyecto'
  *       400:
  *         description: Datos inválidos o proyecto cerrado
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Proyecto inexistente
  *       500:
@@ -143,6 +149,8 @@ import { Router } from "express";
  *     responses:
  *       200:
  *         description: Proyecto cerrado correctamente
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Proyecto inexistente
  *       500:
@@ -156,7 +164,7 @@ export function proyectoRoutes(proyectoController) {
       .get((req, res, next) =>
           proyectoController.obtenerProyectos(req, res, next)
       )
-      .post((req, res, next) =>
+      .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
           proyectoController.crearProyecto(req, res, next)
       );
 
@@ -164,18 +172,18 @@ export function proyectoRoutes(proyectoController) {
       .get((req, res, next) =>
           proyectoController.obtenerProyectoPorId(req, res, next)
       )
-      .patch((req, res, next) =>
+      .patch(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
           proyectoController.actualizarProyecto(req, res, next)
       );
 
   router.route("/:id/cierre")
-      .patch((req, res, next) =>
+      .patch(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
           proyectoController.cerrarProyecto(req, res, next)
       );
 
-  router.post("/:id/perfiles", proyectoController.agregarPerfil );
+  router.post("/:id/perfiles", autorizarRoles(ROLES.COLECTIVO), proyectoController.agregarPerfil);
 
-  router.patch("/:id/perfiles/:perfilId/limite", proyectoController.actualizarLimitePerfil);
+  router.patch("/:id/perfiles/:perfilId/limite", autorizarRoles(ROLES.COLECTIVO), proyectoController.actualizarLimitePerfil);
 
   return router;
 }
