@@ -12,6 +12,7 @@ import { BuscarColaboradorasPage } from "./features/busqueda/BuscarColaboradoras
 import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaboradoraPage";
 import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesPage";
 import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
+import { MensajesPage } from "./features/mensajes/MensajesPage";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
               <Route path="/colaboradora" element={<PerfilColaboradoraPage />} />
               <Route path="/mis-postulaciones" element={<MisPostulacionesPage />} />
               <Route path="/postulaciones" element={<PostulacionesRecibidasPage />} />
+              <Route path="/mensajes" element={<MensajesPage />} />
               <Route path="/mis-proyectos" element={<MisProyectosPage />} />
               <Route path="/proyecto/nuevo" element={<FormularioProyectoPage modo="crear" />}/>
               <Route path="/proyecto/editar" element={<FormularioProyectoPage modo="editar" />}/>

@@ -63,6 +63,10 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 .g4-lista-filas > li > .g4-row { border-bottom: 0; }
 .g4-lista-filas > li + li { border-top: 2px dashed var(--trazo); }
 .g4-lista-filas .g4-row-main { display: grid; gap: var(--space-1); }
+.g4-mensaje { align-items: start; grid-template-columns: auto 1fr; }
+.g4-mensaje .g4-row-main { display: grid; gap: var(--space-1); }
+.g4-mensaje .g4-row-title { font-size: inherit; line-height: inherit; }
+.g4-mensaje-texto { margin: var(--space-1) 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .g4-row-sin-avatar { grid-template-columns: 1fr auto; }
 @media (max-width: 560px) { .g4-row-sin-avatar { grid-template-columns: 1fr; } }
 .g4-confirmacion { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--surface-raised); }

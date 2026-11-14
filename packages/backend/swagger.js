@@ -484,8 +484,20 @@ const options = {
               },
             },
             perfil: {
-              allOf: [{ $ref: '#/components/schemas/PerfilResumen' }],
+              type: 'object',
               nullable: true,
+              properties: {
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                nombre: { type: 'string', example: 'Frontend' },
+                proyecto: {
+                  type: 'object',
+                  nullable: true,
+                  properties: {
+                    id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                    titulo: { type: 'string', example: 'Web del comedor' },
+                  },
+                },
+              },
             },
             mediosExternosUtilizados: {
               type: 'array',

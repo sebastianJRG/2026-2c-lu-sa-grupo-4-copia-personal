@@ -4,16 +4,24 @@ import { Router } from "express";
  * @swagger
  * /notificaciones:
  *   get:
- *     summary: Obtiene los mensajes internos recibidos por una persona colaboradora
- *     description: Devuelve las notificaciones ordenadas de la más nueva a la más vieja.
+ *     summary: Obtiene los mensajes internos recibidos por una persona o enviados por un colectivo
+ *     description: >
+ *       Indicá exactamente uno de los dos filtros: personaColaboradoraId (recibidas) o colectivoId (enviadas).
+ *       Devuelve las notificaciones ordenadas de la más nueva a la más vieja.
  *     tags: [Notificaciones]
  *     parameters:
  *       - in: query
  *         name: personaColaboradoraId
- *         required: true
+ *         required: false
  *         schema:
  *           type: string
- *         description: Id de la persona colaboradora destinataria
+ *         description: Id de la persona colaboradora destinataria (mensajes recibidos)
+ *       - in: query
+ *         name: colectivoId
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Id del colectivo remitente (mensajes enviados)
  *     responses:
  *       200:
  *         description: Listado de notificaciones
@@ -27,13 +35,13 @@ import { Router } from "express";
  *                   items:
  *                     $ref: '#/components/schemas/Notificacion'
  *       400:
- *         description: Falta personaColaboradoraId
+ *         description: Falta el filtro, o se indicaron los dos
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
- *         description: No existe la persona colaboradora
+ *         description: No existe la persona colaboradora o el colectivo
  *         content:
  *           application/json:
  *             schema:

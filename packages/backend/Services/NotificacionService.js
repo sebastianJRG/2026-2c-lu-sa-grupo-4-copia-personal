@@ -44,6 +44,12 @@ export class NotificacionService {
         return await this.notificacionRepository.buscarPorPersonaColaboradora(personaColaboradora.id);
     }
 
+    async obtenerEnviadas(colectivoId) {
+        const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
+        if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${colectivoId}`);
+        return await this.notificacionRepository.buscarPorColectivo(colectivo.id);
+    }
+
     async buscarPersonaColaboradora(personaColaboradoraId) {
         const personaColaboradora = await this.personaColaboradoraRepository.buscarPorId(personaColaboradoraId);
         if (!personaColaboradora) throw new NotFoundError(`no existe la persona colaboradora con id ${personaColaboradoraId}`);

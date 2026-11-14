@@ -44,6 +44,18 @@ describe("perfilService", () => {
   });
 });
 
+describe("notificacionService.listar", () => {
+  test("una persona pide sus mensajes recibidos", async () => {
+    await notificacionService.listar({ personaColaboradoraId: "p1" });
+    expect(apiCliente.get).toHaveBeenCalledWith("/notificaciones", { params: { personaColaboradoraId: "p1" } });
+  });
+
+  test("un colectivo pide sus mensajes enviados", async () => {
+    await notificacionService.listar({ colectivoId: "c1" });
+    expect(apiCliente.get).toHaveBeenCalledWith("/notificaciones", { params: { colectivoId: "c1" } });
+  });
+});
+
 describe("notificacionService", () => {
   test("envía solo los campos que acepta el back", async () => {
     await notificacionService.enviar({ personaColaboradoraId: "p1", colectivoId: "c1", perfilId: "perf1", contenido: "Hola", extra: 1 });
