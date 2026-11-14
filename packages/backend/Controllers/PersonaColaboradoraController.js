@@ -21,6 +21,10 @@ function aRespuestaPublica(persona) {
     };
 }
 
+function aHabilidadResumen(habilidad) {
+    return { id: habilidad.id, titulo: habilidad.titulo, codigo: habilidad.codigo };
+}
+
 export class PersonaColaboradoraController {
 
     constructor(personaColaboradoraService) {
@@ -78,7 +82,15 @@ export class PersonaColaboradoraController {
                 titulo: proyecto.titulo,
                 descripcion: proyecto.descripcion,
                 estado: proyecto.estado,
-                colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta ?? null,
+                colectivo: {
+                    id: proyecto.colectivo.id,
+                    nombre: proyecto.colectivo.nombre,
+                    ciudad: proyecto.colectivo.ciudad ?? null,
+                    provincia: proyecto.colectivo.provincia?.nombre ?? null,
+                    pais: proyecto.colectivo.pais?.nombre ?? null,
+                },
                 perfilesCompatibles: perfilesCompatibles.map((perfil) => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
@@ -86,6 +98,8 @@ export class PersonaColaboradoraController {
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    habilidadesRequeridas: (perfil.habilidadesRequeridas ?? []).map(aHabilidadResumen),
+                    habilidadesOpcionales: (perfil.habilidadesOpcionales ?? []).map(aHabilidadResumen),
                 })),
             }));
 

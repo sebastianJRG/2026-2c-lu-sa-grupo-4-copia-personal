@@ -443,6 +443,8 @@ const options = {
               },
               example: ['GRATUITA'],
             },
+            habilidadesRequeridas: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
+            habilidadesOpcionales: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
           },
         },
         ProyectoCompatible: {
@@ -452,7 +454,18 @@ const options = {
             titulo: { type: 'string', example: 'Sitio web institucional' },
             descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
             estado: { type: 'string', enum: ['PUBLICADO', 'CERRADO'], example: 'PUBLICADO' },
-            colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
+            busquedaAbierta: { type: 'boolean', example: true },
+            busquedaAbiertaHasta: { type: 'string', format: 'date-time', nullable: true },
+            colectivo: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                nombre: { type: 'string', example: 'ONG Ejemplo' },
+                ciudad: { type: 'string', nullable: true, example: 'Parque Patricios' },
+                provincia: { type: 'string', nullable: true, example: 'CIUDAD AUTÓNOMA DE BUENOS AIRES' },
+                pais: { type: 'string', nullable: true, example: 'ARGENTINA' },
+              },
+            },
             perfilesCompatibles: {
               type: 'array',
               items: { $ref: '#/components/schemas/PerfilCompatible' },

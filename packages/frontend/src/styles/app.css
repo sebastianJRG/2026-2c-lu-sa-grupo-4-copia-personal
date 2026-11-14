@@ -52,6 +52,25 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 .g4-lista-item { display: grid; grid-template-columns: 160px 1fr auto; gap: var(--space-3); align-items: end; }
 @media (max-width: 560px) { .g4-lista-item { grid-template-columns: 1fr; } }
 
+.g4-filtros { display: grid; gap: var(--space-2); }
+
+.g4-seccion { display: grid; gap: var(--space-3); }
+.g4-seccion + .g4-seccion { padding-top: var(--space-5); border-top: 2px dashed var(--trazo); }
+.g4-seccion-titulo { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 32px; line-height: 30px; text-transform: uppercase; }
+.g4-lista-simple { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+
+.g4-lista-filas { list-style: none; margin: 0; padding: 0; }
+.g4-lista-filas > li > .g4-row { border-bottom: 0; }
+.g4-lista-filas > li + li { border-top: 2px dashed var(--trazo); }
+.g4-lista-filas .g4-row-main { display: grid; gap: var(--space-1); }
+.g4-row-sin-avatar { grid-template-columns: 1fr auto; }
+@media (max-width: 560px) { .g4-row-sin-avatar { grid-template-columns: 1fr; } }
+.g4-confirmacion { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--surface-raised); }
+.g4-row-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) var(--space-3); background: var(--surface-raised); }
+.g4-grupo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.g4-filtros-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 760px) { .g4-filtros-fila { grid-template-columns: 1fr; } }
+.g4-contacto { max-width: none; padding: var(--space-4); background: var(--surface-raised); border-top: 2px dashed var(--trazo); }
 .g4-habilidades { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .g4-habilidad-opcion { font: inherit; padding: 0; border: 0; background: none; cursor: pointer; }
 .g4-habilidad-opcion .g4-chip { min-height: 36px; padding: 0 var(--space-3); }

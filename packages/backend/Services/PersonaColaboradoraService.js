@@ -82,7 +82,7 @@ export class PersonaColaboradoraService {
         const persona = await this.personaColaboradoraRepository.buscarPorId(personaColaboradoraId);
         if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${personaColaboradoraId}`);
 
-        const proyectos = await this.proyectoRepository.obtenerTodos();
+        const proyectos = await this.proyectoRepository.obtenerTodosConUbicacion();
         return proyectos
             .filter((proyecto) => proyecto.esCompatibleCon(persona))
             .map((proyecto) => ({ proyecto, perfilesCompatibles: proyecto.perfilesCompatiblesCon(persona) }));

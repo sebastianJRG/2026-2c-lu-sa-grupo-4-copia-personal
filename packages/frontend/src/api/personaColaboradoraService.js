@@ -3,6 +3,12 @@ import { personaMock } from "./mocks/authMock";
 
 const real = {
   actualizar: (id, cambios) => obtenerDatos(apiCliente.patch(`/persona-colaboradora/${id}`, cambios)),
+  obtener: (id) => obtenerDatos(apiCliente.get(`/persona-colaboradora/${encodeURIComponent(id)}`)),
+  obtenerContacto: (id, colectivoId) =>
+    obtenerDatos(apiCliente.get(`/persona-colaboradora/${encodeURIComponent(id)}/contacto`, { params: { colectivoId } })),
+  proyectosCompatibles: (id) =>
+    obtenerDatos(apiCliente.get(`/persona-colaboradora/${encodeURIComponent(id)}/proyectos-compatibles`)),
 };
 
-export const personaColaboradoraService = usarMocks ? personaMock : real;
+// El mock solo reemplaza lo que simula (la edición del perfil); el resto va al back real.
+export const personaColaboradoraService = usarMocks ? { ...real, ...personaMock } : real;

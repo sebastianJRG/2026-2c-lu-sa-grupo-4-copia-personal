@@ -28,7 +28,7 @@ describe("PersonaColaboradoraService", () => {
         };
 
         proyectoRepository = {
-            obtenerTodos: jest.fn()
+            obtenerTodosConUbicacion: jest.fn()
         };
 
         colectivoRepository = {
@@ -242,7 +242,7 @@ describe("PersonaColaboradoraService", () => {
 
             await expect(service.obtenerProyectosCompatibles("noexiste"))
                 .rejects.toThrow(NotFoundError);
-            expect(proyectoRepository.obtenerTodos).not.toHaveBeenCalled();
+            expect(proyectoRepository.obtenerTodosConUbicacion).not.toHaveBeenCalled();
         });
 
         test("devuelve los proyectos abiertos con al menos un perfil compatible y cuales perfiles lo son", async () => {
@@ -253,7 +253,7 @@ describe("PersonaColaboradoraService", () => {
             cerrado.cerrar();
 
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
-            proyectoRepository.obtenerTodos.mockResolvedValue([compatible, incompatible, cerrado]);
+            proyectoRepository.obtenerTodosConUbicacion.mockResolvedValue([compatible, incompatible, cerrado]);
 
             const resultado = await service.obtenerProyectosCompatibles("pc1");
 

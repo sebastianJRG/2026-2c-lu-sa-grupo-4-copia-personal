@@ -3,6 +3,11 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { Layout } from "./components/Layout";
 import { NotFoundPage } from "./features/NotFoundPage";
+import { BuscarProyectosPage } from "./features/busqueda/BuscarProyectosPage";
+import { BuscarColaboradorasPage } from "./features/busqueda/BuscarColaboradorasPage";
+import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaboradoraPage";
+import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesPage";
+import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
 
 function App() {
   return (
@@ -11,6 +16,11 @@ function App() {
         <ToastProvider>
           <Routes>
             <Route element={<Layout />}>
+              <Route path="/buscar-proyectos" element={<BuscarProyectosPage />} />
+              <Route path="/buscar-colaboradoras" element={<BuscarColaboradorasPage />} />
+              <Route path="/colaboradora" element={<PerfilColaboradoraPage />} />
+              <Route path="/mis-postulaciones" element={<MisPostulacionesPage />} />
+              <Route path="/postulaciones" element={<PostulacionesRecibidasPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
