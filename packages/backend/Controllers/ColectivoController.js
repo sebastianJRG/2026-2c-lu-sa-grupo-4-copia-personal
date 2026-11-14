@@ -1,6 +1,8 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
 import { ActualizarColectivoRequest } from "../Dto/actualizarColectivoRequest.js";
 import { aColectivoResponse } from "../Dto/colectivoResponse.js";
+import { BajaColaboradorRequest } from "../Dto/bajaColaboradorRequest.js";
+import { AppError } from "../errors/AppError.js";
 
 export class ColectivoController {
 
@@ -46,6 +48,17 @@ export class ColectivoController {
             res.status(200).json({
                 data: await this.colectivoService.obtenerPostulaciones(req.params.id)
             })
+        } catch(error) {
+            return next(error);
+        }
+    }
+
+    desanotarColaborador = async (req, res, next) => {
+        try {
+            const bajaColaboradorRequest = new BajaColaboradorRequest(req.body ?? {});
+            const resultado = await this.colectivoService.desanotarColaborador(bajaColaboradorRequest);
+
+            res.status(200).json({resultado})
         } catch(error) {
             return next(error);
         }

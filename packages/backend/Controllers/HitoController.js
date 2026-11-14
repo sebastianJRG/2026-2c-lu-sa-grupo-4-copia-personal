@@ -31,7 +31,9 @@ export class HitoController {
 
     obtenerHitos = async (req, res, next) => {
         try {
-            const hitos = await this.hitoService.obtenerHitos();
+            const hitos = await this.hitoService.obtenerHitos(
+                req.query.proyectoId
+            );
 
             const data = hitos.map((hito) => ({
                 id: hito.id,

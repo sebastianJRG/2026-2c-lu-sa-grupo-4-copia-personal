@@ -6,6 +6,7 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todas las habilidades
  *     tags: [Habilidades]
+ *     security: []
  *     responses:
  *       200:
  *         description: Listado de habilidades
@@ -27,6 +28,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea una nueva habilidad
  *     tags: [Habilidades]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:

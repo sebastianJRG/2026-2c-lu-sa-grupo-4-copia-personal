@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { autenticar } from "../middlewares/autenticar.js";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -91,6 +94,8 @@ import { Router } from "express";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -124,6 +129,8 @@ import { Router } from "express";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/ProyectoCompatible'
+ *       403:
+ *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
  *       404:
  *         description: No existe la persona colaboradora
  *         content:
@@ -135,14 +142,33 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
-    .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
+    .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
+    .post(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next)
+    );
 
   router.route("/:id")
-    .patch((req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next))
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next)
+    )
 
   router.route("/:id/proyectos-compatibles")
-    .get((req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next)
+    )
+
+  router.route("/baja-postulacion")
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next)
+    )
 
   return router;
 }

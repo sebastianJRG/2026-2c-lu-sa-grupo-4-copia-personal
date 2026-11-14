@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -6,6 +8,13 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todos los hitos
  *     tags: [Hitos]
+ *     parameters:
+ *       - in: query
+ *         name: proyectoId
+ *         required: false
+ *         description: Filtra los hitos pertenecientes a un proyecto
+ *         schema:
+ *           type: string
  *     responses:
  *       200:
  *         description: Listado de hitos
@@ -39,6 +48,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Hito'
  *       400:
  *         description: Datos inválidos
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Proyecto inexistente
  *       500:
@@ -91,6 +102,8 @@ import { Router } from "express";
  *               $ref: '#/components/schemas/Hito'
  *       400:
  *         description: Datos inválidos
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Hito inexistente
  *
@@ -106,6 +119,8 @@ import { Router } from "express";
  *     responses:
  *       204:
  *         description: Hito eliminado correctamente
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       404:
  *         description: Hito inexistente
  */
@@ -117,7 +132,7 @@ export function hitoRoutes(hitoController) {
         .get((req, res, next) =>
             hitoController.obtenerHitos(req, res, next)
         )
-        .post((req, res, next) =>
+        .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
             hitoController.crearHito(req, res, next)
         );
 
@@ -125,10 +140,10 @@ export function hitoRoutes(hitoController) {
         .get((req, res, next) =>
             hitoController.obtenerHitoPorId(req, res, next)
         )
-        .patch((req, res, next) =>
+        .patch(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
             hitoController.actualizarHito(req, res, next)
         )
-        .delete((req, res, next) =>
+        .delete(autorizarRoles(ROLES.COLECTIVO), (req, res, next) =>
             hitoController.eliminarHito(req, res, next)
         );
 

@@ -12,6 +12,10 @@ import { ColaboradoraRegistroPage } from "./features/colaboradora/ColaboradoraRe
 import { ColaboradoraEdicionPage } from "./features/colaboradora/ColaboradoraEdicionPage";
 import { NotFoundPage } from "./features/NotFoundPage";
 import { ROLES } from "./utils/formato";
+import { AvanceProyectoPage } from "./features/AvanceProyectoPage";
+import { DetalleProyectoPage } from "./features/DetalleProyectoPage";
+import { MisProyectosPage } from "./features/MisProyectosPage";
+import { FormularioProyectoPage } from "./features/FormularioProyectoPage";
 
 function App() {
   return (
@@ -41,6 +45,11 @@ function App() {
                   </RutaPrivada>
                 }
               />
+              <Route path="/mis-proyectos" element={<MisProyectosPage />} />
+              <Route path="/proyecto/nuevo" element={<FormularioProyectoPage modo="crear" />}/>
+              <Route path="/proyecto/editar" element={<FormularioProyectoPage modo="editar" />}/>
+              <Route path="/proyecto" element={<DetalleProyectoPage />} />
+              <Route path="/proyecto/avance" element={<AvanceProyectoPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

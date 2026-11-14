@@ -6,6 +6,7 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todos los países
  *     tags: [Paises]
+ *     security: []
  *     responses:
  *       200:
  *         description: Listado de países
@@ -23,6 +24,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea un nuevo país
  *     tags: [Paises]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:

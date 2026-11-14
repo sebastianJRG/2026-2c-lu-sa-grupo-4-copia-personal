@@ -17,6 +17,22 @@ const proyectoSchema = z
         ),
         busquedaAbierta: campoBooleanoRequerido("busquedaAbierta"),
         busquedaAbiertaHasta: z.iso.date().optional(),
+        urlRepositorio: z
+            .url("Ingresá una URL válida para el repositorio")
+            .refine(
+                (url) => url.startsWith("https://"),
+                "El repositorio debe utilizar HTTPS"
+            )
+            .nullable()
+            .optional(),
+        urlProduccion: z
+            .url("Ingresá una URL válida para el sistema publicado")
+            .refine(
+                (url) => url.startsWith("https://"),
+                "El sistema publicado debe utilizar HTTPS"
+            )
+            .nullable()
+            .optional(),
     })
     .strict();
 

@@ -1,6 +1,8 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
 import { ActualizarPersonaColaboradoraRequest } from "../Dto/actualizarPersonaColaboradoraRequest.js";
 import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/personaColaboradoraResponse.js";
+import { AppError } from "../errors/AppError.js";
+import { BajaPostulacionRequest } from "../Dto/bajaPostulacionRequest.js";
 
 export class PersonaColaboradoraController {
 
@@ -68,6 +70,17 @@ export class PersonaColaboradoraController {
             return res.status(200).json({ data });
         } catch (error) {
             return next(error)
+        }
+    }
+
+    desanotarPostulacion = async (req, res, next) => {
+        try {
+            const bajaPostulacionRequest = new BajaPostulacionRequest(req.body ?? {})
+            const resultado = await this.personaColaboradoraService.desanotarPostulacion(bajaPostulacionRequest);
+
+            res.status(200).json({resultado});
+        } catch (error) {
+            return next(error);
         }
     }
 }

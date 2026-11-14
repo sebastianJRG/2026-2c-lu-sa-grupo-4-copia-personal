@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { autenticar } from "../middlewares/autenticar.js";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -97,6 +100,8 @@ import { Router } from "express";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -108,14 +113,33 @@ export function colectivoRoutes(colectivoController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => colectivoController.obtenerColectivos(req, res, next))
-    .post((req, res, next) => colectivoController.crearColectivo(req, res, next))
+    .get(autenticar, (req, res, next) => colectivoController.obtenerColectivos(req, res, next))
+    .post(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.crearColectivo(req, res, next)
+    );
 
   router.route("/:id")
-    .patch((req, res, next) => colectivoController.actualizarColectivo(req, res, next))
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.actualizarColectivo(req, res, next)
+    )
 
   router.route("/:id/postulaciones")
-    .get((req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next)
+    )
+
+  router.route("/baja-colaborador")
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.desanotarColaborador(req, res, next)
+    )
 
   return router;
 }
