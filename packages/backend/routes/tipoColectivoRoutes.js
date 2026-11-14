@@ -6,6 +6,7 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todos los tipos de colectivo
  *     tags: [TiposColectivo]
+ *     security: []
  *     responses:
  *       200:
  *         description: Listado de tipos de colectivo
@@ -23,6 +24,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea un nuevo tipo de colectivo
  *     tags: [TiposColectivo]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:

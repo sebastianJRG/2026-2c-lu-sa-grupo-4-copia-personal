@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -73,10 +75,10 @@ export function postulacionRoutes(postulacionController) {
 
   router.route("/")
     .get((req, res, next) => postulacionController.obtenerPostulaciones(req, res, next))
-    .post((req, res, next) => postulacionController.crearPostulacion(req, res, next))
+    .post(autorizarRoles(ROLES.PERSONA_COLABORADORA), (req, res, next) => postulacionController.crearPostulacion(req, res, next))
 
   router.route("/:id/estado")
-    .patch((req, res, next) => postulacionController.actualizarEstadoPostulacion(req, res, next))
+    .patch(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => postulacionController.actualizarEstadoPostulacion(req, res, next))
 
   return router;
 }

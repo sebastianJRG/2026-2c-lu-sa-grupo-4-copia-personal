@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -25,6 +27,8 @@ import { Router } from "express";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -58,7 +62,7 @@ export function colaboracionRoutes(colaboracionController) {
 
   router.route("/")
     .get((req, res, next) => colaboracionController.obtenerColaboraciones(req, res, next))
-    .post((req, res, next) => colaboracionController.crearColaboracion(req, res, next))
+    .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => colaboracionController.crearColaboracion(req, res, next))
 
   return router;
 }
