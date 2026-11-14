@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { autorizarPropioPerfil } from "../middlewares/autorizarPropioPerfil.js";
 import { ROLES } from "../Models/rol.js";
 
 /**
@@ -95,7 +96,7 @@ import { ROLES } from "../Models/rol.js";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: El usuario no tiene rol PERSONA_COLABORADORA, o intenta modificar el perfil de otra persona
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -153,6 +154,7 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
     .patch(
       autenticar,
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      autorizarPropioPerfil,
       (req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next)
     )
 

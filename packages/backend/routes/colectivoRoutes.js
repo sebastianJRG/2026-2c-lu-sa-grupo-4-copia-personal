@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { autorizarPropioPerfil } from "../middlewares/autorizarPropioPerfil.js";
 import { ROLES } from "../Models/rol.js";
 
 /**
@@ -101,7 +102,7 @@ import { ROLES } from "../Models/rol.js";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
+ *         description: El usuario no tiene rol COLECTIVO, o intenta modificar el perfil de otro colectivo
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -124,6 +125,7 @@ export function colectivoRoutes(colectivoController) {
     .patch(
       autenticar,
       autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropioPerfil,
       (req, res, next) => colectivoController.actualizarColectivo(req, res, next)
     )
 
