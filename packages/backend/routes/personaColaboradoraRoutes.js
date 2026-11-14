@@ -96,5 +96,8 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
   router.route("/:id/proyectos-compatibles")
     .get((req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
 
+  router.route("/baja-postulacion")
+    .patch((req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next))
+
   return router;
 }
