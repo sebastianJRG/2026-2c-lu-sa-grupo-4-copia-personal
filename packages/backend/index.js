@@ -49,6 +49,7 @@ import { UsuarioController } from "./Controllers/UsuarioController.js"; // <-- A
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 import { errorLogger } from "./middlewares/errorLogger.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import { autenticar } from "./middlewares/autenticar.js";
 
 import { personaColaboradoraRoutes } from "./routes/personaColaboradoraRoutes.js";
 import { notificacionRoutes } from "./routes/notificacionRoutes.js";
@@ -85,6 +86,7 @@ app.get("/hello", (req, res) => {
  *   get:
  *     summary: Verifica que el backend este operativo
  *     tags: [Sistema]
+ *     security: []
  *     responses:
  *       200:
  *         description: El backend responde correctamente
@@ -134,21 +136,24 @@ const paisService = new PaisService(paisRepository);
 const provinciaService = new ProvinciaService(provinciaRepository);
 const tipoColectivoService = new TipoColectivoService(tipoColectivoRepository);
 const colectivoService = new ColectivoService(
-    colectivoRepository,
-    paisService,
-    provinciaService,
-    tipoColectivoService,
-    postulacionRepository,
+  colectivoRepository,
+  paisService,
+  provinciaService,
+  tipoColectivoService,
+  postulacionRepository,
+  personaColaboradoraRepository,
 );
 const proyectoService = new ProyectoService(
   proyectoRepository,
   colectivoRepository,
   perfilRepository,
+  postulacionRepository,
 );
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,
   habilidadRepository,
   proyectoRepository,
+  postulacionRepository,
 );
 const colaboracionService = new ColaboracionService(
   proyectoRepository,
@@ -195,28 +200,45 @@ const hitoController = new HitoController(hitoService);
 const postulacionController = new PostulacionController(postulacionService);
 const usuarioController = new UsuarioController(usuarioService); // <-- Instanciado
 
+// Rutas publicas: catalogos y autenticacion.
 app.use("/habilidad", habilidadRoutes(habilidadController));
 app.use("/pais", paisRoutes(paisController));
 app.use("/provincia", provinciaRoutes(provinciaController));
 app.use("/tipo-colectivo", tipoColectivoRoutes(tipoColectivoController));
+app.use("/usuario", usuarioRoutes(usuarioController));
+
+// Estos dos aplican autenticar adentro de su router: el alta (POST /) queda publica
+// porque es el registro, y de ahi sale el perfilId que exige POST /usuario.
+// El resto de sus endpoints si requiere token.
 app.use("/colectivo", colectivoRoutes(colectivoController));
-app.use("/proyecto", proyectoRoutes(proyectoController));
 app.use(
   "/persona-colaboradora",
   personaColaboradoraRoutes(personaColaboradoraController),
 );
-app.use("/colaboracion", colaboracionRoutes(colaboracionController));
-app.use("/perfil", perfilRoutes(perfilController));
-app.use("/notificaciones", notificacionRoutes(notificacionController));
-app.use("/hito", hitoRoutes(hitoController));
-app.use("/postulacion", postulacionRoutes(postulacionController));
-app.use("/usuario", usuarioRoutes(usuarioController)); // <-- Ruta expuesta
+
+// Rutas protegidas: requieren Authorization: Bearer <accessToken>.
+app.use("/proyecto", autenticar, proyectoRoutes(proyectoController));
+app.use("/colaboracion", autenticar, colaboracionRoutes(colaboracionController));
+app.use("/perfil", autenticar, perfilRoutes(perfilController));
+app.use("/notificaciones", autenticar, notificacionRoutes(notificacionController));
+app.use("/hito", autenticar, hitoRoutes(hitoController));
+app.use("/postulacion", autenticar, postulacionRoutes(postulacionController));
 
 app.use(notFoundHandler)
 app.use(errorLogger)
 app.use(errorHandler)
 
+const VARIABLES_REQUERIDAS = ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
+
 async function iniciar() {
+  const faltantes = VARIABLES_REQUERIDAS.filter((clave) => !process.env[clave]);
+
+  if (faltantes.length > 0) {
+    throw new Error(
+      `Faltan variables de entorno obligatorias: ${faltantes.join(", ")}`,
+    );
+  }
+
   await conectarDB();
 
   await paisRepository.sembrar();
