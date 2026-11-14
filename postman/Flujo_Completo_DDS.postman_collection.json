@@ -401,6 +401,25 @@
                             "type": "noauth"
                         }
                     }
+                },
+                {
+                    "name": "10.1 Obtener Perfil Usuario Autenticado",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/perfil",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "perfil"
+                            ]
+                        }
+                    }
                 }
             ]
         },

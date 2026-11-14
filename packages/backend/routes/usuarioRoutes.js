@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { autenticar } from "../middlewares/autenticar.js";
 
 /**
  * @swagger
@@ -91,21 +92,42 @@ import { Router } from "express";
  *         description: Sesión cerrada correctamente
  *       500:
  *         description: Error interno del servidor
+ * /usuario/perfil:
+ *   get:
+ *     summary: Obtiene los datos del usuario autenticado y su perfil asociado
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Datos del usuario autenticado
+ *       401:
+ *         description: Token no proporcionado, inválido o expirado
+ *       403:
+ *         description: El rol del usuario no tiene permisos para acceder
+ *       404:
+ *         description: Usuario no encontrado
  */
 export function usuarioRoutes(usuarioController) {
     const router = Router();
 
+    // Públicas: alta de credenciales y autenticación inicial
     router.route("/")
         .post((req, res, next) => usuarioController.crearUsuario(req, res, next));
 
     router.route("/login")
         .post((req, res, next) => usuarioController.login(req, res, next));
 
+    // Sin middleware autenticar: dependen de x-refresh-token
     router.route("/refresh")
         .post((req, res, next) => usuarioController.renovarToken(req, res, next));
 
     router.route("/logout")
         .post((req, res, next) => usuarioController.cerrarSesion(req, res, next));
+
+    // Protegida: requiere Bearer token válido
+    router.route("/perfil")
+        .get(autenticar, (req, res, next) => usuarioController.obtenerPerfil(req, res, next));
 
     return router;
 }

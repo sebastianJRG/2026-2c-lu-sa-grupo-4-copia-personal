@@ -1,6 +1,7 @@
 import { Usuario } from "../Models/usuario.js";
 import { hashearContrasenia, verificarContrasenia } from "../utils/hashing.js";
 import { generarAccessToken, generarRefreshToken, verificarToken } from "../utils/jwt.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 export class UsuarioService {
     constructor(usuarioRepository) {
@@ -85,5 +86,15 @@ export class UsuarioService {
             await this.usuarioRepository.actualizarRefreshToken(usuario.id, usuario.refreshToken);
         }
         return true;
+    }
+    
+    async obtenerPerfil(usuarioId) {
+        const usuario = await this.usuarioRepository.buscarPorId(usuarioId);
+        
+        if (!usuario || !usuario.activo) {
+            throw new NotFoundError("Usuario no encontrado o inactivo");
+        }
+
+        return usuario;
     }
 }

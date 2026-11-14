@@ -85,4 +85,21 @@ export class UsuarioController {
             return next(error);
         }
     }
+
+    obtenerPerfil = async (req, res, next) => {
+        try {
+            const usuario = await this.usuarioService.obtenerPerfil(req.usuario.id);
+
+            return res.status(200).json({
+                id: usuario.id,
+                nombreUsuario: usuario.nombreUsuario,
+                rol: usuario.rol,
+                activo: usuario.activo,
+                // Al estar populado por el repositorio, perfilId contiene el objeto Colectivo o PersonaColaboradora
+                perfil: usuario.perfilId 
+            });
+        } catch (error) {
+            return next(error);
+        }
+    }
 }
