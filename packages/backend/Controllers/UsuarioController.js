@@ -1,3 +1,4 @@
+import { AsignarPerfilUsuarioRequest } from "../Dto/asignarPerfilUsuarioRequest.js";
 import { CrearUsuarioRequest } from "../Dto/crearUsuario.js";
 import { LoginRequest } from "../Dto/loginRequest.js";
 
@@ -97,6 +98,30 @@ export class UsuarioController {
                 activo: usuario.activo,
                 // Al estar populado por el repositorio, perfilId contiene el objeto Colectivo o PersonaColaboradora
                 perfil: usuario.perfilId 
+            });
+        } catch (error) {
+            return next(error);
+        }
+    }
+
+    asignarPerfil = async (req, res, next) => {
+        try {
+            const request = new AsignarPerfilUsuarioRequest(req.body ?? {});
+
+            const { usuario, accessToken, refreshToken } = await this.usuarioService.asignarPerfil(
+                req.usuario.id,
+                request.perfilId
+            );
+
+            return res.status(200).json({
+                accessToken,
+                refreshToken,
+                usuario: {
+                    id: usuario.id,
+                    nombreUsuario: usuario.nombreUsuario,
+                    rol: usuario.rol,
+                    perfilId: usuario.perfilId
+                }
             });
         } catch (error) {
             return next(error);

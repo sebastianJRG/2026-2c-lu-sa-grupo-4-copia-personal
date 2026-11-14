@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -93,9 +95,11 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
 
   router.route("/")
     .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
-    // El alta es publica: es el registro de la persona colaboradora, y de aca sale el
-    // perfilId que despues exige POST /usuario para crear sus credenciales.
-    .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
+    .post(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next)
+    );
 
   router.route("/:id/proyectos-compatibles")
     .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))

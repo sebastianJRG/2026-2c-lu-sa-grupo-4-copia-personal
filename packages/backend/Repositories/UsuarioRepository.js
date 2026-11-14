@@ -28,4 +28,11 @@ export class UsuarioRepository extends MongoRepositorio {
             { $set: { refreshToken: refreshToken } }
         );
     }
+
+    async actualizarPerfilId(usuarioId, perfilId) {
+        await this.modelo.updateOne(
+            { _id: usuarioId },
+            { $set: { perfilId: perfilId } }
+        );
+    }
 }

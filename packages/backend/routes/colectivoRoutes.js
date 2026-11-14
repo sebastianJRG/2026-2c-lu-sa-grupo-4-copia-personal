@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
+import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { ROLES } from "../Models/rol.js";
 
 /**
  * @swagger
@@ -60,9 +62,11 @@ export function colectivoRoutes(colectivoController) {
 
   router.route("/")
     .get(autenticar, (req, res, next) => colectivoController.obtenerColectivos(req, res, next))
-    // El alta es publica: es el registro del colectivo, y de aca sale el perfilId
-    // que despues exige POST /usuario para crear sus credenciales.
-    .post((req, res, next) => colectivoController.crearColectivo(req, res, next))
+    .post(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.crearColectivo(req, res, next)
+    );
 
   router.route("/:id/postulaciones")
     .get(autenticar, (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))

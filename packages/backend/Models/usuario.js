@@ -1,5 +1,5 @@
 export class Usuario {
-    constructor(nombreUsuario, contraseniaHasheada, rol, perfilId) {
+    constructor(nombreUsuario, contraseniaHasheada, rol, perfilId = null) {
         this.id = null;
         this.nombreUsuario = nombreUsuario;
         this.contrasenia = contraseniaHasheada; 
@@ -38,6 +38,17 @@ export class Usuario {
 
     revocarRefreshToken() {
         this.refreshToken = null;
+        return this;
+    }
+
+    asignarPerfil(perfilId) {
+        if (this.perfilId) {
+            throw new Error("El usuario ya tiene un perfil asociado");
+        }
+        if (!perfilId) {
+            throw new Error("El ID de perfil es obligatorio");
+        }
+        this.perfilId = perfilId;
         return this;
     }
 }

@@ -2,10 +2,13 @@ import { Usuario } from "../Models/usuario.js";
 import { hashearContrasenia, verificarContrasenia } from "../utils/hashing.js";
 import { generarAccessToken, generarRefreshToken, verificarToken } from "../utils/jwt.js";
 import { ConflictError, NotFoundError, UnauthorizedError } from "../errors/AppError.js";
+import { ROLES } from "../Models/rol.js";
 
 export class UsuarioService {
-    constructor(usuarioRepository) {
+    constructor(usuarioRepository, colectivoRepository, personaColaboradoraRepository) {
         this.usuarioRepository = usuarioRepository;
+        this.colectivoRepository = colectivoRepository;
+        this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
     async crear(request) {
@@ -20,7 +23,7 @@ export class UsuarioService {
             request.nombreUsuario,
             contraseniaHasheada,
             request.rol,
-            request.perfilId
+            null
         );
 
         return await this.usuarioRepository.crear(usuario);
@@ -105,5 +108,38 @@ export class UsuarioService {
         }
 
         return usuario;
+    }
+
+    async asignarPerfil(usuarioId, perfilId) {
+        const usuario = await this.usuarioRepository.buscarPorId(usuarioId);
+        if (!usuario || !usuario.activo) {
+            throw new NotFoundError("Usuario no encontrado o inactivo");
+        }
+
+        if (usuario.perfilId) {
+            throw new ConflictError("El usuario ya tiene un perfil asociado");
+        }
+
+        // Validación de integridad referencial según el rol del usuario
+        const perfilExistente = usuario.rol === ROLES.COLECTIVO
+            ? await this.colectivoRepository.buscarPorId(perfilId)
+            : await this.personaColaboradoraRepository.buscarPorId(perfilId);
+
+        if (!perfilExistente) {
+            throw new NotFoundError(`No existe el perfil de tipo ${usuario.rol} con el ID proporcionado`);
+        }
+
+        usuario.asignarPerfil(perfilId);
+        await this.usuarioRepository.actualizarPerfilId(usuario.id, perfilId);
+
+        // Rotación obligatoria de tokens para reflejar el nuevo perfilId en el JWT
+        const payload = { id: usuario.id, rol: usuario.rol, perfilId: usuario.perfilId };
+        const accessToken = generarAccessToken(payload);
+        const refreshToken = generarRefreshToken({ id: usuario.id });
+
+        usuario.asignarRefreshToken(refreshToken);
+        await this.usuarioRepository.actualizarRefreshToken(usuario.id, usuario.refreshToken);
+
+        return { usuario, accessToken, refreshToken };
     }
 }

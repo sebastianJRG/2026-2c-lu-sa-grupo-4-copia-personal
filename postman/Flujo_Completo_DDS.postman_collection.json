@@ -7,17 +7,6 @@
     "item": [
         {
             "name": "1. Crear Habilidad 1",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"habilidad1Id\", jsonData.id);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
             "request": {
                 "method": "POST",
                 "header": [
@@ -44,21 +33,22 @@
                 "auth": {
                     "type": "noauth"
                 }
-            }
-        },
-        {
-            "name": "2. Crear Habilidad 2",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"habilidad2Id\", jsonData.id);"
+                            "pm.collectionVariables.set(\"habilidad1Id\", jsonData.id);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
+            ]
+        },
+        {
+            "name": "2. Crear Habilidad 2",
             "request": {
                 "method": "POST",
                 "header": [
@@ -85,21 +75,22 @@
                 "auth": {
                     "type": "noauth"
                 }
-            }
-        },
-        {
-            "name": "2.1 Crear Habilidad 3",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"habilidad3Id\", jsonData.id);"
+                            "pm.collectionVariables.set(\"habilidad2Id\", jsonData.id);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
+            ]
+        },
+        {
+            "name": "2.1 Crear Habilidad 3",
             "request": {
                 "method": "POST",
                 "header": [
@@ -126,21 +117,22 @@
                 "auth": {
                     "type": "noauth"
                 }
-            }
-        },
-        {
-            "name": "2.2 Crear Habilidad 4",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"habilidad4Id\", jsonData.id);"
+                            "pm.collectionVariables.set(\"habilidad3Id\", jsonData.id);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
+            ]
+        },
+        {
+            "name": "2.2 Crear Habilidad 4",
             "request": {
                 "method": "POST",
                 "header": [
@@ -167,136 +159,25 @@
                 "auth": {
                     "type": "noauth"
                 }
-            }
-        },
-        {
-            "name": "3. Crear Colectivo",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"colectivoId\", jsonData.id);"
+                            "pm.collectionVariables.set(\"habilidad4Id\", jsonData.id);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"nombre\": \"Colectivo Tecnológico Open Source\",\n  \"descripcion\": \"Comunidad de desarrollo de software libre\",\n  \"tipoColectivo\": \"ONG\",\n  \"pais\": \"Argentina\",\n  \"provincia\": \"Buenos Aires\",\n  \"ciudad\": \"La Plata\"\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/colectivo",
-                    "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
-                    "port": "8000",
-                    "path": [
-                        "colectivo"
-                    ]
-                },
-                "auth": {
-                    "type": "noauth"
-                }
-            }
+            ]
         },
         {
-            "name": "4.1 Crear Persona Colaboradora Nueva",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"personaColaboradoraNuevaId\", jsonData.id);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Pérez\",\n  \"nombreFantasia\": \"CarlitosDev\",\n  \"pronombres\": \"HE/HIM\",\n  \"presentacion\": \"Especialista en Data Science y DevOps\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"carlos-perez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/persona-colaboradora",
-                    "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
-                    "port": "8000",
-                    "path": [
-                        "persona-colaboradora"
-                    ]
-                },
-                "auth": {
-                    "type": "noauth"
-                }
-            }
-        },
-        {
-            "name": "4.2 Crear Persona Colaboradora",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"personaColaboradoraId\", jsonData.id);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"nombreFantasia\": \"LuDev\",\n  \"pronombres\": \"SHE/HER\",\n  \"presentacion\": \"Desarrolladora Fullstack\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"lucia-gomez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad1Id}}\",\n    \"{{habilidad2Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/persona-colaboradora",
-                    "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
-                    "port": "8000",
-                    "path": [
-                        "persona-colaboradora"
-                    ]
-                },
-                "auth": {
-                    "type": "noauth"
-                }
-            }
-        },
-        {
-            "name": "Login y Seguridad",
+            "name": "Registro y Onboarding de Usuarios",
             "item": [
                 {
-                    "name": "8. Crear Usuario (Colectivo)",
+                    "name": "3.1 Crear Usuario (Persona Colaboradora - Lucía)",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -307,7 +188,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"nombreUsuario\": \"admin_colectivo\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"COLECTIVO\",\n  \"perfilId\": \"{{colectivoId}}\"\n}"
+                            "raw": "{\n  \"nombreUsuario\": \"lucia_gomez\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"PERSONA_COLABORADORA\"\n}"
                         },
                         "url": {
                             "raw": "http://localhost:8000/usuario",
@@ -326,53 +207,7 @@
                     }
                 },
                 {
-                    "name": "9. Crear Usuario (Persona Colaboradora)",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"nombreUsuario\": \"lucia_gomez\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"PERSONA_COLABORADORA\",\n  \"perfilId\": \"{{personaColaboradoraId}}\"\n}"
-                        },
-                        "url": {
-                            "raw": "http://localhost:8000/usuario",
-                            "protocol": "http",
-                            "host": [
-                                "localhost"
-                            ],
-                            "port": "8000",
-                            "path": [
-                                "usuario"
-                            ]
-                        },
-                        "auth": {
-                            "type": "noauth"
-                        }
-                    }
-                },
-                {
-                    "name": "10. Login (Persona Colaboradora)",
-                    "event": [
-                        {
-                            "script": {
-                                "exec": [
-                                    "var jsonData = pm.response.json();",
-                                    "if(jsonData.accessToken) {",
-                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
-                                    "}",
-                                    "if(jsonData.refreshToken) {",
-                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
-                                    "}"
-                                ],
-                                "type": "text/javascript"
-                            }
-                        }
-                    ],
+                    "name": "3.2 Login (Persona Colaboradora - Lucía)",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -400,10 +235,454 @@
                         "auth": {
                             "type": "noauth"
                         }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "3.3 Crear Persona Colaboradora (Lucía)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"nombreFantasia\": \"LuDev\",\n  \"pronombres\": \"SHE/HER\",\n  \"presentacion\": \"Desarrolladora Fullstack\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"lucia-gomez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad1Id}}\",\n    \"{{habilidad2Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/persona-colaboradora",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "persona-colaboradora"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "pm.collectionVariables.set(\"personaColaboradoraId\", jsonData.id);"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "3.4 Vincular Perfil a Usuario (Lucía)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"perfilId\": \"{{personaColaboradoraId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/perfil",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "perfil"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "3.5 Obtener Perfil Usuario Autenticado (Lucía)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/perfil",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "perfil"
+                            ]
+                        }
                     }
                 },
                 {
-                    "name": "10.1 Obtener Perfil Usuario Autenticado",
+                    "name": "4.1 Crear Usuario (Persona Colaboradora - Carlos)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"carlos_perez\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"PERSONA_COLABORADORA\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
+                    "name": "4.2 Login (Persona Colaboradora - Carlos)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"carlos_perez\",\n  \"contrasenia\": \"S3cur3P@ss!\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/login",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "4.3 Crear Persona Colaboradora Nueva (Carlos)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Pérez\",\n  \"nombreFantasia\": \"CarlitosDev\",\n  \"pronombres\": \"HE/HIM\",\n  \"presentacion\": \"Especialista en Data Science y DevOps\",\n  \"cuentas\": [\n    {\n      \"nombreUsuario\": \"carlos-perez\",\n      \"tipoCuenta\": \"GITHUB\"\n    }\n  ],\n  \"habilidadesIds\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"aceptaMensajeriaInterna\": true\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/persona-colaboradora",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "persona-colaboradora"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "pm.collectionVariables.set(\"personaColaboradoraNuevaId\", jsonData.id);"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "4.4 Vincular Perfil a Usuario (Carlos)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"perfilId\": \"{{personaColaboradoraNuevaId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/perfil",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "perfil"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "5.1 Crear Usuario (Colectivo)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"admin_colectivo\",\n  \"contrasenia\": \"S3cur3P@ss!\",\n  \"rol\": \"COLECTIVO\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
+                    "name": "5.2 Login (Colectivo)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombreUsuario\": \"admin_colectivo\",\n  \"contrasenia\": \"S3cur3P@ss!\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/login",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "5.3 Crear Colectivo",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Colectivo Tecnológico Open Source\",\n  \"descripcion\": \"Comunidad de desarrollo de software libre\",\n  \"tipoColectivo\": \"ONG\",\n  \"pais\": \"Argentina\",\n  \"provincia\": \"Buenos Aires\",\n  \"ciudad\": \"La Plata\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/colectivo",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "colectivo"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "pm.collectionVariables.set(\"colectivoId\", jsonData.id);"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "5.4 Vincular Perfil a Usuario (Colectivo)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"perfilId\": \"{{colectivoId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "http://localhost:8000/usuario/perfil",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "8000",
+                            "path": [
+                                "usuario",
+                                "perfil"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.accessToken) {",
+                                    "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                                    "}",
+                                    "if (jsonData.refreshToken) {",
+                                    "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "5.5 Obtener Perfil Usuario Autenticado (Colectivo)",
                     "request": {
                         "method": "GET",
                         "header": [],
@@ -424,18 +703,7 @@
             ]
         },
         {
-            "name": "5.1 Crear Perfil Nuevo con Limite Colaboraciones",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\n  \"perfilNuevoId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
+            "name": "6.1 Crear Perfil Nuevo con Limite Colaboraciones",
             "request": {
                 "method": "POST",
                 "header": [
@@ -459,21 +727,22 @@
                         "perfil"
                     ]
                 }
-            }
-        },
-        {
-            "name": "5.2 Crear Perfil",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\n  \"perfilId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
+                            "pm.collectionVariables.set(\n  \"perfilNuevoId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
+            ]
+        },
+        {
+            "name": "6.2 Crear Perfil",
             "request": {
                 "method": "POST",
                 "header": [
@@ -497,21 +766,22 @@
                         "perfil"
                     ]
                 }
-            }
-        },
-        {
-            "name": "6. Crear Proyecto",
+            },
             "event": [
                 {
+                    "listen": "test",
                     "script": {
                         "exec": [
                             "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"proyectoId\", jsonData.id);"
+                            "pm.collectionVariables.set(\n  \"perfilId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
                         ],
                         "type": "text/javascript"
                     }
                 }
-            ],
+            ]
+        },
+        {
+            "name": "7. Crear Proyecto",
             "request": {
                 "method": "POST",
                 "header": [
@@ -535,10 +805,22 @@
                         "proyecto"
                     ]
                 }
-            }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.collectionVariables.set(\"proyectoId\", jsonData.id);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
         },
         {
-            "name": "7. Crear Colaboración",
+            "name": "8. Crear Colaboración",
             "request": {
                 "method": "POST",
                 "header": [
@@ -565,7 +847,7 @@
             }
         },
         {
-            "name": "7.1 Crear Colaboración Nueva",
+            "name": "8.1 Crear Colaboración Nueva",
             "request": {
                 "method": "POST",
                 "header": [
@@ -595,16 +877,17 @@
             "name": "Cierre de Sesión",
             "item": [
                 {
-                    "name": "11. Renovar Tokens (Refresh)",
+                    "name": "9. Renovar Tokens (Refresh)",
                     "event": [
                         {
+                            "listen": "test",
                             "script": {
                                 "exec": [
                                     "var jsonData = pm.response.json();",
-                                    "if(jsonData.accessToken) {",
+                                    "if (jsonData.accessToken) {",
                                     "    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
                                     "}",
-                                    "if(jsonData.refreshToken) {",
+                                    "if (jsonData.refreshToken) {",
                                     "    pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken);",
                                     "}"
                                 ],
@@ -638,12 +921,13 @@
                     }
                 },
                 {
-                    "name": "12. Cerrar Sesión (Logout)",
+                    "name": "10. Cerrar Sesión (Logout)",
                     "event": [
                         {
+                            "listen": "test",
                             "script": {
                                 "exec": [
-                                    "if(pm.response.code === 200) {",
+                                    "if (pm.response.code === 200) {",
                                     "    pm.collectionVariables.unset(\"accessToken\");",
                                     "    pm.collectionVariables.unset(\"refreshToken\");",
                                     "}"

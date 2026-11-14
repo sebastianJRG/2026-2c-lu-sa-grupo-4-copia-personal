@@ -3,8 +3,6 @@ import { z } from "zod";
 import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 import { ROLES } from "../Models/rol.js";
 
-const MONGO_ID_REGEX = /^[0-9a-fA-F]{24}$/;
-
 const crearUsuarioSchema = z.object({
     nombreUsuario: campoTextoRequerido("nombre de usuario")
         .min(4, "El nombre de usuario debe tener al menos 4 caracteres")
@@ -20,13 +18,11 @@ const crearUsuarioSchema = z.object({
         .regex(/[A-Z]/, "La contraseña debe contener al menos una letra mayúscula")
         .regex(/[a-z]/, "La contraseña debe contener al menos una letra minúscula")
         .regex(/[0-9]/, "La contraseña debe contener al menos un número")
-        .regex(/[\W_]/, "La contraseña debe contener al menos un carácter especial (ej. @, #, $, !, _, etc.)"),
+        .regex(/[\W_]/, "La contraseña debe contener al menos un carácter especial"),
     
     rol: z.enum([ROLES.COLECTIVO, ROLES.PERSONA_COLABORADORA], {
         errorMap: () => ({ message: "El rol proporcionado es inválido" })
-    }),
-    
-    perfilId: z.string().regex(MONGO_ID_REGEX, "El ID de perfil proporcionado tiene un formato inválido")
+    })
 }).strict();
 
 export class CrearUsuarioRequest {

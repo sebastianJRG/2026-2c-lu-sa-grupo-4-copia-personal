@@ -182,7 +182,11 @@ const postulacionService = new PostulacionService(
   personaColaboradoraRepository,
   proyectoRepository,
 );
-const usuarioService = new UsuarioService(usuarioRepository); // <-- Instanciado
+const usuarioService = new UsuarioService(
+    usuarioRepository,
+    colectivoRepository,
+    personaColaboradoraRepository
+);
 
 const habilidadController = new HabilidadController(habilidadService);
 const paisController = new PaisController(paisService);

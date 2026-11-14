@@ -127,7 +127,8 @@ export function usuarioRoutes(usuarioController) {
 
     // Protegida: requiere Bearer token válido
     router.route("/perfil")
-        .get(autenticar, (req, res, next) => usuarioController.obtenerPerfil(req, res, next));
+        .get(autenticar, (req, res, next) => usuarioController.obtenerPerfil(req, res, next))
+        .patch(autenticar, (req, res, next) => usuarioController.asignarPerfil(req, res, next));
 
     return router;
 }

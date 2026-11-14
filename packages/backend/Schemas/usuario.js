@@ -6,8 +6,13 @@ const usuarioSchema = new mongoose.Schema({
     nombreUsuario: { type: String, required: true, unique: true },
     contrasenia: { type: String, required: true },
     rol: { type: String, required: true, enum: Object.values(ROLES) },
-    perfilId: { type: mongoose.Schema.Types.ObjectId, required: true, refPath: 'modeloPerfil' },
-    refreshToken: { type: String, default: null }, // <-- String opcional
+    perfilId: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        required: false, 
+        default: null, 
+        refPath: 'modeloPerfil' 
+    },
+    refreshToken: { type: String, default: null },
     activo: { type: Boolean, default: true }
 });
 
