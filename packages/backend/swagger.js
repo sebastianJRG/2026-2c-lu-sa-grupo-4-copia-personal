@@ -25,8 +25,18 @@ const options = {
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
       { name: 'Notificaciones', description: 'Mensajería interna entre colectivos y personas colaboradoras' },
       { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
+      { name: 'Usuarios', description: 'Registro, login y gestión de sesión' },
     ],
+    security: [{ bearerAuth: [] }],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Pegá el accessToken que devuelve POST /usuario/login (sin el prefijo "Bearer ")',
+        },
+      },
       schemas: {
         ErrorResponse: {
           type: 'object',

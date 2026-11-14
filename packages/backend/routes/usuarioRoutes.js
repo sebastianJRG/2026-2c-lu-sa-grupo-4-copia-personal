@@ -6,6 +6,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea un nuevo usuario
  *     tags: [Usuarios]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -36,6 +37,7 @@ import { Router } from "express";
  *   post:
  *     summary: Inicia sesión en el sistema
  *     tags: [Usuarios]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -56,6 +58,7 @@ import { Router } from "express";
  *   post:
  *     summary: Renueva los tokens de acceso y actualización
  *     tags: [Usuarios]
+ *     security: []
  *     parameters:
  *       - in: header
  *         name: x-refresh-token
@@ -75,6 +78,7 @@ import { Router } from "express";
  *   post:
  *     summary: Cierra la sesión activa revocando el Refresh Token
  *     tags: [Usuarios]
+ *     security: []
  *     parameters:
  *       - in: header
  *         name: x-refresh-token

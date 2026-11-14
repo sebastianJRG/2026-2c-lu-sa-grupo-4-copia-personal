@@ -33,9 +33,16 @@
                 "url": {
                     "raw": "http://localhost:8000/habilidad",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["habilidad"]
+                    "path": [
+                        "habilidad"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -67,9 +74,16 @@
                 "url": {
                     "raw": "http://localhost:8000/habilidad",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["habilidad"]
+                    "path": [
+                        "habilidad"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -101,9 +115,16 @@
                 "url": {
                     "raw": "http://localhost:8000/habilidad",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["habilidad"]
+                    "path": [
+                        "habilidad"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -135,9 +156,16 @@
                 "url": {
                     "raw": "http://localhost:8000/habilidad",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["habilidad"]
+                    "path": [
+                        "habilidad"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -169,9 +197,16 @@
                 "url": {
                     "raw": "http://localhost:8000/colectivo",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["colectivo"]
+                    "path": [
+                        "colectivo"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -203,9 +238,16 @@
                 "url": {
                     "raw": "http://localhost:8000/persona-colaboradora",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["persona-colaboradora"]
+                    "path": [
+                        "persona-colaboradora"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -237,157 +279,16 @@
                 "url": {
                     "raw": "http://localhost:8000/persona-colaboradora",
                     "protocol": "http",
-                    "host": ["localhost"],
+                    "host": [
+                        "localhost"
+                    ],
                     "port": "8000",
-                    "path": ["persona-colaboradora"]
-                }
-            }
-        },
-        {
-            "name": "5.1 Crear Perfil Nuevo con Limite Colaboraciones",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\n  \"perfilNuevoId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"nombre\": \"Especialista Data & DevOps\",\n  \"descripcion\": \"Perfil avanzado con limite de colaboraciones\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 30,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"limiteColaboraciones\": 5\n}"
+                    "path": [
+                        "persona-colaboradora"
+                    ]
                 },
-                "url": {
-                    "raw": "http://localhost:8000/perfil",
-                    "protocol": "http",
-                    "host": ["localhost"],
-                    "port": "8000",
-                    "path": ["perfil"]
-                }
-            }
-        },
-        {
-            "name": "5.2 Crear Perfil",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\n  \"perfilId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"nombre\": \"Desarrollador Fullstack Senior\",\n  \"descripcion\": \"Perfil para liderar el desarrollo web\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 20,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad1Id}}\"\n  ],\n  \"habilidadesOpcionales\": [\n    \"{{habilidad2Id}}\"\n  ]\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/perfil",
-                    "protocol": "http",
-                    "host": ["localhost"],
-                    "port": "8000",
-                    "path": ["perfil"]
-                }
-            }
-        },
-        {
-            "name": "6. Crear Proyecto",
-            "event": [
-                {
-                    "script": {
-                        "exec": [
-                            "var jsonData = pm.response.json();",
-                            "pm.collectionVariables.set(\"proyectoId\", jsonData.id);"
-                        ],
-                        "type": "text/javascript"
-                    }
-                }
-            ],
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"titulo\": \"Plataforma de Impacto Social\",\n  \"descripcion\": \"Proyecto open source para conectar ONGs y voluntarios\",\n  \"fechaAlta\": \"2026-10-27\",\n  \"colectivoId\": \"{{colectivoId}}\",\n  \"perfiles\": [\n    \"{{perfilId}}\"\n  ],\n  \"busquedaAbierta\": true\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/proyecto",
-                    "protocol": "http",
-                    "host": ["localhost"],
-                    "port": "8000",
-                    "path": ["proyecto"]
-                }
-            }
-        },
-        {
-            "name": "7. Crear Colaboración",
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/colaboracion",
-                    "protocol": "http",
-                    "host": ["localhost"],
-                    "port": "8000",
-                    "path": ["colaboracion"]
-                }
-            }
-        },
-        {
-            "name": "7.1 Crear Colaboración Nueva",
-            "request": {
-                "method": "POST",
-                "header": [
-                    {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                    }
-                ],
-                "body": {
-                    "mode": "raw",
-                    "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraNuevaId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
-                },
-                "url": {
-                    "raw": "http://localhost:8000/colaboracion",
-                    "protocol": "http",
-                    "host": ["localhost"],
-                    "port": "8000",
-                    "path": ["colaboracion"]
+                "auth": {
+                    "type": "noauth"
                 }
             }
         },
@@ -411,9 +312,16 @@
                         "url": {
                             "raw": "http://localhost:8000/usuario",
                             "protocol": "http",
-                            "host": ["localhost"],
+                            "host": [
+                                "localhost"
+                            ],
                             "port": "8000",
-                            "path": ["usuario"]
+                            "path": [
+                                "usuario"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
                         }
                     }
                 },
@@ -434,9 +342,16 @@
                         "url": {
                             "raw": "http://localhost:8000/usuario",
                             "protocol": "http",
-                            "host": ["localhost"],
+                            "host": [
+                                "localhost"
+                            ],
                             "port": "8000",
-                            "path": ["usuario"]
+                            "path": [
+                                "usuario"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
                         }
                     }
                 },
@@ -473,12 +388,193 @@
                         "url": {
                             "raw": "http://localhost:8000/usuario/login",
                             "protocol": "http",
-                            "host": ["localhost"],
+                            "host": [
+                                "localhost"
+                            ],
                             "port": "8000",
-                            "path": ["usuario", "login"]
+                            "path": [
+                                "usuario",
+                                "login"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
                         }
                     }
+                }
+            ]
+        },
+        {
+            "name": "5.1 Crear Perfil Nuevo con Limite Colaboraciones",
+            "event": [
+                {
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.collectionVariables.set(\n  \"perfilNuevoId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nombre\": \"Especialista Data & DevOps\",\n  \"descripcion\": \"Perfil avanzado con limite de colaboraciones\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 30,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad3Id}}\",\n    \"{{habilidad4Id}}\"\n  ],\n  \"limiteColaboraciones\": 5\n}"
                 },
+                "url": {
+                    "raw": "http://localhost:8000/perfil",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "perfil"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "5.2 Crear Perfil",
+            "event": [
+                {
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.collectionVariables.set(\n  \"perfilId\",\n  jsonData.id || (jsonData.data && jsonData.data.id)\n);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nombre\": \"Desarrollador Fullstack Senior\",\n  \"descripcion\": \"Perfil para liderar el desarrollo web\",\n  \"unidadCompromiso\": \"HORAS_SEMANALES\",\n  \"cantidadHoras\": 20,\n  \"modalidadesColaboracion\": [\n    \"GRATUITA\"\n  ],\n  \"habilidadesRequeridas\": [\n    \"{{habilidad1Id}}\"\n  ],\n  \"habilidadesOpcionales\": [\n    \"{{habilidad2Id}}\"\n  ]\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:8000/perfil",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "perfil"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "6. Crear Proyecto",
+            "event": [
+                {
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.collectionVariables.set(\"proyectoId\", jsonData.id);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"titulo\": \"Plataforma de Impacto Social\",\n  \"descripcion\": \"Proyecto open source para conectar ONGs y voluntarios\",\n  \"fechaAlta\": \"2026-10-27\",\n  \"colectivoId\": \"{{colectivoId}}\",\n  \"perfiles\": [\n    \"{{perfilId}}\"\n  ],\n  \"busquedaAbierta\": true\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:8000/proyecto",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "proyecto"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "7. Crear Colaboración",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:8000/colaboracion",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "colaboracion"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "7.1 Crear Colaboración Nueva",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"personaColaboradoraId\": \"{{personaColaboradoraNuevaId}}\",\n  \"proyectoId\": \"{{proyectoId}}\",\n  \"anonimidad\": false\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:8000/colaboracion",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "colaboracion"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Cierre de Sesión",
+            "item": [
                 {
                     "name": "11. Renovar Tokens (Refresh)",
                     "event": [
@@ -508,9 +604,17 @@
                         "url": {
                             "raw": "http://localhost:8000/usuario/refresh",
                             "protocol": "http",
-                            "host": ["localhost"],
+                            "host": [
+                                "localhost"
+                            ],
                             "port": "8000",
-                            "path": ["usuario", "refresh"]
+                            "path": [
+                                "usuario",
+                                "refresh"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
                         }
                     }
                 },
@@ -540,9 +644,17 @@
                         "url": {
                             "raw": "http://localhost:8000/usuario/logout",
                             "protocol": "http",
-                            "host": ["localhost"],
+                            "host": [
+                                "localhost"
+                            ],
                             "port": "8000",
-                            "path": ["usuario", "logout"]
+                            "path": [
+                                "usuario",
+                                "logout"
+                            ]
+                        },
+                        "auth": {
+                            "type": "noauth"
                         }
                     }
                 }
@@ -598,5 +710,15 @@
             "key": "refreshToken",
             "value": ""
         }
-    ]
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{accessToken}}",
+                "type": "string"
+            }
+        ]
+    }
 }

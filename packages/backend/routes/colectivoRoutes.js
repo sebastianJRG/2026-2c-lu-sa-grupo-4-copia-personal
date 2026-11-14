@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { autenticar } from "../middlewares/autenticar.js";
 
 /**
  * @swagger
@@ -27,6 +28,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea un nuevo colectivo
  *     tags: [Colectivos]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -57,14 +59,16 @@ export function colectivoRoutes(colectivoController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => colectivoController.obtenerColectivos(req, res, next))
+    .get(autenticar, (req, res, next) => colectivoController.obtenerColectivos(req, res, next))
+    // El alta es publica: es el registro del colectivo, y de aca sale el perfilId
+    // que despues exige POST /usuario para crear sus credenciales.
     .post((req, res, next) => colectivoController.crearColectivo(req, res, next))
 
   router.route("/:id/postulaciones")
-    .get((req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
+    .get(autenticar, (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next))
 
   router.route("/baja-colaborador")
-    .patch((req, res, next) => colectivoController.desanotarColaborador(req, res, next))
+    .patch(autenticar, (req, res, next) => colectivoController.desanotarColaborador(req, res, next))
 
   return router;
 }

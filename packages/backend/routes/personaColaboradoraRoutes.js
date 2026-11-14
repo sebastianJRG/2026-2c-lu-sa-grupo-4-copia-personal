@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { autenticar } from "../middlewares/autenticar.js";
 
 /**
  * @swagger
@@ -27,6 +28,7 @@ import { Router } from "express";
  *   post:
  *     summary: Crea una nueva persona colaboradora
  *     tags: [Personas Colaboradoras]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -90,14 +92,16 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
   const router = Router();
 
   router.route("/")
-    .get((req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
+    .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerPersonasColaboradoras(req, res, next))
+    // El alta es publica: es el registro de la persona colaboradora, y de aca sale el
+    // perfilId que despues exige POST /usuario para crear sus credenciales.
     .post((req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next))
 
   router.route("/:id/proyectos-compatibles")
-    .get((req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
+    .get(autenticar, (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next))
 
   router.route("/baja-postulacion")
-    .patch((req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next))
+    .patch(autenticar, (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next))
 
   return router;
 }

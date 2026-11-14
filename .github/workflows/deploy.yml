@@ -70,10 +70,10 @@ jobs:
       - name: Levantar contenedores
         run: |
           ssh -i ~/.ssh/deploy_key -p "$VM_SSH_PORT" "$VM_USER@$VM_HOST" \
-            "ALLOWED_ORIGINS='${{ vars.ALLOWED_ORIGINS }}' COMPASS_USER='${{ secrets.COMPASS_USER }}' COMPASS_PASSWORD='${{ secrets.COMPASS_PASSWORD }}' bash -s" <<'REMOTE'
+            "ALLOWED_ORIGINS='${{ vars.ALLOWED_ORIGINS }}' COMPASS_USER='${{ secrets.COMPASS_USER }}' COMPASS_PASSWORD='${{ secrets.COMPASS_PASSWORD }}' JWT_ACCESS_SECRET='${{ secrets.JWT_ACCESS_SECRET }}' JWT_REFRESH_SECRET='${{ secrets.JWT_REFRESH_SECRET }}' bash -s" <<'REMOTE'
           set -euo pipefail
           cd /opt/dds-app
-          export ALLOWED_ORIGINS COMPASS_USER COMPASS_PASSWORD
+          export ALLOWED_ORIGINS COMPASS_USER COMPASS_PASSWORD JWT_ACCESS_SECRET JWT_REFRESH_SECRET
           docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
           docker image prune -f
           docker compose -f docker-compose.prod.yml ps
