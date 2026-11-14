@@ -139,6 +139,7 @@ const proyectoService = new ProyectoService(
   proyectoRepository,
   colectivoRepository,
   perfilRepository,
+  postulacionRepository,
 );
 const personaColaboradoraService = new PersonaColaboradoraService(
   personaColaboradoraRepository,

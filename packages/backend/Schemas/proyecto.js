@@ -18,6 +18,8 @@ const proyectoSchema = new mongoose.Schema({
     hitos: [{ type: mongoose.Schema.Types.ObjectId, ref: "Hito" }],
     busquedaAbierta: { type: Boolean, required: true },
     busquedaAbiertaHasta: { type: Date, required: false },
+    urlRepositorio: { type: String, default: null },
+    urlProduccion: { type: String, default: null },
 });
 
 proyectoSchema.loadClass(Proyecto);

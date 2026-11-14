@@ -6,6 +6,13 @@ import { Router } from "express";
  *   get:
  *     summary: Obtiene todos los hitos
  *     tags: [Hitos]
+ *     parameters:
+ *       - in: query
+ *         name: proyectoId
+ *         required: false
+ *         description: Filtra los hitos pertenecientes a un proyecto
+ *         schema:
+ *           type: string
  *     responses:
  *       200:
  *         description: Listado de hitos
