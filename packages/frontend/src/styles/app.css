@@ -86,3 +86,1183 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 
 .g4-cargando-pagina { padding: var(--space-8) 0; }
 .g4-aviso-mock { margin: 0; padding: var(--space-1) var(--space-4); background: var(--amarillo); color: var(--on-amarillo); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; border-bottom: 2px solid var(--trazo); }
+
+
+
+
+
+/* Pantalla 5 - Mis proyectos */
+
+.g4-mis-proyectos {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.g4-mis-proyectos-cabecera,
+.g4-mis-proyectos-tarjeta-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.g4-mis-proyectos-crear,
+.g4-mis-proyectos-confirmar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  background: var(--brand);
+  color: var(--on-brand);
+  border: 2px solid var(--trazo);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-mis-proyectos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-6);
+}
+
+.g4-mis-proyectos-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--surface-raised);
+  border: 2px solid var(--trazo);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-mis-proyectos-tarjeta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-mis-proyectos-descripcion {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.g4-mis-proyectos-datos {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.g4-mis-proyectos-datos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.g4-mis-proyectos-datos dt {
+  color: var(--ink-muted);
+}
+
+.g4-mis-proyectos-datos dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.g4-mis-proyectos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--trazo);
+  margin-top: auto;
+}
+
+.g4-mis-proyectos-acciones a,
+.g4-mis-proyectos-cerrar {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.g4-mis-proyectos-cerrar {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.g4-mis-proyectos-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 65%);
+}
+
+.g4-mis-proyectos-modal {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 3px solid var(--trazo);
+  box-shadow: var(--shadow-float);
+}
+
+.g4-mis-proyectos-modal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  text-transform: uppercase;
+}
+
+.g4-mis-proyectos-modal p {
+  margin: 0;
+}
+
+.g4-mis-proyectos-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.g4-mis-proyectos-modal-acciones button {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-mis-proyectos-modal-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.g4-mis-proyectos-error {
+  padding: var(--space-3);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+@media (max-width: 600px) {
+  .g4-mis-proyectos-tarjeta,
+  .g4-mis-proyectos-modal {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Pantalla 6 - Crear y editar proyecto */
+
+.g4-proyecto-formulario {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+}
+
+.g4-proyecto-campo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.g4-proyecto-campo > span {
+  font-weight: 700;
+}
+
+.g4-proyecto-campo input,
+.g4-proyecto-campo textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  border-radius: 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.g4-proyecto-campo textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.g4-proyecto-campo input:focus-visible,
+.g4-proyecto-campo textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.g4-proyecto-campo small {
+  color: var(--ink-muted);
+}
+
+.g4-proyecto-perfiles-lista {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g4-proyecto-perfiles-lista > li {
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+}
+
+.g4-proyecto-guardar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-proyecto-guardar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g4-proyecto-error {
+  padding: var(--space-3);
+  border-left: 4px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .g4-proyecto-formulario .g4-form {
+    max-width: 100%;
+  }
+}
+
+
+/* Pantalla 6 - Administración de hitos */
+
+.g4-hitos {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px dashed var(--trazo);
+}
+
+.g4-hitos-encabezado {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.g4-hitos-encabezado h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-hitos-encabezado p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-hitos-contenido {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.g4-hitos-panel {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-hitos-panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-hitos-lista {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g4-hitos-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+}
+
+.g4-hitos-item-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.g4-hitos-item-superior strong {
+  color: var(--brand-text);
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.g4-hitos-item-superior time {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.g4-hitos-item p {
+  margin: 0;
+}
+
+.g4-hitos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.g4-hitos-secundario,
+.g4-hitos-eliminar {
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-hitos-eliminar {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.g4-hitos-acciones button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .g4-hitos-contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .g4-hitos-panel {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Pantalla 6 - Administración de perfiles */
+
+.g4-perfiles-admin {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px dashed var(--trazo);
+}
+
+.g4-perfiles-admin > h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-perfiles-admin > p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-perfiles-admin-lista {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 300px), 1fr)
+  );
+  gap: var(--space-5);
+}
+
+.g4-perfiles-admin-card,
+.g4-perfiles-admin-agregar {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-perfiles-admin-card h3,
+.g4-perfiles-admin-agregar h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-perfiles-admin-card p {
+  margin: 0;
+}
+
+.g4-perfiles-admin-card button,
+.g4-perfiles-admin-agregar button {
+  justify-self: start;
+}
+
+.g4-perfiles-admin select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-perfiles-admin-card,
+  .g4-perfiles-admin-agregar {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Pantalla 6 - Creación de perfiles */
+
+.g4-crear-perfil {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+}
+
+.g4-crear-perfil h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-crear-perfil > p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-crear-perfil-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-crear-perfil-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.g4-crear-perfil-grupo {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+}
+
+.g4-crear-perfil-grupo legend {
+  padding: 0 var(--space-2);
+  font-weight: 800;
+}
+
+.g4-crear-perfil-opciones {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 220px), 1fr)
+  );
+  gap: var(--space-3);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.g4-crear-perfil-opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.g4-crear-perfil-opcion input {
+  flex-shrink: 0;
+  margin-top: 4px;
+  accent-color: var(--brand);
+}
+
+.g4-crear-perfil select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-crear-perfil {
+    padding: var(--space-4);
+  }
+
+  .g4-crear-perfil-dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Pantalla 6 - Edición de perfiles */
+
+.g4-editar-perfil {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-editar-perfil h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-editar-perfil select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .g4-editar-perfil {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Resumen del avance de hitos */
+
+.g4-hitos-resumen {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+}
+
+.g4-hitos-resumen p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.g4-hitos-resumen strong {
+  font-weight: 800;
+}
+
+.g4-hitos-resumen progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--brand);
+}
+
+
+/* Pantalla 7 - Detalle del proyecto */
+
+.g4-detalle {
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
+}
+
+.g4-detalle-volver {
+  font-weight: 700;
+  width: fit-content;
+}
+
+.g4-detalle-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.g4-detalle-seccion,
+.g4-detalle-perfil {
+  padding: var(--space-6);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-detalle-seccion {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-detalle-seccion h2,
+.g4-detalle-perfiles h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-detalle-seccion > p,
+.g4-detalle-perfil > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.g4-detalle-datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.g4-detalle-datos > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.g4-detalle-datos strong {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.g4-detalle-enlace-avance {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-detalle-enlace-avance:hover {
+  transform: translate(-2px, -2px);
+}
+
+.g4-detalle-perfiles {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-detalle-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-6);
+}
+
+.g4-detalle-perfil {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.g4-detalle-perfil-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.g4-detalle-perfil h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-detalle-perfil h4 {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+}
+
+.g4-detalle-estado {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-text);
+}
+
+.g4-detalle-compromiso {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+}
+
+.g4-detalle-compromiso dt {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.g4-detalle-compromiso dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 700;
+}
+
+.g4-detalle-habilidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.g4-detalle-habilidad {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.g4-detalle-aviso {
+  padding: var(--space-3);
+  background: var(--warning-soft);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .g4-detalle-seccion,
+  .g4-detalle-perfil {
+    padding: var(--space-4);
+  }
+
+  .g4-detalle-datos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cupos y colaboraciones del detalle de proyecto */
+
+.g4-detalle-cupos,
+.g4-detalle-colaboradores {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.g4-detalle-cupos h4,
+.g4-detalle-colaboradores h4 {
+  margin: 0;
+}
+
+.g4-detalle-cupos p,
+.g4-detalle-colaboradores p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-detalle-cupos progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--brand);
+}
+
+.g4-detalle-colaboradores ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.g4-detalle-colaboradores li {
+  padding: var(--space-1) 0;
+}
+
+
+/* Postulación desde el detalle del proyecto */
+
+.g4-detalle-postulacion {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.g4-detalle-postulacion-ayuda {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.g4-detalle-postular,
+.g4-modal-confirmar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-detalle-postular:disabled,
+.g4-modal-confirmar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g4-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 65%);
+}
+
+.g4-modal-postulacion {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 520px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border: 3px solid var(--trazo);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+.g4-modal-postulacion h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-modal-postulacion p {
+  margin: 0;
+}
+
+.g4-modal-postulacion-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.g4-modal-cancelar {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g4-modal-error {
+  padding: var(--space-3);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.g4-detalle-postular:focus-visible,
+.g4-modal-confirmar:focus-visible,
+.g4-modal-cancelar:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .g4-modal-postulacion {
+    padding: var(--space-4);
+  }
+
+  .g4-modal-acciones > button {
+    flex: 1;
+  }
+}
+
+
+/* Pantalla 8 - Avance del proyecto */
+
+.g4-avance {
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
+}
+
+.g4-avance-volver {
+  font-weight: 700;
+  width: fit-content;
+}
+
+.g4-avance-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.g4-avance-resumen {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.g4-avance-resumen-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.g4-avance-resumen h2,
+.g4-avance-historial h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-avance-porcentaje {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--brand-text);
+}
+
+.g4-avance-progreso {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border: 2px solid var(--trazo);
+  border-radius: 0;
+  overflow: hidden;
+  appearance: none;
+}
+
+.g4-avance-progreso::-webkit-progress-bar {
+  background: var(--surface-sunken);
+}
+
+.g4-avance-progreso::-webkit-progress-value {
+  background: var(--brand);
+}
+
+.g4-avance-progreso::-moz-progress-bar {
+  background: var(--brand);
+}
+
+.g4-avance-ayuda {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.g4-avance-historial {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.g4-avance-lista {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.g4-avance-hito {
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  border-left: 6px solid var(--brand);
+  background: var(--surface-raised);
+}
+
+.g4-avance-hito-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.g4-avance-hito time {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.g4-avance-hito-porcentaje {
+  font-family: var(--font-display);
+  color: var(--brand-text);
+  font-weight: 900;
+  font-size: 28px;
+}
+
+.g4-avance-hito p {
+  margin: var(--space-3) 0 0;
+}
+
+.g4-avance-reintentar {
+  font: inherit;
+  font-weight: 700;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  color: var(--on-brand);
+  background: var(--brand);
+  cursor: pointer;
+}
+
+.g4-avance-reintentar:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .g4-avance-resumen {
+    padding: var(--space-4);
+  }
+
+  .g4-avance-porcentaje {
+    font-size: 38px;
+  }
+
+  .g4-avance-hito {
+    padding: var(--space-4);
+  }
+}
+
+
+/* Pantalla 8 - Enlaces externos del proyecto */
+
+.g4-avance-enlaces {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--surface-raised);
+}
+
+.g4-avance-enlaces h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.g4-avance-enlaces-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.g4-avance-enlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--trazo);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-btn);
+}
+
+.g4-avance-enlace:hover {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.g4-avance-enlace:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}

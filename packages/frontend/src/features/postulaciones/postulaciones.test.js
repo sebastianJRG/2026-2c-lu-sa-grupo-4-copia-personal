@@ -5,7 +5,7 @@ const front = { id: "f", nombre: "Front", limiteColaboraciones: 2 };
 const back = { id: "b", nombre: "Back", limiteColaboraciones: null };
 
 test.each([
-  ["PENDIENTE", true, false],
+  ["PENDIENTE", false, false],
   ["ACEPTADA", true, true],
   ["RECHAZADA", false, false],
   ["BAJA", false, false],

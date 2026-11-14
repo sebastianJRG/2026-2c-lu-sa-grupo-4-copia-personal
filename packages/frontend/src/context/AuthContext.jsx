@@ -5,7 +5,17 @@ import { alExpirarSesion, guardarToken, leerToken } from "../api/sesion";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null);
+  // const [usuario, setUsuario] = useState(null);
+    // PARA EL AUTH MOCKEADO
+    const [usuario, setUsuario] = useState({
+        id: "u-colectivo",
+        email: "colectivo@demo.com",
+        rol: "COLECTIVO",
+        perfil: {
+            id: "6af513db83cba6d57835416b",
+            nombre: "Fundación Código Solidario",
+        },
+    });
   const [cargando, setCargando] = useState(() => Boolean(leerToken()));
 
   useEffect(() => alExpirarSesion(() => setUsuario(null)), []);

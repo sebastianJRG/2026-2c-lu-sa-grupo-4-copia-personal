@@ -3,6 +3,10 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { Layout } from "./components/Layout";
 import { NotFoundPage } from "./features/NotFoundPage";
+import { AvanceProyectoPage } from "./features/AvanceProyectoPage";
+import { DetalleProyectoPage } from "./features/DetalleProyectoPage";
+import { MisProyectosPage } from "./features/MisProyectosPage";
+import { FormularioProyectoPage } from "./features/FormularioProyectoPage";
 import { BuscarProyectosPage } from "./features/busqueda/BuscarProyectosPage";
 import { BuscarColaboradorasPage } from "./features/busqueda/BuscarColaboradorasPage";
 import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaboradoraPage";
@@ -21,6 +25,12 @@ function App() {
               <Route path="/colaboradora" element={<PerfilColaboradoraPage />} />
               <Route path="/mis-postulaciones" element={<MisPostulacionesPage />} />
               <Route path="/postulaciones" element={<PostulacionesRecibidasPage />} />
+              <Route path="/mis-proyectos" element={<MisProyectosPage />} />
+              <Route path="/proyecto/nuevo" element={<FormularioProyectoPage modo="crear" />}/>
+              <Route path="/proyecto/editar" element={<FormularioProyectoPage modo="editar" />}/>
+              <Route path="/proyecto" element={<DetalleProyectoPage />} />
+              <Route path="/proyecto/avance" element={<AvanceProyectoPage />} />
+
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

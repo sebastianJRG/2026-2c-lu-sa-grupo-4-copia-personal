@@ -86,7 +86,11 @@ function PostulacionesRecibidas({ colectivoId }) {
     accion.ejecutar(p.id, () => postulacionService.cambiarEstado(p.id, "RECHAZADA"), `Rechazaste la postulación de ${nombre}`);
 
   const desasociar = (p, nombre) =>
-    accion.ejecutar(p.id, () => postulacionService.darDeBaja(p.id, "COLECTIVO"), `Desasociaste a ${nombre} del perfil`);
+    accion.ejecutar(
+      p.id,
+      () => colectivoService.desasociar(p.personaColaboradoraId, p.id),
+      `Desasociaste a ${nombre} del perfil`,
+    );
 
   const contador = postulaciones.data
     ? pendientes === 1 ? "1 postulación para revisar" : `${pendientes} postulaciones para revisar`

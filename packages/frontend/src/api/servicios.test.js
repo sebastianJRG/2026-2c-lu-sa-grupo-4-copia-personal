@@ -8,7 +8,10 @@ import { colectivoService } from "./colectivoService";
 jest.mock("./apiCliente", () => ({
   usarMocks: false,
   apiCliente: { get: jest.fn(), post: jest.fn(), patch: jest.fn() },
-  obtenerDatos: async (peticion) => (await peticion).data.data,
+  obtenerDatos: async (peticion) => {
+    const { data } = await peticion;
+    return data?.data ?? data;
+  },
 }));
 
 const respuesta = (data) => Promise.resolve({ data: { data } });
@@ -30,13 +33,6 @@ describe("postulacionService", () => {
     expect(apiCliente.patch).toHaveBeenCalledWith("/postulacion/post1/estado", { estado: "ACEPTADA" });
   });
 
-  test("da de baja indicando el origen", async () => {
-    await postulacionService.darDeBaja("post1", "PERSONA_COLABORADORA");
-    expect(apiCliente.patch).toHaveBeenCalledWith("/postulacion/post1/estado", {
-      estado: "BAJA",
-      origenBaja: "PERSONA_COLABORADORA",
-    });
-  });
 });
 
 describe("perfilService", () => {
@@ -80,5 +76,23 @@ describe("colectivoService", () => {
   test("obtiene las postulaciones recibidas", async () => {
     await colectivoService.postulaciones("c1");
     expect(apiCliente.get).toHaveBeenCalledWith("/colectivo/c1/postulaciones");
+  });
+});
+
+describe("bajas (endpoints de E3_Desanotar)", () => {
+  const resultado = { id: "post1", estado: "BAJA", fechaBaja: "2026-11-14T00:00:00Z", origenBaja: "COLECTIVO", perfilId: "perf1" };
+
+  test("la persona se da de baja y se devuelve solo lo que cambió", async () => {
+    apiCliente.patch.mockImplementation(() => respuesta(undefined).then(() => ({ data: { resultado } })));
+    await expect(personaColaboradoraService.darseDeBaja("p1", "post1")).resolves.toEqual({
+      estado: "BAJA", fechaBaja: "2026-11-14T00:00:00Z", origenBaja: "COLECTIVO",
+    });
+    expect(apiCliente.patch).toHaveBeenCalledWith("/persona-colaboradora/baja-postulacion", { personaColaboradoraId: "p1", postulacionId: "post1" });
+  });
+
+  test("el colectivo desasocia a una persona", async () => {
+    apiCliente.patch.mockImplementation(() => Promise.resolve({ data: { resultado } }));
+    await colectivoService.desasociar("p1", "post1");
+    expect(apiCliente.patch).toHaveBeenCalledWith("/colectivo/baja-colaborador", { personaColaboradoraId: "p1", postulacionId: "post1" });
   });
 });

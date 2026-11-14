@@ -219,13 +219,7 @@ const options = {
           type: 'object',
           required: ['estado'],
           properties: {
-            estado: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA', 'BAJA'], example: 'BAJA' },
-            origenBaja: {
-              type: 'string',
-              enum: ['COLECTIVO', 'PERSONA_COLABORADORA'],
-              description: 'Requerido si estado es BAJA; no se permite en otro caso',
-              example: 'PERSONA_COLABORADORA',
-            },
+            estado: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA'], example: 'ACEPTADA' },
           },
         },
         MedioContacto: {

@@ -60,14 +60,12 @@ export class PostulacionService {
         return await this.postulacionRepository.buscarConDetalle(filtros);
     }
 
-    async actualizarEstadoPostulacion(id, estado, origenBaja) {
-
-        if (estado === EstadoPostulacion.BAJA) return this.darDeBaja(id, origenBaja);
+    async actualizarEstadoPostulacion(id, estado) {
 
         const estadosValidos = [EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA];
 
         if (!estadosValidos.includes(estado)) { 
-            throw new ConflictError("La postulacion solo se puede cambiar a ACEPTADA, RECHAZADA o BAJA")
+            throw new ConflictError("La postulacion solo se puede cambiar a ACEPTADA o RECHAZADA")
         }
 
         const postulacion = await this.postulacionRepository.buscarPorId(id);
@@ -85,15 +83,6 @@ export class PostulacionService {
 
         postulacion.estado = estado;
         postulacion.fechaRevision = new Date();
-
-        return await this.postulacionRepository.actualizar(postulacion);
-    }
-
-    async darDeBaja(id, origenBaja) {
-        const postulacion = await this.postulacionRepository.buscarPorId(id);
-        if (!postulacion) throw new NotFoundError(`no existe postulacion con id ${id}`);
-
-        postulacion.darDeBaja(origenBaja);
 
         return await this.postulacionRepository.actualizar(postulacion);
     }

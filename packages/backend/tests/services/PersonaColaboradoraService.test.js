@@ -43,8 +43,8 @@ describe("PersonaColaboradoraService", () => {
             personaColaboradoraRepository,
             habilidadRepository,
             proyectoRepository,
-            colectivoRepository,
-            postulacionRepository
+            postulacionRepository,
+            colectivoRepository
         );
     });
 

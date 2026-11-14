@@ -1,12 +1,14 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { postulacionService } from "../../api/postulacionService";
+import { personaColaboradoraService } from "../../api/personaColaboradoraService";
 import { useIdentidad } from "../../hooks/useIdentidad";
 import { identidadColectivo, identidadPersona, renderPantalla } from "../../test/utils";
 import { MisPostulacionesPage } from "./MisPostulacionesPage";
 
 jest.mock("../../hooks/useIdentidad", () => ({ useIdentidad: jest.fn() }));
-jest.mock("../../api/postulacionService", () => ({ postulacionService: { listarDePersona: jest.fn(), darDeBaja: jest.fn() } }));
+jest.mock("../../api/postulacionService", () => ({ postulacionService: { listarDePersona: jest.fn() } }));
+jest.mock("../../api/personaColaboradoraService", () => ({ personaColaboradoraService: { darseDeBaja: jest.fn() } }));
 
 const post = (id, estado, titulo, fecha) => ({
   id, estado, esAnonima: false, fechaPostulacion: fecha,
@@ -36,11 +38,11 @@ test("lista las postulaciones de la persona, la más reciente primero, con su es
   expect(postulacionService.listarDePersona).toHaveBeenCalledWith("per1");
 });
 
-test("solo las pendientes y aceptadas ofrecen darse de baja", async () => {
+test("solo las aceptadas ofrecen darse de baja", async () => {
   renderPantalla(<MisPostulacionesPage />);
   await screen.findByRole("link", { name: "Web del comedor" });
 
-  expect(within(fila("Web del comedor")).getByRole("button", { name: "Darme de baja" })).toBeInTheDocument();
+  expect(within(fila("Web del comedor")).queryByRole("button", { name: "Darme de baja" })).not.toBeInTheDocument();
   expect(within(fila("API de turnos")).getByRole("button", { name: "Darme de baja" })).toBeInTheDocument();
   expect(within(fila("App de la biblioteca")).queryByRole("button", { name: "Darme de baja" })).not.toBeInTheDocument();
 });
@@ -53,11 +55,11 @@ test("cancelar la confirmación no da de baja", async () => {
   userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
   expect(screen.queryByText("¿Te das de baja de API de turnos?")).not.toBeInTheDocument();
-  expect(postulacionService.darDeBaja).not.toHaveBeenCalled();
+  expect(personaColaboradoraService.darseDeBaja).not.toHaveBeenCalled();
 });
 
 test("confirmar da de baja, actualiza la fila y avisa con un toast", async () => {
-  postulacionService.darDeBaja.mockResolvedValue({ ...aceptada, estado: "BAJA", origenBaja: "PERSONA_COLABORADORA" });
+  personaColaboradoraService.darseDeBaja.mockResolvedValue({ estado: "BAJA", fechaBaja: "2026-11-14T00:00:00Z", origenBaja: "PERSONA_COLABORADORA" });
   renderPantalla(<MisPostulacionesPage />);
   userEvent.click(within((await screen.findByRole("link", { name: "API de turnos" })).closest("li")).getByRole("button", { name: "Darme de baja" }));
 
@@ -65,20 +67,20 @@ test("confirmar da de baja, actualiza la fila y avisa con un toast", async () =>
   userEvent.click(within(confirmacion).getByRole("button", { name: "Darme de baja" }));
 
   expect(await screen.findByText("Te diste de baja de API de turnos")).toBeInTheDocument();
-  expect(postulacionService.darDeBaja).toHaveBeenCalledWith("2", "PERSONA_COLABORADORA");
+  expect(personaColaboradoraService.darseDeBaja).toHaveBeenCalledWith("per1", "2");
   expect(within(fila("API de turnos")).getByText("Dada de baja")).toBeInTheDocument();
   expect(within(fila("API de turnos")).queryByRole("button", { name: "Darme de baja" })).not.toBeInTheDocument();
 });
 
 test("si el back rechaza la baja, lo explica y deja la confirmación abierta", async () => {
-  postulacionService.darDeBaja.mockRejectedValue(new Error("No se puede dar de baja una postulación BAJA"));
+  personaColaboradoraService.darseDeBaja.mockRejectedValue(new Error("Para dar de baja a un colaborador de un proyecto, el estado de su postulacion debe ser ACEPTADA"));
   renderPantalla(<MisPostulacionesPage />);
-  userEvent.click(within((await screen.findByRole("link", { name: "Web del comedor" })).closest("li")).getByRole("button", { name: "Darme de baja" }));
-  const confirmacion = screen.getByText("¿Te das de baja de Web del comedor?").closest(".g4-confirmacion");
+  userEvent.click(within((await screen.findByRole("link", { name: "API de turnos" })).closest("li")).getByRole("button", { name: "Darme de baja" }));
+  const confirmacion = screen.getByText("¿Te das de baja de API de turnos?").closest(".g4-confirmacion");
   userEvent.click(within(confirmacion).getByRole("button", { name: "Darme de baja" }));
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("No se puede dar de baja una postulación BAJA");
-  expect(within(fila("Web del comedor")).getByText("Pendiente")).toBeInTheDocument();
+  expect(await screen.findByRole("alert")).toHaveTextContent("debe ser ACEPTADA");
+  expect(within(fila("API de turnos")).getByText("Aceptada")).toBeInTheDocument();
 });
 
 test("sin postulaciones invita a buscar proyectos", async () => {

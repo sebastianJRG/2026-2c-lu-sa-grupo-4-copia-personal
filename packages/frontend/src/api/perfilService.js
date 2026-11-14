@@ -10,4 +10,12 @@ export const perfilService = {
 
     colaboradoresCompatibles: (id) =>
         obtenerDatos(apiCliente.get(`/perfil/${encodeURIComponent(id)}/colaboradores-compatibles`)),
+
+    actualizar: (id, datos) =>
+        obtenerDatos(
+            apiCliente.patch(
+                `/perfil/${encodeURIComponent(id)}`,
+                datos
+            )
+        ),
 };

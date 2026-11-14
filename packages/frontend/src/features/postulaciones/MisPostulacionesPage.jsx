@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { personaColaboradoraService } from "../../api/personaColaboradoraService";
 import { postulacionService } from "../../api/postulacionService";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
@@ -25,7 +26,7 @@ function MisPostulaciones({ personaId }) {
   const darDeBaja = (p) =>
     accion.ejecutar(
       p.id,
-      () => postulacionService.darDeBaja(p.id, "PERSONA_COLABORADORA"),
+      () => personaColaboradoraService.darseDeBaja(personaId, p.id),
       `Te diste de baja de ${p.proyecto?.titulo ?? "la postulación"}`,
     );
 

@@ -7,8 +7,8 @@ import { identidadColectivo, identidadPersona, renderPantalla } from "../../test
 import { PostulacionesRecibidasPage } from "./PostulacionesRecibidasPage";
 
 jest.mock("../../hooks/useIdentidad", () => ({ useIdentidad: jest.fn() }));
-jest.mock("../../api/colectivoService", () => ({ colectivoService: { postulaciones: jest.fn() } }));
-jest.mock("../../api/postulacionService", () => ({ postulacionService: { cambiarEstado: jest.fn(), darDeBaja: jest.fn() } }));
+jest.mock("../../api/colectivoService", () => ({ colectivoService: { postulaciones: jest.fn(), desasociar: jest.fn() } }));
+jest.mock("../../api/postulacionService", () => ({ postulacionService: { cambiarEstado: jest.fn() } }));
 
 const web = { id: "py1", titulo: "Web del comedor" };
 const turnos = { id: "py2", titulo: "API de turnos" };
@@ -17,7 +17,7 @@ const back = { id: "b", nombre: "Backend", limiteColaboraciones: null };
 const persona = (id, nombre, apellido) => ({ id, nombre, apellido, nombreFantasia: null, habilidades: [] });
 
 const post = (id, estado, perfil, proyecto, p, extra = {}) => ({
-  id, estado, perfil, proyecto, persona: p, esAnonima: false, fechaPostulacion: `2026-11-0${id}T00:00:00Z`, ...extra,
+  id, estado, perfil, proyecto, persona: p, personaColaboradoraId: p.id, esAnonima: false, fechaPostulacion: `2026-11-0${id}T00:00:00Z`, ...extra,
 });
 
 const lucia = post("1", "PENDIENTE", front, web, persona("pe1", "Lucía", "Ferreyra"));
@@ -116,7 +116,7 @@ test("rechazar pide confirmación en la página", async () => {
 });
 
 test("desasociar a una persona aceptada pide confirmación y la da de baja", async () => {
-  postulacionService.darDeBaja.mockResolvedValue({ ...tomas, estado: "BAJA", origenBaja: "COLECTIVO" });
+  colectivoService.desasociar.mockResolvedValue({ estado: "BAJA", fechaBaja: "2026-11-14T00:00:00Z", origenBaja: "COLECTIVO" });
   await abrir();
 
   expect(within(fila("Lucía Ferreyra")).queryByRole("button", { name: "Desasociar" })).not.toBeInTheDocument();
@@ -124,7 +124,7 @@ test("desasociar a una persona aceptada pide confirmación y la da de baja", asy
   userEvent.click(within(screen.getByText("¿Desasociás a Tomás Ruiz del perfil?").closest(".g4-confirmacion")).getByRole("button", { name: "Desasociar" }));
 
   expect(await screen.findByText("Desasociaste a Tomás Ruiz del perfil")).toBeInTheDocument();
-  expect(postulacionService.darDeBaja).toHaveBeenCalledWith("2", "COLECTIVO");
+  expect(colectivoService.desasociar).toHaveBeenCalledWith("pe2", "2");
   expect(within(fila("Tomás Ruiz")).getByText("Dada de baja")).toBeInTheDocument();
   expect(screen.getByText("0 de 2 lugares cubiertos")).toBeInTheDocument();
 });

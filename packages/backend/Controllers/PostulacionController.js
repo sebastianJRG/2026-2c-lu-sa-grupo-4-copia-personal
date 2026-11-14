@@ -42,11 +42,7 @@ export class PostulacionController {
         try {
             const estadoPostulacion = new ActualizarPostulacionRequest(req.body ?? {});
 
-            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(
-                req.params.id,
-                estadoPostulacion.estado,
-                estadoPostulacion.origenBaja,
-            );
+            const estadoRecibido = await this.postulacionService.actualizarEstadoPostulacion(req.params.id, estadoPostulacion.estado);
 
             return res.status(201).json({
                 id: estadoRecibido.id,

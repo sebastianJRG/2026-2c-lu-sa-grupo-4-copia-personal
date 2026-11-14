@@ -1,11 +1,9 @@
-const ESTADOS_CON_BAJA_PERSONA = ["PENDIENTE", "ACEPTADA"];
-
-/** La persona puede darse de baja de una postulación pendiente o aceptada (ver Postulacion.darDeBaja en el back). */
+/** La persona solo puede darse de baja de una postulación aceptada (PATCH /persona-colaboradora/baja-postulacion). */
 export function puedeDarseDeBaja(postulacion) {
-  return ESTADOS_CON_BAJA_PERSONA.includes(postulacion.estado);
+  return postulacion.estado === "ACEPTADA";
 }
 
-/** El colectivo solo puede desasociar a alguien aceptado; una pendiente se rechaza. */
+/** El colectivo solo puede desasociar a alguien aceptado (PATCH /colectivo/baja-colaborador); una pendiente se rechaza. */
 export function puedeDesasociar(postulacion) {
   return postulacion.estado === "ACEPTADA";
 }

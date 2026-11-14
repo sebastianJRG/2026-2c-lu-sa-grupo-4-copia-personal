@@ -30,10 +30,9 @@ import { Router } from "express";
  * @swagger
  * /postulacion/{id}/estado:
  *   patch:
- *     summary: Cambia el estado de una postulación (aceptar, rechazar o dar de baja)
+ *     summary: Acepta o rechaza una postulación
  *     description: >
- *       Para BAJA se indica origenBaja. La persona colaboradora puede darse de baja de una postulación
- *       PENDIENTE o ACEPTADA; el colectivo solo puede desasociar una ACEPTADA.
+ *       Para dar de baja ver PATCH /persona-colaboradora/baja-postulacion y PATCH /colectivo/baja-colaborador.
  *     tags: [Postulaciones]
  *     parameters:
  *       - in: path
@@ -51,7 +50,7 @@ import { Router } from "express";
  *       201:
  *         description: Postulación actualizada
  *       400:
- *         description: Datos inválidos (estado u origenBaja)
+ *         description: Estado inválido
  *         content:
  *           application/json:
  *             schema:
