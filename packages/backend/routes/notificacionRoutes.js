@@ -1,21 +1,33 @@
 import { Router } from "express";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { ROLES } from "../Models/rol.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
+
+const idConsultado = (req) =>
+    req.usuario.rol === ROLES.COLECTIVO ? req.query.colectivoId : req.query.personaColaboradoraId;
 
 /**
  * @swagger
  * /notificaciones:
  *   get:
- *     summary: Obtiene los mensajes internos recibidos por una persona colaboradora
- *     description: Devuelve las notificaciones ordenadas de la más nueva a la más vieja.
+ *     summary: Obtiene los mensajes internos recibidos por una persona o enviados por un colectivo
+ *     description: >
+ *       Indicá exactamente uno de los dos filtros: personaColaboradoraId (recibidas) o colectivoId (enviadas).
+ *       Devuelve las notificaciones ordenadas de la más nueva a la más vieja.
  *     tags: [Notificaciones]
  *     parameters:
  *       - in: query
  *         name: personaColaboradoraId
- *         required: true
+ *         required: false
  *         schema:
  *           type: string
- *         description: Id de la persona colaboradora destinataria
+ *         description: Id de la persona colaboradora destinataria (mensajes recibidos)
+ *       - in: query
+ *         name: colectivoId
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Id del colectivo remitente (mensajes enviados)
  *     responses:
  *       200:
  *         description: Listado de notificaciones
@@ -29,15 +41,17 @@ import { ROLES } from "../Models/rol.js";
  *                   items:
  *                     $ref: '#/components/schemas/Notificacion'
  *       400:
- *         description: Falta personaColaboradoraId
+ *         description: Falta el filtro, o se indicaron los dos
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: La persona solo puede leer sus mensajes recibidos y el colectivo solo los que envió
  *       404:
- *         description: No existe la persona colaboradora
+ *         description: No existe la persona colaboradora o el colectivo
  *         content:
  *           application/json:
  *             schema:
@@ -65,8 +79,10 @@ import { ROLES } from "../Models/rol.js";
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol COLECTIVO puede realizar esta acción
+ *         description: El usuario no es un colectivo o colectivoId no es el suyo
  *       404:
  *         description: No existe la persona colaboradora, el colectivo o el perfil
  *         content:
@@ -84,8 +100,16 @@ export function notificacionRoutes(notificacionController) {
   const router = Router();
 
   router.route("/")
-    .get(autorizarRoles(ROLES.PERSONA_COLABORADORA), (req, res, next) => notificacionController.obtenerNotificaciones(req, res, next))
-    .post(autorizarRoles(ROLES.COLECTIVO), (req, res, next) => notificacionController.enviarNotificacion(req, res, next))
+    .get(
+      autorizarRoles(ROLES.PERSONA_COLABORADORA, ROLES.COLECTIVO),
+      autorizarPropietario(idConsultado),
+      (req, res, next) => notificacionController.obtenerNotificaciones(req, res, next)
+    )
+    .post(
+      autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.body?.colectivoId),
+      (req, res, next) => notificacionController.enviarNotificacion(req, res, next)
+    )
 
   return router;
 }

@@ -154,6 +154,7 @@ const personaColaboradoraService = new PersonaColaboradoraService(
   habilidadRepository,
   proyectoRepository,
   postulacionRepository,
+  colectivoRepository,
 );
 const colaboracionService = new ColaboracionService(
   proyectoRepository,

@@ -11,6 +11,4 @@ export class Postulacion {
         this.personaColaboradoraId = personaColaboradoraId;
         this.perfilId = perfilId;
     }
-
-    
 }

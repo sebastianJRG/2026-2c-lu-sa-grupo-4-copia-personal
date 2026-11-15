@@ -27,6 +27,7 @@ describe("NotificacionService", () => {
         notificacionRepository = {
             crear: jest.fn(async (notificacion) => Object.assign(notificacion, { id: "n1" })),
             buscarPorPersonaColaboradora: jest.fn(),
+            buscarPorColectivo: jest.fn(),
         };
         personaColaboradoraRepository = {
             buscarPorId: jest.fn(),
@@ -137,6 +138,34 @@ describe("NotificacionService", () => {
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
 
             await expect(service.obtenerRecibidas("noexiste")).rejects.toThrow(NotFoundError);
+            expect(notificacionRepository.buscarPorPersonaColaboradora).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("obtenerEnviadas", () => {
+        test("devuelve las notificaciones enviadas por el colectivo", async () => {
+            const notificaciones = [{ id: "n1", contenido: "Hola" }];
+            notificacionRepository.buscarPorColectivo.mockResolvedValue(notificaciones);
+
+            const resultado = await service.obtenerEnviadas("c1");
+
+            expect(colectivoRepository.buscarPorId).toHaveBeenCalledWith("c1");
+            expect(notificacionRepository.buscarPorColectivo).toHaveBeenCalledWith("c1");
+            expect(resultado).toBe(notificaciones);
+        });
+
+        test("falla si el colectivo no existe", async () => {
+            colectivoRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerEnviadas("noexiste")).rejects.toThrow(NotFoundError);
+            expect(notificacionRepository.buscarPorColectivo).not.toHaveBeenCalled();
+        });
+
+        test("no mezcla con las recibidas", async () => {
+            notificacionRepository.buscarPorColectivo.mockResolvedValue([]);
+
+            await service.obtenerEnviadas("c1");
+
             expect(notificacionRepository.buscarPorPersonaColaboradora).not.toHaveBeenCalled();
         });
     });

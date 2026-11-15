@@ -1,5 +1,6 @@
 import { ActualizarPostulacionRequest } from "../Dto/actualizarPostulacionRequest.js";
 import { CrearPostulacionRequest } from "../Dto/crearPostulacionRequest.js";
+import { aPostulacionDetalleResponse } from "../Dto/postulacionDetalleResponse.js";
 
 export class PostulacionController {
     constructor(postulacionService) {
@@ -28,9 +29,10 @@ export class PostulacionController {
 
     obtenerPostulaciones = async (req, res, next) => {
         try {
-            res.status(200).json({
-                data: await this.postulacionService.obtenerPostulaciones(),
+            const postulaciones = await this.postulacionService.obtenerPostulaciones({
+                personaColaboradoraId: req.query.personaColaboradoraId,
             });
+            res.status(200).json({ data: postulaciones.map(aPostulacionDetalleResponse) });
         } catch (error) {
             return next(error);
         }
@@ -47,6 +49,8 @@ export class PostulacionController {
                 fechaPostulacion: estadoRecibido.fechaPostulacion,
                 estado: estadoRecibido.estado,
                 esAnonima: estadoRecibido.esAnonima,
+                fechaBaja: estadoRecibido.fechaBaja,
+                origenBaja: estadoRecibido.origenBaja,
                 personaColaboradoraId: estadoRecibido.personaColaboradoraId,
                 perfilId: estadoRecibido.perfilId
             });

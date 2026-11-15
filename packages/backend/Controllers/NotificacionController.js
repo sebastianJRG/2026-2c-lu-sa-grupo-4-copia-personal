@@ -12,7 +12,13 @@ const toResponse = (notificacion) => ({
         nombre: notificacion.personaColaboradora.nombre,
         apellido: notificacion.personaColaboradora.apellido,
     },
-    perfil: notificacion.perfil ? { id: notificacion.perfil.id, nombre: notificacion.perfil.nombre } : null,
+    perfil: notificacion.perfil ? {
+        id: notificacion.perfil.id,
+        nombre: notificacion.perfil.nombre,
+        proyecto: notificacion.perfil.proyectoId?.titulo
+            ? { id: notificacion.perfil.proyectoId.id, titulo: notificacion.perfil.proyectoId.titulo }
+            : null,
+    } : null,
     mediosExternosUtilizados: notificacion.mediosExternosUtilizados.map((medio) => ({
         tipo: medio.tipo,
         valor: medio.valor,
@@ -41,7 +47,9 @@ export class NotificacionController {
         try {
             const filtro = new ObtenerNotificacionesRequest(req.query ?? {});
 
-            const notificaciones = await this.notificacionService.obtenerRecibidas(filtro.personaColaboradoraId);
+            const notificaciones = filtro.colectivoId
+                ? await this.notificacionService.obtenerEnviadas(filtro.colectivoId)
+                : await this.notificacionService.obtenerRecibidas(filtro.personaColaboradoraId);
 
             return res.status(200).json({ data: notificaciones.map(toResponse) });
         } catch (error) {

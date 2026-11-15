@@ -1,17 +1,18 @@
 import { PersonaColaboradora } from "../Models/personaColaboradora.js";
 import { Cuenta } from "../Models/cuenta.js";
 import { MedioContacto } from "../Models/medioContacto.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppError.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../errors/AppError.js";
 import { MENSAJE_NOMBRE } from "../Dto/crearPersonaColaboradoraRequest.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import { OrigenBaja } from "../Models/origenBaja.js";
 
 export class PersonaColaboradoraService {
 
-    constructor(personaColaboradoraRepository, habilidadRepository, proyectoRepository, postulacionRepository) {
+    constructor(personaColaboradoraRepository, habilidadRepository, proyectoRepository, postulacionRepository, colectivoRepository) {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
         this.habilidadRepository = habilidadRepository;
         this.proyectoRepository = proyectoRepository;
+        this.colectivoRepository = colectivoRepository;
         this.postulacionRepository = postulacionRepository;
     }
 
@@ -76,11 +77,37 @@ export class PersonaColaboradoraService {
         
     }
 
+    async obtenerPorId(id) {
+        const persona = await this.personaColaboradoraRepository.buscarPorId(id);
+        if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${id}`);
+        return persona;
+    }
+
+    async obtenerContacto(personaColaboradoraId, colectivoId) {
+        if (!colectivoId) throw new BadRequestError("colectivoId es requerido");
+
+        const persona = await this.obtenerPorId(personaColaboradoraId);
+
+        const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
+        if (!colectivo) throw new NotFoundError(`no existe colectivo con id ${colectivoId}`);
+
+        const aceptadas = await this.postulacionRepository.buscarPorFiltro({
+            personaColaboradoraId: persona.id,
+            estado: EstadoPostulacion.ACEPTADA,
+            perfilId: { $in: colectivo.perfilesIds() },
+        });
+
+        if (aceptadas.length === 0) throw new ForbiddenError(
+            "Solo los colectivos con una postulación aceptada de esta persona pueden ver sus datos de contacto");
+
+        return persona.mediosContacto;
+    }
+
     async obtenerProyectosCompatibles(personaColaboradoraId) {
         const persona = await this.personaColaboradoraRepository.buscarPorId(personaColaboradoraId);
         if (!persona) throw new NotFoundError(`no existe la persona colaboradora con id ${personaColaboradoraId}`);
 
-        const proyectos = await this.proyectoRepository.obtenerTodos();
+        const proyectos = await this.proyectoRepository.obtenerTodosConUbicacion();
         return proyectos
             .filter((proyecto) => proyecto.esCompatibleCon(persona))
             .map((proyecto) => ({ proyecto, perfilesCompatibles: proyecto.perfilesCompatiblesCon(persona) }));

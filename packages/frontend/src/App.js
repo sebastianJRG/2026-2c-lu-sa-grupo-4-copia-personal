@@ -16,6 +16,12 @@ import { AvanceProyectoPage } from "./features/AvanceProyectoPage";
 import { DetalleProyectoPage } from "./features/DetalleProyectoPage";
 import { MisProyectosPage } from "./features/MisProyectosPage";
 import { FormularioProyectoPage } from "./features/FormularioProyectoPage";
+import { BuscarProyectosPage } from "./features/busqueda/BuscarProyectosPage";
+import { BuscarColaboradorasPage } from "./features/busqueda/BuscarColaboradorasPage";
+import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaboradoraPage";
+import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesPage";
+import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
+import { MensajesPage } from "./features/mensajes/MensajesPage";
 
 function App() {
   return (
@@ -45,6 +51,12 @@ function App() {
                   </RutaPrivada>
                 }
               />
+              <Route path="/buscar-proyectos" element={<BuscarProyectosPage />} />
+              <Route path="/buscar-colaboradoras" element={<BuscarColaboradorasPage />} />
+              <Route path="/colaboradora" element={<PerfilColaboradoraPage />} />
+              <Route path="/mis-postulaciones" element={<MisPostulacionesPage />} />
+              <Route path="/postulaciones" element={<PostulacionesRecibidasPage />} />
+              <Route path="/mensajes" element={<MensajesPage />} />
               <Route path="/mis-proyectos" element={<MisProyectosPage />} />
               <Route path="/proyecto/nuevo" element={<FormularioProyectoPage modo="crear" />}/>
               <Route path="/proyecto/editar" element={<FormularioProyectoPage modo="editar" />}/>

@@ -9,4 +9,10 @@ export const postulacionService = {
                 esAnonima,
             })
         ),
+
+    listarDePersona: (personaColaboradoraId) =>
+        obtenerDatos(apiCliente.get("/postulacion", { params: { personaColaboradoraId } })),
+
+    cambiarEstado: (id, estado) =>
+        obtenerDatos(apiCliente.patch(`/postulacion/${encodeURIComponent(id)}/estado`, { estado })),
 };

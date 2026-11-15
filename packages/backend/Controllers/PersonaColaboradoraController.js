@@ -4,6 +4,10 @@ import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/
 import { AppError } from "../errors/AppError.js";
 import { BajaPostulacionRequest } from "../Dto/bajaPostulacionRequest.js";
 
+function aHabilidadResumen(habilidad) {
+    return { id: habilidad.id, titulo: habilidad.titulo, codigo: habilidad.codigo };
+}
+
 export class PersonaColaboradoraController {
 
     constructor(personaColaboradoraService) {
@@ -11,10 +15,8 @@ export class PersonaColaboradoraController {
     }
 
     crearPersonaColaboradora = async (req, res, next) => {
-        let colaborador;
         try {
-            colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
-
+            const colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
             const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
 
             return res.status(201).json(aPersonaColaboradoraPropia(colaboradorCreado));
@@ -35,13 +37,33 @@ export class PersonaColaboradoraController {
 
     obtenerPersonasColaboradoras = async (req, res, next) => {
         try {
-            const colaboradores =
-                await this.personaColaboradoraService.obtenerPersonasColaboradoras();
-
+            const colaboradores = await this.personaColaboradoraService.obtenerPersonasColaboradoras();
             const data = colaboradores.map(aPersonaColaboradoraPublica);
 
             return res.status(200).json({ data });
+        } catch (error) {
+            return next(error);
+        }
+    }
 
+    obtenerPersonaColaboradora = async (req, res, next) => {
+        try {
+            const persona = await this.personaColaboradoraService.obtenerPorId(req.params.id);
+            return res.status(200).json(aPersonaColaboradoraPublica(persona));
+        } catch (error) {
+            return next(error);
+        }
+    }
+
+    obtenerContacto = async (req, res, next) => {
+        try {
+            const mediosContacto = await this.personaColaboradoraService.obtenerContacto(
+                req.params.id,
+                req.query.colectivoId,
+            );
+            return res.status(200).json({
+                data: mediosContacto.map((medio) => ({ tipo: medio.tipo, valor: medio.valor })),
+            });
         } catch (error) {
             return next(error);
         }
@@ -56,7 +78,15 @@ export class PersonaColaboradoraController {
                 titulo: proyecto.titulo,
                 descripcion: proyecto.descripcion,
                 estado: proyecto.estado,
-                colectivo: { id: proyecto.colectivo.id, nombre: proyecto.colectivo.nombre },
+                busquedaAbierta: proyecto.busquedaAbierta,
+                busquedaAbiertaHasta: proyecto.busquedaAbiertaHasta ?? null,
+                colectivo: {
+                    id: proyecto.colectivo.id,
+                    nombre: proyecto.colectivo.nombre,
+                    ciudad: proyecto.colectivo.ciudad ?? null,
+                    provincia: proyecto.colectivo.provincia?.nombre ?? null,
+                    pais: proyecto.colectivo.pais?.nombre ?? null,
+                },
                 perfilesCompatibles: perfilesCompatibles.map((perfil) => ({
                     id: perfil.id,
                     nombre: perfil.nombre,
@@ -64,6 +94,8 @@ export class PersonaColaboradoraController {
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    habilidadesRequeridas: (perfil.habilidadesRequeridas ?? []).map(aHabilidadResumen),
+                    habilidadesOpcionales: (perfil.habilidadesOpcionales ?? []).map(aHabilidadResumen),
                 })),
             }));
 

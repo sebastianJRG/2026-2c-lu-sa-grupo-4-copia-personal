@@ -25,6 +25,7 @@ const options = {
       { name: 'Perfiles', description: 'Gestión de perfiles de proyectos' },
       { name: 'Notificaciones', description: 'Mensajería interna entre colectivos y personas colaboradoras' },
       { name: 'Hitos', description: 'Gestión de hitos de proyectos' },
+      { name: 'Postulaciones', description: 'Postulaciones de personas colaboradoras a perfiles' },
       { name: 'Usuarios', description: 'Registro, login y gestión de sesión' },
     ],
     security: [{ bearerAuth: [] }],
@@ -192,6 +193,56 @@ const options = {
           properties: {
             nombreUsuario: { type: 'string', example: 'santiRagnar' },
             tipoCuenta: { type: 'string', enum: ['GITHUB', 'GITLAB'], example: 'GITHUB' },
+          },
+        },
+        PostulacionDetalle: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            estado: { type: 'string', enum: ['PENDIENTE', 'ACEPTADA', 'RECHAZADA', 'BAJA'], example: 'PENDIENTE' },
+            esAnonima: { type: 'boolean', example: false },
+            fechaPostulacion: { type: 'string', format: 'date-time' },
+            fechaRevision: { type: 'string', format: 'date-time', nullable: true },
+            fechaBaja: { type: 'string', format: 'date-time', nullable: true },
+            origenBaja: { type: 'string', enum: ['COLECTIVO', 'PERSONA_COLABORADORA'], nullable: true },
+            personaColaboradoraId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            perfilId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            persona: {
+              type: 'object',
+              nullable: true,
+              description: 'Datos públicos de la persona (sin medios de contacto)',
+              properties: {
+                id: { type: 'string' },
+                nombreFantasia: { type: 'string', nullable: true, example: 'santi.dev' },
+                nombre: { type: 'string', example: 'Santiago' },
+                apellido: { type: 'string', example: 'Barrios' },
+                pronombres: { type: 'string', example: 'HE/HIM' },
+                presentacion: { type: 'string' },
+                aceptaMensajeriaInterna: { type: 'boolean' },
+                habilidades: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
+              },
+            },
+            perfil: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                id: { type: 'string' },
+                nombre: { type: 'string', example: 'Frontend' },
+                limiteColaboraciones: { type: 'integer', nullable: true, example: 2 },
+              },
+            },
+            proyecto: {
+              type: 'object',
+              nullable: true,
+              properties: { id: { type: 'string' }, titulo: { type: 'string', example: 'Web del comedor' } },
+            },
+          },
+        },
+        ActualizarEstadoPostulacionRequest: {
+          type: 'object',
+          required: ['estado'],
+          properties: {
+            estado: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA'], example: 'ACEPTADA' },
           },
         },
         MedioContacto: {
@@ -440,6 +491,8 @@ const options = {
               },
               example: ['GRATUITA'],
             },
+            habilidadesRequeridas: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
+            habilidadesOpcionales: { type: 'array', items: { $ref: '#/components/schemas/HabilidadResumen' } },
           },
         },
         ProyectoCompatible: {
@@ -449,7 +502,18 @@ const options = {
             titulo: { type: 'string', example: 'Sitio web institucional' },
             descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
             estado: { type: 'string', enum: ['PUBLICADO', 'CERRADO'], example: 'PUBLICADO' },
-            colectivo: { $ref: '#/components/schemas/ColectivoResumen' },
+            busquedaAbierta: { type: 'boolean', example: true },
+            busquedaAbiertaHasta: { type: 'string', format: 'date-time', nullable: true },
+            colectivo: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                nombre: { type: 'string', example: 'ONG Ejemplo' },
+                ciudad: { type: 'string', nullable: true, example: 'Parque Patricios' },
+                provincia: { type: 'string', nullable: true, example: 'CIUDAD AUTÓNOMA DE BUENOS AIRES' },
+                pais: { type: 'string', nullable: true, example: 'ARGENTINA' },
+              },
+            },
             perfilesCompatibles: {
               type: 'array',
               items: { $ref: '#/components/schemas/PerfilCompatible' },
@@ -474,8 +538,20 @@ const options = {
               },
             },
             perfil: {
-              allOf: [{ $ref: '#/components/schemas/PerfilResumen' }],
+              type: 'object',
               nullable: true,
+              properties: {
+                id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                nombre: { type: 'string', example: 'Frontend' },
+                proyecto: {
+                  type: 'object',
+                  nullable: true,
+                  properties: {
+                    id: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+                    titulo: { type: 'string', example: 'Web del comedor' },
+                  },
+                },
+              },
             },
             mediosExternosUtilizados: {
               type: 'array',

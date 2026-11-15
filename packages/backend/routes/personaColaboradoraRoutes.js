@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
-import { autorizarPropioPerfil } from "../middlewares/autorizarPropioPerfil.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
 import { ROLES } from "../Models/rol.js";
 
 /**
@@ -130,10 +130,97 @@ import { ROLES } from "../Models/rol.js";
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/ProyectoCompatible'
+ *       401:
+ *         description: Falta el token o no es válido
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: El usuario no es una persona colaboradora o el id no es el suyo
  *       404:
  *         description: No existe la persona colaboradora
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+/**
+ * @swagger
+ * /persona-colaboradora/{id}:
+ *   get:
+ *     summary: Obtiene los datos públicos de una persona colaboradora
+ *     description: No incluye los medios de contacto; para eso ver /persona-colaboradora/{id}/contacto.
+ *     tags: [Personas Colaboradoras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora
+ *     responses:
+ *       200:
+ *         description: Datos públicos de la persona colaboradora
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PersonaColaboradora'
+ *       401:
+ *         description: Falta el token o no es válido
+ *       404:
+ *         description: No existe la persona colaboradora
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+/**
+ * @swagger
+ * /persona-colaboradora/{id}/contacto:
+ *   get:
+ *     summary: Obtiene los medios de contacto de una persona colaboradora
+ *     description: >
+ *       Solo accesible para un colectivo que tenga al menos una postulación ACEPTADA de la persona (requisito 3j).
+ *       Mientras no haya autenticación, el colectivo que consulta se indica con el query param colectivoId.
+ *     tags: [Personas Colaboradoras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora
+ *       - in: query
+ *         name: colectivoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id del colectivo que consulta
+ *     responses:
+ *       200:
+ *         description: Medios de contacto de la persona
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/MedioContacto'
+ *       400:
+ *         description: Falta colectivoId
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta el token o no es válido
+ *       403:
+ *         description: El usuario no es un colectivo, colectivoId no es el suyo o el colectivo no tiene una postulación aceptada de esta persona
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No existe la persona colaboradora o el colectivo
  *         content:
  *           application/json:
  *             schema:
@@ -151,17 +238,31 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
     );
 
   router.route("/:id")
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO, ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.obtenerPersonaColaboradora(req, res, next)
+    )
     .patch(
       autenticar,
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
-      autorizarPropioPerfil,
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next)
+    )
+
+  router.route("/:id/contacto")
+    .get(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.query.colectivoId),
+      (req, res, next) => personaColaboradoraController.obtenerContacto(req, res, next)
     )
 
   router.route("/:id/proyectos-compatibles")
     .get(
       autenticar,
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next)
     )
 

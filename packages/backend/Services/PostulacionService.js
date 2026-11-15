@@ -56,8 +56,8 @@ export class PostulacionService {
         return resultado;
     }
 
-    async obtenerPostulaciones() {
-        return await this.postulacionRepository.obtenerTodos();
+    async obtenerPostulaciones(filtros = {}) {
+        return await this.postulacionRepository.buscarConDetalle(filtros);
     }
 
     async actualizarEstadoPostulacion(id, estado) {

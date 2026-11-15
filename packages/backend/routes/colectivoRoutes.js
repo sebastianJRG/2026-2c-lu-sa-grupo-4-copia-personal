@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
-import { autorizarPropioPerfil } from "../middlewares/autorizarPropioPerfil.js";
+import { autorizarPropietario } from "../middlewares/autorizarPropietario.js";
 import { ROLES } from "../Models/rol.js";
 
 /**
@@ -110,6 +110,46 @@ import { ROLES } from "../Models/rol.js";
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+/**
+ * @swagger
+ * /colectivo/{id}/postulaciones:
+ *   get:
+ *     summary: Obtiene las postulaciones recibidas en los perfiles de los proyectos del colectivo
+ *     description: >
+ *       Incluye los datos públicos de la persona (sin medios de contacto), el perfil con su
+ *       limiteColaboraciones y el proyecto. esAnonima solo afecta lo que se muestra públicamente:
+ *       el colectivo siempre ve quién se postuló.
+ *     tags: [Colectivos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id del colectivo
+ *     responses:
+ *       200:
+ *         description: Postulaciones recibidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/PostulacionDetalle'
+ *       401:
+ *         description: Falta el token o no es válido
+ *       403:
+ *         description: El usuario no es un colectivo o el id no es el suyo
+ *       404:
+ *         description: No existe el colectivo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 export function colectivoRoutes(colectivoController) {
   const router = Router();
 
@@ -125,7 +165,7 @@ export function colectivoRoutes(colectivoController) {
     .patch(
       autenticar,
       autorizarRoles(ROLES.COLECTIVO),
-      autorizarPropioPerfil,
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => colectivoController.actualizarColectivo(req, res, next)
     )
 
@@ -133,6 +173,7 @@ export function colectivoRoutes(colectivoController) {
     .get(
       autenticar,
       autorizarRoles(ROLES.COLECTIVO),
+      autorizarPropietario((req) => req.params.id),
       (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next)
     )
 

@@ -4,12 +4,14 @@ import { BadRequestError, NotFoundError } from "../../errors/AppError.js";
 import { TipoColectivo } from "../../Models/tipoColectivo.js";
 import { Pais } from "../../Models/pais.js";
 import { Provincia } from "../../Models/provincia.js";
+import { Colectivo } from "../../Models/colectivo.js";
 
 describe("ColectivoService", () => {
     let colectivoRepository;
     let paisService;
     let provinciaService;
     let tipoColectivoService;
+    let postulacionRepository;
     let service;
 
     beforeEach(() => {
@@ -18,6 +20,10 @@ describe("ColectivoService", () => {
             obtenerTodos: jest.fn(),
             buscarPorId: jest.fn(),
             actualizar: jest.fn(),
+        };
+
+        postulacionRepository = {
+            buscarConDetalle: jest.fn(),
         };
 
         paisService = {
@@ -36,7 +42,8 @@ describe("ColectivoService", () => {
             colectivoRepository,
             paisService,
             provinciaService,
-            tipoColectivoService
+            tipoColectivoService,
+            postulacionRepository
         );
     });
 
@@ -171,6 +178,30 @@ describe("ColectivoService", () => {
 
         expect(colectivoRepository.crear)
             .not.toHaveBeenCalled();
+    });
+
+    describe("obtenerPostulaciones", () => {
+        test("busca con detalle las postulaciones de los perfiles de todos los proyectos del colectivo", async () => {
+            const colectivo = new Colectivo("ONG", "", "ONG", "Argentina", "CABA", "Palermo");
+            colectivo.proyectos = [{ perfiles: ["perf1"] }, { perfiles: ["perf2", "perf3"] }];
+            const postulaciones = [{ id: "post1" }];
+            colectivoRepository.buscarPorId.mockResolvedValue(colectivo);
+            postulacionRepository.buscarConDetalle.mockResolvedValue(postulaciones);
+
+            const resultado = await service.obtenerPostulaciones("c1");
+
+            expect(resultado).toBe(postulaciones);
+            expect(postulacionRepository.buscarConDetalle).toHaveBeenCalledWith({
+                perfilesIds: ["perf1", "perf2", "perf3"],
+            });
+        });
+
+        test("falla con NotFoundError si el colectivo no existe", async () => {
+            colectivoRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.obtenerPostulaciones("noexiste")).rejects.toThrow(NotFoundError);
+            expect(postulacionRepository.buscarConDetalle).not.toHaveBeenCalled();
+        });
     });
 
     test("crea un colectivo sin ubicación", async () => {
