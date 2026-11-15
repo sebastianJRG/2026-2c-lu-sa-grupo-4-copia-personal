@@ -322,5 +322,22 @@ export class ProyectoService {
         return contador;
     }
 
+    async contarAceptadasPorPerfil(proyectos) {
+        const perfilesIds = proyectos.flatMap((proyecto) =>
+            (proyecto.perfiles ?? []).map((perfil) => new mongoose.Types.ObjectId(perfil.id))
+        );
 
+        if (perfilesIds.length === 0) {
+            return {};
+        }
+
+        const resultados = await this.postulacionRepository.modelo.aggregate([
+            { $match: { perfilId: { $in: perfilesIds }, estado: EstadoPostulacion.ACEPTADA } },
+            { $group: { _id: "$perfilId", cantidad: { $sum: 1 } } },
+        ]);
+
+        return Object.fromEntries(
+            resultados.map((resultado) => [String(resultado._id), resultado.cantidad])
+        );
+    }
 }

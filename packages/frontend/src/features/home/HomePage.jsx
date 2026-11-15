@@ -11,10 +11,11 @@ import { Skeleton } from "../../components/Skeleton";
 import { Alert } from "../../components/Alert";
 import { EmptyState } from "../../components/EmptyState";
 import { Button } from "../../components/Button";
-import { formatearFecha, MODALIDADES } from "../../utils/formato";
+import { formatearFecha, MODALIDADES, ROLES } from "../../utils/formato";
 import { LandingPage } from "./LandingPage";
+import { coincidenciaDeProyecto } from "./coincidencia";
 
-function aCard(proyecto) {
+function aCard(proyecto, codigosPersona) {
   const perfiles = proyecto.perfiles ?? [];
   const primero = perfiles[0];
   return {
@@ -31,7 +32,9 @@ function aCard(proyecto) {
         ...(perfil.habilidadesOpcionales ?? []).map((h) => ({ codigo: h.codigo, opcional: true })),
       ],
       modalidadesColaboracion: perfil.modalidadesColaboracion ?? [],
+      cupos: { ocupados: perfil.colaboracionesAceptadas ?? 0, limite: perfil.limiteColaboraciones ?? null },
     })),
+    compatibilidad: codigosPersona ? coincidenciaDeProyecto(proyecto, codigosPersona) : undefined,
     compromiso: primero?.cantidadHoras ? { cantidad: primero.cantidadHoras, unidad: primero.unidadCompromiso } : undefined,
     modalidad: primero?.modalidadesColaboracion?.[0],
     busquedaAbiertaHasta: proyecto.busquedaAbierta ? formatearFecha(proyecto.busquedaAbiertaHasta) : undefined,
@@ -71,11 +74,20 @@ function modalidadesDeProyecto(proyecto) {
 function ListadoProyectos() {
   const [params, setParams] = useSearchParams();
   const busqueda = params.get("q")?.trim() ?? "";
+  const { usuario } = useAuth();
+  const codigosPersona = useMemo(
+    () =>
+      usuario?.rol === ROLES.PERSONA_COLABORADORA
+        ? (usuario.perfil?.habilidades ?? []).map((h) => h.codigo)
+        : undefined,
+    [usuario],
+  );
   const { data, cargando, error, recargar } = useFetch(proyectoService.listar);
   const { data: habilidadesData } = useFetch(catalogoService.habilidades);
 
   const [habilidadesElegidas, setHabilidadesElegidas] = useState([]);
   const [modalidadElegida, setModalidadElegida] = useState("");
+  const [orden, setOrden] = useState("recientes");
 
   const proyectos = useMemo(() => {
     let filtrados = (data ?? []).filter((p) => !busqueda || coincide(p, busqueda));
@@ -94,9 +106,9 @@ function ListadoProyectos() {
     return [...filtrados].sort((a, b) => {
       const fa = new Date(a.fechaAlta ?? 0).getTime();
       const fb = new Date(b.fechaAlta ?? 0).getTime();
-      return fb - fa;
+      return orden === "antiguos" ? fa - fb : fb - fa;
     });
-  }, [data, busqueda, habilidadesElegidas, modalidadElegida]);
+  }, [data, busqueda, habilidadesElegidas, modalidadElegida, orden]);
 
   const abiertos = (data ?? []).filter((p) => p.estado !== "CERRADO").length;
   const opciones = useMemo(() => (habilidadesData ?? []), [habilidadesData]);
@@ -157,12 +169,27 @@ function ListadoProyectos() {
               ))}
             </select>
           </div>
+          <div style={{ marginBottom: "12px" }}>
+            <label htmlFor="filtro-orden" className="g4-overline" style={{ display: "block", marginBottom: "6px" }}>
+              Ordenar por fecha de alta:
+            </label>
+            <select
+              id="filtro-orden"
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+              style={{ width: "100%", padding: "6px 10px", boxSizing: "border-box" }}
+            >
+              <option value="recientes">MÁS RECIENTES</option>
+              <option value="antiguos">MÁS ANTIGUOS</option>
+            </select>
+          </div>
           <button
             type="button"
             className="g4-btn g4-btn-secondary g4-btn-sm"
             onClick={() => {
               setHabilidadesElegidas([]);
               setModalidadElegida("");
+              setOrden("recientes");
             }}
             style={{ width: "100%" }}
           >
@@ -201,7 +228,7 @@ function ListadoProyectos() {
       ) : (
         <section aria-label="Listado de proyectos" className="g4-grilla">
           {proyectos.map((proyecto) => {
-            const { id, ...card } = aCard(proyecto);
+            const { id, ...card } = aCard(proyecto, codigosPersona);
             return <ProyectoCard key={id} {...card} />;
           })}
         </section>
