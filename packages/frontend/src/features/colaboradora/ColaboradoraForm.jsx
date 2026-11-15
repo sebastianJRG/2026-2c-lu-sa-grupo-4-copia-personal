@@ -136,13 +136,19 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
   const enviar = async (evento) => {
     evento?.preventDefault();
     setErrorGeneral(null);
-    for (let i = 0; i < PASOS.length; i++) {
-      const nuevos = validarPaso(i, valores, esAlta);
-      if (Object.keys(nuevos).length) {
-        setErrores(nuevos);
-        setPaso(i);
-        return;
+    if (esAlta) {
+      for (let i = 0; i < PASOS.length; i++) {
+        const nuevos = validarPaso(i, valores, esAlta);
+        if (Object.keys(nuevos).length) {
+          setErrores(nuevos);
+          setPaso(i);
+          return;
+        }
       }
+    } else {
+      const nuevos = Object.assign({}, ...PASOS.map((_, i) => validarPaso(i, valores, esAlta)));
+      setErrores(nuevos);
+      if (Object.keys(nuevos).length) return;
     }
     setEnviando(true);
     try {
@@ -153,7 +159,198 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
     }
   };
 
-  const esUltimo = paso === PASOS.length - 1;
+  // En la edición no hay pasos: se muestran todas las secciones juntas.
+  const esUltimo = !esAlta || paso === PASOS.length - 1;
+
+  const contenidoPaso = (p) => (
+    <>
+      {p === 0 ? (
+        <>
+          {esAlta ? (
+            <>
+              <Field
+                id="persona-email"
+                label="Nombre de usuario"
+                hint="Lo vas a usar para ingresar. No hace falta que sea un email, y no se muestra públicamente."
+                error={errores.email}
+              >
+                <input type="text" autoComplete="username" value={valores.email} onChange={cambiar("email")} />
+              </Field>
+              <Field
+                id="persona-password"
+                label="Contraseña"
+                hint="Al menos 8 caracteres, con mayúscula, minúscula, número y carácter especial."
+                error={errores.password}
+              >
+                <input type="password" autoComplete="new-password" value={valores.password} onChange={cambiar("password")} />
+              </Field>
+            </>
+          ) : null}
+          <Field
+            id="persona-fantasia"
+            label="Nombre de fantasía"
+            hint="Si preferís mantenerte en el anonimato, completá solo este campo."
+            error={errores.nombreFantasia}
+            opcional
+          >
+            <input type="text" autoComplete="nickname" value={valores.nombreFantasia} onChange={cambiar("nombreFantasia")} />
+          </Field>
+          <div className="g4-form-fila">
+            <Field id="persona-nombre" label="Nombre" error={errores.nombre} opcional>
+              <input type="text" autoComplete="given-name" value={valores.nombre} onChange={cambiar("nombre")} />
+            </Field>
+            <Field id="persona-apellido" label="Apellido" error={errores.apellido} opcional>
+              <input type="text" autoComplete="family-name" value={valores.apellido} onChange={cambiar("apellido")} />
+            </Field>
+          </div>
+          <Field id="persona-pronombres" label="Pronombres" opcional>
+            <select value={valores.pronombres} onChange={cambiar("pronombres")}>
+              {PRONOMBRES.map((p) => (
+                <option key={p.valor} value={p.valor}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id="persona-presentacion" label="Presentación" hint="Unas líneas sobre vos y lo que te interesa hacer." opcional>
+            <textarea value={valores.presentacion} onChange={cambiar("presentacion")} />
+          </Field>
+        </>
+      ) : null}
+
+      {p === 1 ? (
+        <>
+          <p className="g4-texto-ayuda">Sumá tus cuentas de GitHub o GitLab para que los colectivos vean tu trabajo. Es opcional.</p>
+          {valores.cuentas.length ? (
+            <ul className="g4-lista-editable">
+              {valores.cuentas.map((cuenta, i) => (
+                <li key={i} className="g4-lista-item">
+                  <Field id={`cuenta-tipo-${i}`} label="Plataforma">
+                    <select value={cuenta.tipoCuenta} onChange={(e) => actualizarItem("cuentas", i, { tipoCuenta: e.target.value })}>
+                      {TIPOS_CUENTA.map((t) => (
+                        <option key={t.valor} value={t.valor}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field id={`cuenta-usuario-${i}`} label="Usuario" error={errores[`cuenta-${i}`]}>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      value={cuenta.nombreUsuario}
+                      onChange={(e) => actualizarItem("cuentas", i, { nombreUsuario: e.target.value })}
+                    />
+                  </Field>
+                  <Button variant="danger" onClick={() => quitarItem("cuentas", i)} aria-label={`Quitar la cuenta ${i + 1}`}>
+                    Quitar
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div>
+            <Button onClick={() => set("cuentas", [...valores.cuentas, { tipoCuenta: "GITHUB", nombreUsuario: "" }])}>Agregar cuenta</Button>
+          </div>
+        </>
+      ) : null}
+
+      {p === 2 ? (
+        habilidades.cargando ? (
+          <Skeleton variante="texto" cantidad={3} etiqueta="Cargando habilidades…" />
+        ) : habilidades.error ? (
+          <Alert
+            tono="danger"
+            titulo="No pudimos cargar las habilidades"
+            accion={
+              <Button size="sm" onClick={habilidades.recargar}>
+                Reintentar
+              </Button>
+            }
+          >
+            {habilidades.error.message}
+          </Alert>
+        ) : habilidades.data.length === 0 ? (
+          <Alert tono="warning" titulo="Todavía no hay habilidades cargadas">
+            Podés seguir sin elegir y sumarlas más adelante desde tu perfil.
+          </Alert>
+        ) : (
+          <>
+            <p className="g4-texto-ayuda">
+              Elegí las que manejás. Con ellas te mostramos los proyectos que te necesitan.
+              {valores.habilidadesIds.length ? ` Elegiste ${valores.habilidadesIds.length}.` : ""}
+            </p>
+            <div className="g4-habilidades" role="group" aria-label="Habilidades">
+              {habilidades.data.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  className="g4-habilidad-opcion"
+                  aria-pressed={valores.habilidadesIds.includes(h.id) ? "true" : "false"}
+                  onClick={() => alternarHabilidad(h.id)}
+                  title={h.descripcion || undefined}
+                >
+                  <HabilidadChip codigo={h.codigo} titulo={h.titulo} />
+                </button>
+              ))}
+            </div>
+          </>
+        )
+      ) : null}
+
+      {p === 3 ? (
+        <>
+          <p className="g4-texto-ayuda">
+            Tus medios de contacto no se muestran públicamente: solo los ven los colectivos que acepten tu postulación.
+          </p>
+          {valores.mediosContacto.length ? (
+            <ul className="g4-lista-editable">
+              {valores.mediosContacto.map((medio, i) => (
+                <li key={i} className="g4-lista-item">
+                  <Field id={`medio-tipo-${i}`} label="Medio">
+                    <select value={medio.tipo} onChange={(e) => actualizarItem("mediosContacto", i, { tipo: e.target.value })}>
+                      {TIPOS_MEDIO_CONTACTO.map((t) => (
+                        <option key={t.valor} value={t.valor}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field id={`medio-valor-${i}`} label={medio.tipo === "EMAIL" ? "Email" : "Teléfono"} error={errores[`medio-${i}`]}>
+                    <input
+                      type={medio.tipo === "EMAIL" ? "email" : "tel"}
+                      placeholder={PLACEHOLDER_MEDIO[medio.tipo]}
+                      value={medio.valor}
+                      onChange={(e) => actualizarItem("mediosContacto", i, { valor: e.target.value })}
+                    />
+                  </Field>
+                  <Button variant="danger" onClick={() => quitarItem("mediosContacto", i)} aria-label={`Quitar el medio de contacto ${i + 1}`}>
+                    Quitar
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div>
+            <Button onClick={() => set("mediosContacto", [...valores.mediosContacto, { tipo: "EMAIL", valor: "" }])}>
+              Agregar medio de contacto
+            </Button>
+          </div>
+          <label className="g4-check">
+            <input
+              type="checkbox"
+              checked={valores.aceptaMensajeriaInterna}
+              onChange={(e) => set("aceptaMensajeriaInterna", e.target.checked)}
+            />
+            <span className="g4-check-texto">
+              <strong>Quiero recibir mensajes de colectivos</strong>
+              <span>Te escriben por la mensajería de la plataforma cuando un proyecto necesita tus habilidades.</span>
+            </span>
+          </label>
+        </>
+      ) : null}
+    </>
+  );
 
   return (
     <form
@@ -165,7 +362,7 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
         else continuar();
       }}
     >
-      <Stepper pasos={PASOS} actual={paso} ariaLabel={esAlta ? "Pasos del registro" : "Secciones del perfil"} />
+      {esAlta ? <Stepper pasos={PASOS} actual={paso} ariaLabel="Pasos del registro" /> : null}
 
       {errorGeneral ? (
         <Alert tono="danger" titulo="No pudimos guardar tus datos">
@@ -173,200 +370,24 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
         </Alert>
       ) : null}
 
-      <fieldset className="g4-form-seccion">
-        <legend ref={tituloPaso} tabIndex={-1}>
-          {PASOS[paso]}
-        </legend>
-
-        {paso === 0 ? (
-          <>
-            {esAlta ? (
-              <>
-                <Field
-                  id="persona-email"
-                  label="Nombre de usuario"
-                  hint="Lo vas a usar para ingresar. No hace falta que sea un email, y no se muestra públicamente."
-                  error={errores.email}
-                >
-                  <input type="text" autoComplete="username" value={valores.email} onChange={cambiar("email")} />
-                </Field>
-                <Field
-                  id="persona-password"
-                  label="Contraseña"
-                  hint="Al menos 8 caracteres, con mayúscula, minúscula, número y carácter especial."
-                  error={errores.password}
-                >
-                  <input type="password" autoComplete="new-password" value={valores.password} onChange={cambiar("password")} />
-                </Field>
-              </>
-            ) : null}
-            <Field
-              id="persona-fantasia"
-              label="Nombre de fantasía"
-              hint="Si preferís mantenerte en el anonimato, completá solo este campo."
-              error={errores.nombreFantasia}
-              opcional
-            >
-              <input type="text" autoComplete="nickname" value={valores.nombreFantasia} onChange={cambiar("nombreFantasia")} />
-            </Field>
-            <div className="g4-form-fila">
-              <Field id="persona-nombre" label="Nombre" error={errores.nombre} opcional>
-                <input type="text" autoComplete="given-name" value={valores.nombre} onChange={cambiar("nombre")} />
-              </Field>
-              <Field id="persona-apellido" label="Apellido" error={errores.apellido} opcional>
-                <input type="text" autoComplete="family-name" value={valores.apellido} onChange={cambiar("apellido")} />
-              </Field>
-            </div>
-            <Field id="persona-pronombres" label="Pronombres" opcional>
-              <select value={valores.pronombres} onChange={cambiar("pronombres")}>
-                {PRONOMBRES.map((p) => (
-                  <option key={p.valor} value={p.valor}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field id="persona-presentacion" label="Presentación" hint="Unas líneas sobre vos y lo que te interesa hacer." opcional>
-              <textarea value={valores.presentacion} onChange={cambiar("presentacion")} />
-            </Field>
-          </>
-        ) : null}
-
-        {paso === 1 ? (
-          <>
-            <p className="g4-texto-ayuda">Sumá tus cuentas de GitHub o GitLab para que los colectivos vean tu trabajo. Es opcional.</p>
-            {valores.cuentas.length ? (
-              <ul className="g4-lista-editable">
-                {valores.cuentas.map((cuenta, i) => (
-                  <li key={i} className="g4-lista-item">
-                    <Field id={`cuenta-tipo-${i}`} label="Plataforma">
-                      <select value={cuenta.tipoCuenta} onChange={(e) => actualizarItem("cuentas", i, { tipoCuenta: e.target.value })}>
-                        {TIPOS_CUENTA.map((t) => (
-                          <option key={t.valor} value={t.valor}>
-                            {t.label}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field id={`cuenta-usuario-${i}`} label="Usuario" error={errores[`cuenta-${i}`]}>
-                      <input
-                        type="text"
-                        autoComplete="off"
-                        value={cuenta.nombreUsuario}
-                        onChange={(e) => actualizarItem("cuentas", i, { nombreUsuario: e.target.value })}
-                      />
-                    </Field>
-                    <Button variant="danger" onClick={() => quitarItem("cuentas", i)} aria-label={`Quitar la cuenta ${i + 1}`}>
-                      Quitar
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div>
-              <Button onClick={() => set("cuentas", [...valores.cuentas, { tipoCuenta: "GITHUB", nombreUsuario: "" }])}>Agregar cuenta</Button>
-            </div>
-          </>
-        ) : null}
-
-        {paso === 2 ? (
-          habilidades.cargando ? (
-            <Skeleton variante="texto" cantidad={3} etiqueta="Cargando habilidades…" />
-          ) : habilidades.error ? (
-            <Alert
-              tono="danger"
-              titulo="No pudimos cargar las habilidades"
-              accion={
-                <Button size="sm" onClick={habilidades.recargar}>
-                  Reintentar
-                </Button>
-              }
-            >
-              {habilidades.error.message}
-            </Alert>
-          ) : habilidades.data.length === 0 ? (
-            <Alert tono="warning" titulo="Todavía no hay habilidades cargadas">
-              Podés seguir sin elegir y sumarlas más adelante desde tu perfil.
-            </Alert>
-          ) : (
-            <>
-              <p className="g4-texto-ayuda">
-                Elegí las que manejás. Con ellas te mostramos los proyectos que te necesitan.
-                {valores.habilidadesIds.length ? ` Elegiste ${valores.habilidadesIds.length}.` : ""}
-              </p>
-              <div className="g4-habilidades" role="group" aria-label="Habilidades">
-                {habilidades.data.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    className="g4-habilidad-opcion"
-                    aria-pressed={valores.habilidadesIds.includes(h.id) ? "true" : "false"}
-                    onClick={() => alternarHabilidad(h.id)}
-                    title={h.descripcion || undefined}
-                  >
-                    <HabilidadChip codigo={h.codigo} titulo={h.titulo} />
-                  </button>
-                ))}
-              </div>
-            </>
-          )
-        ) : null}
-
-        {paso === 3 ? (
-          <>
-            <p className="g4-texto-ayuda">
-              Tus medios de contacto no se muestran públicamente: solo los ven los colectivos que acepten tu postulación.
-            </p>
-            {valores.mediosContacto.length ? (
-              <ul className="g4-lista-editable">
-                {valores.mediosContacto.map((medio, i) => (
-                  <li key={i} className="g4-lista-item">
-                    <Field id={`medio-tipo-${i}`} label="Medio">
-                      <select value={medio.tipo} onChange={(e) => actualizarItem("mediosContacto", i, { tipo: e.target.value })}>
-                        {TIPOS_MEDIO_CONTACTO.map((t) => (
-                          <option key={t.valor} value={t.valor}>
-                            {t.label}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field id={`medio-valor-${i}`} label={medio.tipo === "EMAIL" ? "Email" : "Teléfono"} error={errores[`medio-${i}`]}>
-                      <input
-                        type={medio.tipo === "EMAIL" ? "email" : "tel"}
-                        placeholder={PLACEHOLDER_MEDIO[medio.tipo]}
-                        value={medio.valor}
-                        onChange={(e) => actualizarItem("mediosContacto", i, { valor: e.target.value })}
-                      />
-                    </Field>
-                    <Button variant="danger" onClick={() => quitarItem("mediosContacto", i)} aria-label={`Quitar el medio de contacto ${i + 1}`}>
-                      Quitar
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div>
-              <Button onClick={() => set("mediosContacto", [...valores.mediosContacto, { tipo: "EMAIL", valor: "" }])}>
-                Agregar medio de contacto
-              </Button>
-            </div>
-            <label className="g4-check">
-              <input
-                type="checkbox"
-                checked={valores.aceptaMensajeriaInterna}
-                onChange={(e) => set("aceptaMensajeriaInterna", e.target.checked)}
-              />
-              <span className="g4-check-texto">
-                <strong>Quiero recibir mensajes de colectivos</strong>
-                <span>Te escriben por la mensajería de la plataforma cuando un proyecto necesita tus habilidades.</span>
-              </span>
-            </label>
-          </>
-        ) : null}
-      </fieldset>
+      {esAlta ? (
+        <fieldset className="g4-form-seccion">
+          <legend ref={tituloPaso} tabIndex={-1}>
+            {PASOS[paso]}
+          </legend>
+          {contenidoPaso(paso)}
+        </fieldset>
+      ) : (
+        PASOS.map((titulo, i) => (
+          <fieldset key={titulo} className="g4-form-seccion">
+            <legend>{titulo}</legend>
+            {contenidoPaso(i)}
+          </fieldset>
+        ))
+      )}
 
       <div className="g4-acciones">
-        {paso > 0 ? (
+        {esAlta && paso > 0 ? (
           <Button variant="quiet" onClick={() => setPaso(paso - 1)}>
             Volver
           </Button>
@@ -377,16 +398,9 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
         ) : (
           <span />
         )}
-        <span className="g4-acciones-grupo">
-          {!esAlta && !esUltimo ? (
-            <Button onClick={enviar} disabled={enviando}>
-              Guardar cambios
-            </Button>
-          ) : null}
-          <Button type="submit" variant="primary" cargando={esUltimo && enviando}>
-            {esUltimo ? (enviando ? textoEnviando : textoEnviar) : "Continuar"}
-          </Button>
-        </span>
+        <Button type="submit" variant="primary" cargando={esUltimo && enviando}>
+          {esUltimo ? (enviando ? textoEnviando : textoEnviar) : "Continuar"}
+        </Button>
       </div>
     </form>
   );
