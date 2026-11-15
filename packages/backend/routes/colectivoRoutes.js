@@ -161,6 +161,17 @@ export function colectivoRoutes(colectivoController) {
       (req, res, next) => colectivoController.crearColectivo(req, res, next)
     );
 
+  // "/baja-colaborador" tiene que registrarse antes que "/:id": Express matchea
+  // por orden de registro, y "/:id" (un solo segmento, igual que "baja-colaborador")
+  // la taparía, cayendo en autorizarPropietario con id="baja-colaborador" en vez
+  // de llegar nunca al controller real.
+  router.route("/baja-colaborador")
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.COLECTIVO),
+      (req, res, next) => colectivoController.desanotarColaborador(req, res, next)
+    )
+
   router.route("/:id")
     .patch(
       autenticar,
@@ -175,13 +186,6 @@ export function colectivoRoutes(colectivoController) {
       autorizarRoles(ROLES.COLECTIVO),
       autorizarPropietario((req) => req.params.id),
       (req, res, next) => colectivoController.obtenerPostulaciones(req, res, next)
-    )
-
-  router.route("/baja-colaborador")
-    .patch(
-      autenticar,
-      autorizarRoles(ROLES.COLECTIVO),
-      (req, res, next) => colectivoController.desanotarColaborador(req, res, next)
     )
 
   return router;

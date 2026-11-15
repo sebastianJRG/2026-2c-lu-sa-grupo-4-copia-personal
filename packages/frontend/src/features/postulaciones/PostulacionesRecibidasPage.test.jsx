@@ -144,5 +144,5 @@ test("sin postulaciones lo explica", async () => {
 test("una persona colaboradora no puede usar la pantalla", () => {
   useIdentidad.mockReturnValue(identidadPersona());
   renderPantalla(<PostulacionesRecibidasPage />);
-  expect(screen.getByText("Esta pantalla es para colectivos")).toBeInTheDocument();
+  expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
 });

@@ -80,6 +80,6 @@ test("un colectivo no puede usar la pantalla", () => {
   useIdentidad.mockReturnValue(identidadColectivo());
   renderPantalla(<BuscarProyectosPage />);
 
-  expect(screen.getByText("Esta pantalla es para personas colaboradoras")).toBeInTheDocument();
+  expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
   expect(personaColaboradoraService.proyectosCompatibles).not.toHaveBeenCalled();
 });

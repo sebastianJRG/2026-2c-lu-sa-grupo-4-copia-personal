@@ -33,6 +33,15 @@ describe("Proyecto", () => {
         expect(proyecto.fechaCierre).toBeInstanceOf(Date);
     });
 
+    test("cerrar un proyecto también deja de aceptar nuevas postulaciones", () => {
+        const proyecto = crearProyecto();
+        proyecto.busquedaAbierta = true;
+
+        proyecto.cerrar();
+
+        expect(proyecto.busquedaAbierta).toBe(false);
+    });
+
     test("no se puede cerrar un proyecto que ya está cerrado", () => {
         const proyecto = crearProyecto();
 

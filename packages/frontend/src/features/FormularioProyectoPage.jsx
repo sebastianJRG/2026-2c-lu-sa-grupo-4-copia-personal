@@ -11,6 +11,7 @@ import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
 import { HitosProyecto } from "../components/HitosProyecto";
 import { PerfilesProyecto } from "../components/PerfilesProyecto";
+import { NotFoundPage } from "./NotFoundPage";
 
 const FORMULARIO_INICIAL = {
     titulo: "",
@@ -186,14 +187,20 @@ export function FormularioProyectoPage({ modo = "crear" }) {
         );
     }
 
-    if (!usuario || usuario.rol !== ROLES.COLECTIVO) {
+    if (!usuario) {
         return (
             <EmptyState
-                titulo="Acceso restringido"
+                titulo="Iniciá sesión"
                 descripcion="Necesitás una cuenta de colectivo para administrar proyectos."
-                accion={<Link to="/mis-proyectos">Volver</Link>}
+                accion={<Link to="/login">Iniciar sesión</Link>}
             />
         );
+    }
+
+    // Rol incorrecto (ya logueado, pero no como colectivo): 404, no un mensaje
+    // que le confirme a una persona colaboradora que esto es cosa de colectivos.
+    if (usuario.rol !== ROLES.COLECTIVO) {
+        return <NotFoundPage />;
     }
 
     if (!colectivoId) {

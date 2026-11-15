@@ -22,7 +22,7 @@ export class ColaboracionService {
         const habilidadRequerida = habilidadesRequeridas.some(habRequerida =>
             colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
         );
-        if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
+        if (!habilidadRequerida) throw new UnprocessableEntityError(`No tenés ninguna de las habilidades que requiere este perfil`);
 
         const colaboracion = new Colaboracion(
             request.personaColaboradoraId,
