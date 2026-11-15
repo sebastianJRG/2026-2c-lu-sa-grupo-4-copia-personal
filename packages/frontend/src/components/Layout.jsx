@@ -10,12 +10,9 @@ const LINKS = {
   publico: [{ label: "Inicio", href: "/" }],
   [ROLES.COLECTIVO]: [
     { label: "Proyectos", href: "/" },
-    { label: "Mis datos", href: "/colectivo/editar" },
+    { label: "Buscar colaboradoras", href: "/buscar-colaboradoras" },
   ],
-  [ROLES.PERSONA_COLABORADORA]: [
-    { label: "Proyectos", href: "/" },
-    { label: "Mi perfil", href: "/colaboradora/editar" },
-  ],
+  [ROLES.PERSONA_COLABORADORA]: [{ label: "Proyectos", href: "/" }],
 };
 
 const PERFIL_HREF = {
