@@ -101,5 +101,5 @@ test("si falla la carga permite reintentar", async () => {
 test("un colectivo no puede usar la pantalla", () => {
   useIdentidad.mockReturnValue(identidadColectivo());
   renderPantalla(<MisPostulacionesPage />);
-  expect(screen.getByText("Esta pantalla es para personas colaboradoras")).toBeInTheDocument();
+  expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
 });

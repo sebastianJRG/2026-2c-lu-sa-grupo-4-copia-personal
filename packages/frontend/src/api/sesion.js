@@ -1,3 +1,5 @@
+import { irALogin } from "../utils/navegacion";
+
 const CLAVE_ACCESS_TOKEN = "g4-access-token";
 const CLAVE_REFRESH_TOKEN = "g4-refresh-token";
 const oyentes = new Set();
@@ -37,7 +39,11 @@ export function alExpirarSesion(oyente) {
   return () => oyentes.delete(oyente);
 }
 
+// Se llama tanto cuando el access token vence sin poder renovarse (ver
+// apiCliente.js) como desde el mock (authMock.js) cuando el token guardado
+// ya no es válido. En los dos casos el destino es el mismo: afuera y al login.
 export function notificarSesionExpirada() {
   guardarTokens();
   oyentes.forEach((oyente) => oyente());
+  irALogin();
 }

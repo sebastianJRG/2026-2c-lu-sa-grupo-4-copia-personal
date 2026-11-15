@@ -114,5 +114,5 @@ test("sin perfilId pide elegir un perfil", () => {
 test("una persona colaboradora no puede usar la pantalla", () => {
   useIdentidad.mockReturnValue(identidadPersona());
   abrir();
-  expect(screen.getByText("Esta pantalla es para colectivos")).toBeInTheDocument();
+  expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
 });
