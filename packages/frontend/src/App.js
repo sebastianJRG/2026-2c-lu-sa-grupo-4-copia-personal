@@ -23,6 +23,7 @@ import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesP
 import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
 import { MensajesPage } from "./features/mensajes/MensajesPage";
 import { registrarNavegador } from "./utils/navegacion";
+import { GestionHitosPage } from "./features/GestionHitosPage";
 
 // apiCliente.js (fuera de React) necesita poder navegar a /login cuando se
 // vence la sesión; useNavigate() solo existe acá adentro, así que lo registra
@@ -74,6 +75,7 @@ function App() {
               <Route path="/proyecto/editar" element={<FormularioProyectoPage modo="editar" />}/>
               <Route path="/proyecto" element={<DetalleProyectoPage />} />
               <Route path="/proyecto/avance" element={<AvanceProyectoPage />} />
+              <Route path="/proyecto/hitos" element={<GestionHitosPage />}/>
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

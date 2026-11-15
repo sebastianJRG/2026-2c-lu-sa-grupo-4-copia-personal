@@ -218,6 +218,12 @@ export function MisProyectosPage() {
                                                 Editar
                                             </Link>
 
+                                            <Link
+                                                to={`/proyecto/hitos?id=${encodeURIComponent(proyecto.id)}`}
+                                            >
+                                                Gestionar hitos
+                                            </Link>
+
                                             <button
                                                 type="button"
                                                 className="g4-mis-proyectos-cerrar"

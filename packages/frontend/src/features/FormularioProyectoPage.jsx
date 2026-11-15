@@ -9,7 +9,6 @@ import { useFetch } from "../hooks/useFetch";
 import { ROLES } from "../utils/formato";
 import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
-import { HitosProyecto } from "../components/HitosProyecto";
 import { PerfilesProyecto } from "../components/PerfilesProyecto";
 import { CrearPerfilProyecto } from "../components/CrearPerfilProyecto";
 import { NotFoundPage } from "./NotFoundPage";
@@ -448,10 +447,19 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                             </p>
 
                             {perfilesDisponibles.length === 0 ? (
-                                <p>
-                                    Todavía no hay perfiles disponibles.
-                                    Creá uno utilizando el formulario siguiente.
-                                </p>
+                                <div className="g4-perfiles-vacio">
+                                    <h3>Todavía no hay perfiles disponibles</h3>
+
+                                    <p>
+                                        Tu proyecto necesita al menos un perfil
+                                        para recibir postulaciones.
+                                    </p>
+
+                                    <p>
+                                        Podés crear uno completando el formulario
+                                        que aparece a continuación.
+                                    </p>
+                                </div>
                             ) : (
                                 <div className="g4-proyecto-perfiles-lista">
                                     {perfilesDisponibles.map((perfil) => (
@@ -527,7 +535,23 @@ export function FormularioProyectoPage({ modo = "crear" }) {
             {editando && proyectoId && (
                 <>
                     <PerfilesProyecto proyectoId={proyectoId} />
-                    <HitosProyecto proyectoId={proyectoId} />
+
+                    <div className="g4-form-seccion">
+                        <h2>Avances del proyecto</h2>
+
+                        <p className="g4-texto-ayuda">
+                            Registrá nuevos hitos, actualizá los existentes
+                            y administrá el progreso del proyecto desde
+                            una pantalla independiente.
+                        </p>
+
+                        <Link
+                            to={`/proyecto/hitos?id=${encodeURIComponent(proyectoId)}`}
+                            className="g4-btn g4-btn-primary g4-btn-md"
+                        >
+                            Gestionar hitos
+                        </Link>
+                    </div>
                 </>
             )}
         </div>
