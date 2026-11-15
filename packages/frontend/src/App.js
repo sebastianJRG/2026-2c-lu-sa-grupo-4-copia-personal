@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { Layout } from "./components/Layout";
@@ -22,10 +23,23 @@ import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaborado
 import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesPage";
 import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
 import { MensajesPage } from "./features/mensajes/MensajesPage";
+import { registrarNavegador } from "./utils/navegacion";
+
+// apiCliente.js (fuera de React) necesita poder navegar a /login cuando se
+// vence la sesión; useNavigate() solo existe acá adentro, así que lo registra
+// una vez al montar.
+function RegistrarNavegacion() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    registrarNavegador(navigate);
+  }, [navigate]);
+  return null;
+}
 
 function App() {
   return (
     <BrowserRouter>
+      <RegistrarNavegacion />
       <AuthProvider>
         <ToastProvider>
           <Routes>

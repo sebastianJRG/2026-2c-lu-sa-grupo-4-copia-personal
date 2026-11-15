@@ -160,5 +160,5 @@ test("si el colectivo no tiene perfiles abiertos lo explica", async () => {
 test("una persona colaboradora no puede usar la pantalla", () => {
   useIdentidad.mockReturnValue(identidadPersona());
   abrir();
-  expect(screen.getByText("Esta pantalla es para colectivos")).toBeInTheDocument();
+  expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
 });

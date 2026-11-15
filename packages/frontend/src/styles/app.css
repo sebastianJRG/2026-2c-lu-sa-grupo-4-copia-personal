@@ -767,6 +767,22 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
   width: fit-content;
 }
 
+/* Igual que un link de "volver" (ver .g4-detalle-volver), pero como <button>
+   para los casos que navegan con navigate(-1) en vez de un destino fijo. */
+.g4-boton-volver {
+  font: inherit;
+  font-weight: 700;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .g4-detalle-encabezado {
   display: flex;
   justify-content: space-between;
