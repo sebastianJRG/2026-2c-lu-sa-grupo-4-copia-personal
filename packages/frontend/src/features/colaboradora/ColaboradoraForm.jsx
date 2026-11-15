@@ -8,6 +8,7 @@ import { Alert } from "../../components/Alert";
 import { Skeleton } from "../../components/Skeleton";
 import { HabilidadChip } from "../../components/HabilidadChip";
 import { PRONOMBRES, TIPOS_CUENTA, TIPOS_MEDIO_CONTACTO } from "../../utils/formato";
+import { validarContrasenia, validarNombreUsuario } from "../../utils/validaciones";
 
 const PASOS = ["Tus datos", "Cuentas", "Habilidades", "Contacto"];
 
@@ -37,8 +38,10 @@ function validarPaso(paso, v, esAlta) {
   const errores = {};
   if (paso === 0) {
     if (esAlta) {
-      if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) errores.email = "Ingresá un email válido, por ejemplo nombre@dominio.com";
-      if (v.password.length < 8) errores.password = "La contraseña tiene que tener al menos 8 caracteres";
+      const errorUsuario = validarNombreUsuario(v.email);
+      if (errorUsuario) errores.email = errorUsuario;
+      const errorPassword = validarContrasenia(v.password);
+      if (errorPassword) errores.password = errorPassword;
     }
     const tieneNombreCompleto = v.nombre.trim() && v.apellido.trim();
     if (!v.nombreFantasia.trim() && !tieneNombreCompleto) {
@@ -179,10 +182,20 @@ export function ColaboradoraForm({ persona, textoEnviar, textoEnviando, onEnviar
           <>
             {esAlta ? (
               <>
-                <Field id="persona-email" label="Email" hint="Lo vas a usar para ingresar. No se muestra públicamente." error={errores.email}>
-                  <input type="email" autoComplete="email" value={valores.email} onChange={cambiar("email")} />
+                <Field
+                  id="persona-email"
+                  label="Nombre de usuario"
+                  hint="Lo vas a usar para ingresar. No hace falta que sea un email, y no se muestra públicamente."
+                  error={errores.email}
+                >
+                  <input type="text" autoComplete="username" value={valores.email} onChange={cambiar("email")} />
                 </Field>
-                <Field id="persona-password" label="Contraseña" hint="Al menos 8 caracteres." error={errores.password}>
+                <Field
+                  id="persona-password"
+                  label="Contraseña"
+                  hint="Al menos 8 caracteres, con mayúscula, minúscula, número y carácter especial."
+                  error={errores.password}
+                >
                   <input type="password" autoComplete="new-password" value={valores.password} onChange={cambiar("password")} />
                 </Field>
               </>

@@ -7,7 +7,7 @@ import { useTema } from "../hooks/useTema";
 import { ROLES, nombreVisible } from "../utils/formato";
 
 const LINKS = {
-  publico: [{ label: "Proyectos", href: "/" }],
+  publico: [{ label: "Inicio", href: "/" }],
   [ROLES.COLECTIVO]: [
     { label: "Proyectos", href: "/" },
     { label: "Mis datos", href: "/colectivo/editar" },

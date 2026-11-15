@@ -8,8 +8,8 @@ services:
     environment:
       - SERVER_PORT=8000
       - MONGODB_URI=mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-admin}@db:27017/${MONGO_DB:-app}?authSource=admin
-      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-dev-access-secret-no-usar-en-produccion}
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-dev-refresh-secret-no-usar-en-produccion}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?falta JWT_ACCESS_SECRET, copia .env.example a .env}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?falta JWT_REFRESH_SECRET, copia .env.example a .env}
     depends_on:
       db:
         condition: service_healthy

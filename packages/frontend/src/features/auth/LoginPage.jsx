@@ -27,7 +27,7 @@ export function LoginPage() {
 
   const validar = () => {
     const nuevos = {};
-    if (!email.trim()) nuevos.email = "Ingresá tu email";
+    if (!email.trim()) nuevos.email = "Ingresá tu nombre de usuario";
     if (!password) nuevos.password = "Ingresá tu contraseña";
     setErrores(nuevos);
     return Object.keys(nuevos).length === 0;
@@ -43,7 +43,9 @@ export function LoginPage() {
       mostrar(`Hola, ${nombreVisible(nuevo)}`);
       navigate(destino, { replace: true });
     } catch (error) {
-      setErrorGeneral(error.status === 401 ? "El email o la contraseña no coinciden. Revisalos e intentá de nuevo." : error.message);
+      setErrorGeneral(
+        error.status === 401 ? "El nombre de usuario o la contraseña no coinciden. Revisalos e intentá de nuevo." : error.message,
+      );
       setEnviando(false);
     }
   };
@@ -62,8 +64,8 @@ export function LoginPage() {
             colectivo@demo.com o persona@demo.com, contraseña demo1234.
           </Alert>
         ) : null}
-        <Field id="login-email" label="Email" error={errores.email}>
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field id="login-email" label="Nombre de usuario" error={errores.email}>
+          <input type="text" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field id="login-password" label="Contraseña" error={errores.password}>
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />

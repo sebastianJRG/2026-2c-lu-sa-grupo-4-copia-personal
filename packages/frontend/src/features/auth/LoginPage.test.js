@@ -31,7 +31,7 @@ function renderizar() {
 }
 
 async function completarYEnviar() {
-  await userEvent.type(screen.getByLabelText("Email"), "persona@demo.com");
+  await userEvent.type(screen.getByLabelText("Nombre de usuario"), "persona1");
   await userEvent.type(screen.getByLabelText("Contraseña"), "incorrecta");
   await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
 }
@@ -44,7 +44,7 @@ beforeEach(() => {
 test("muestra los errores de validación sin llamar al backend", async () => {
   renderizar();
   await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
-  expect(screen.getByText("Ingresá tu email")).toBeInTheDocument();
+  expect(screen.getByText("Ingresá tu nombre de usuario")).toBeInTheDocument();
   expect(screen.getByText("Ingresá tu contraseña")).toBeInTheDocument();
   expect(authService.login).not.toHaveBeenCalled();
 });
@@ -64,23 +64,26 @@ test("deshabilita el botón mientras espera y muestra el error de credenciales",
   expect(boton).toBeDisabled();
   expect(boton).toHaveAttribute("aria-busy", "true");
 
-  const error = new Error("Email o contraseña incorrectos");
+  const error = new Error("Nombre de usuario o contraseña incorrectos");
   error.status = 401;
   rechazar(error);
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("El email o la contraseña no coinciden");
+  expect(await screen.findByRole("alert")).toHaveTextContent("El nombre de usuario o la contraseña no coinciden");
   expect(screen.getByRole("button", { name: "Ingresar" })).toBeEnabled();
 });
 
 test("con credenciales válidas inicia sesión y vuelve al inicio", async () => {
+  // authService.login ya guarda los tokens (ver api/sesion.js); acá solo
+  // resuelve al usuario, que es lo que necesita AuthContext para su estado.
   authService.login.mockResolvedValue({
-    token: "token",
-    usuario: { id: "u", email: "persona@demo.com", rol: "PERSONA_COLABORADORA", perfil: { nombreFantasia: "riso" } },
+    id: "u",
+    email: "persona1",
+    rol: "PERSONA_COLABORADORA",
+    perfil: { nombreFantasia: "riso" },
   });
   renderizar();
   await completarYEnviar();
 
   await waitFor(() => expect(screen.getByText("Inicio")).toBeInTheDocument());
-  expect(localStorage.getItem("g4-token")).toBe("token");
-  expect(authService.login).toHaveBeenCalledWith({ email: "persona@demo.com", password: "incorrecta" });
+  expect(authService.login).toHaveBeenCalledWith({ email: "persona1", password: "incorrecta" });
 });

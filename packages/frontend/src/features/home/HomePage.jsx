@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { proyectoService } from "../../api/proyectoService";
 import { useFetch } from "../../hooks/useFetch";
 import { useAuth } from "../../context/AuthContext";
@@ -10,6 +10,7 @@ import { Alert } from "../../components/Alert";
 import { EmptyState } from "../../components/EmptyState";
 import { Button } from "../../components/Button";
 import { formatearFecha } from "../../utils/formato";
+import { LandingPage } from "./LandingPage";
 
 function aCard(proyecto) {
   const perfiles = proyecto.perfiles ?? [];
@@ -45,10 +46,11 @@ function coincide(proyecto, texto) {
   );
 }
 
-export function HomePage() {
+// GET /proyecto exige sesión, así que esto solo se monta (y solo ahí se dispara
+// el fetch) cuando ya hay un usuario logueado. Ver LandingPage para el caso anónimo.
+function ListadoProyectos() {
   const [params, setParams] = useSearchParams();
   const busqueda = params.get("q")?.trim() ?? "";
-  const { usuario } = useAuth();
   const { data, cargando, error, recargar } = useFetch(proyectoService.listar);
 
   const proyectos = useMemo(() => {
@@ -70,20 +72,6 @@ export function HomePage() {
       >
         Proyectos que buscan gente
       </TituloPagina>
-
-      {!usuario ? (
-        <Alert
-          tono="info"
-          titulo="¿Querés sumarte o publicar un proyecto?"
-          accion={
-            <Link to="/registro" className="g4-btn g4-btn-primary g4-btn-sm">
-              Crear cuenta
-            </Link>
-          }
-        >
-          Creá tu cuenta como persona colaboradora o como colectivo. Es gratis.
-        </Alert>
-      ) : null}
 
       {cargando ? (
         <Skeleton variante="card" cantidad={6} etiqueta="Cargando proyectos…" />
@@ -122,4 +110,22 @@ export function HomePage() {
       )}
     </>
   );
+}
+
+export function HomePage() {
+  const { usuario, cargando } = useAuth();
+
+  // Mientras se resuelve la sesión guardada (GET /usuario/perfil en el primer
+  // render), usuario todavía es null aunque despues vaya a estar logueado.
+  // Sin este chequeo, un usuario que recarga la pagina ve un flash de la
+  // landing publica antes de pasar al listado.
+  if (cargando) {
+    return (
+      <div className="g4-cargando-pagina">
+        <Skeleton variante="texto" cantidad={4} etiqueta="Cargando tu sesión…" />
+      </div>
+    );
+  }
+
+  return usuario ? <ListadoProyectos /> : <LandingPage />;
 }

@@ -1,19 +1,35 @@
-const CLAVE_TOKEN = "g4-token";
+const CLAVE_ACCESS_TOKEN = "g4-access-token";
+const CLAVE_REFRESH_TOKEN = "g4-refresh-token";
 const oyentes = new Set();
 
-export function leerToken() {
+function leer(clave) {
   try {
-    return localStorage.getItem(CLAVE_TOKEN);
+    return localStorage.getItem(clave);
   } catch {
     return null;
   }
 }
 
-export function guardarToken(token) {
+function guardar(clave, valor) {
   try {
-    if (token) localStorage.setItem(CLAVE_TOKEN, token);
-    else localStorage.removeItem(CLAVE_TOKEN);
+    if (valor) localStorage.setItem(clave, valor);
+    else localStorage.removeItem(clave);
   } catch {}
+}
+
+export function leerToken() {
+  return leer(CLAVE_ACCESS_TOKEN);
+}
+
+export function leerRefreshToken() {
+  return leer(CLAVE_REFRESH_TOKEN);
+}
+
+// El backend devuelve siempre los dos tokens juntos (accessToken + refreshToken).
+// Sin argumentos, borra la sesión guardada.
+export function guardarTokens({ accessToken, refreshToken } = {}) {
+  guardar(CLAVE_ACCESS_TOKEN, accessToken ?? null);
+  guardar(CLAVE_REFRESH_TOKEN, refreshToken ?? null);
 }
 
 export function alExpirarSesion(oyente) {
@@ -22,6 +38,6 @@ export function alExpirarSesion(oyente) {
 }
 
 export function notificarSesionExpirada() {
-  guardarToken(null);
+  guardarTokens();
   oyentes.forEach((oyente) => oyente());
 }

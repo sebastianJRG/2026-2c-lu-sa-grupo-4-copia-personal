@@ -6,6 +6,7 @@ import { Button } from "../../components/Button";
 import { Alert } from "../../components/Alert";
 import { Skeleton } from "../../components/Skeleton";
 import { capitalizar } from "../../utils/formato";
+import { validarContrasenia, validarNombreUsuario } from "../../utils/validaciones";
 
 const ARGENTINA = "ARGENTINA";
 
@@ -25,8 +26,10 @@ function estadoInicial(colectivo) {
 function validar(valores, esAlta) {
   const errores = {};
   if (esAlta) {
-    if (!/^\S+@\S+\.\S+$/.test(valores.email.trim())) errores.email = "Ingresá un email válido, por ejemplo nombre@dominio.com";
-    if (valores.password.length < 8) errores.password = "La contraseña tiene que tener al menos 8 caracteres";
+    const errorUsuario = validarNombreUsuario(valores.email);
+    if (errorUsuario) errores.email = errorUsuario;
+    const errorPassword = validarContrasenia(valores.password);
+    if (errorPassword) errores.password = errorPassword;
   }
   if (!valores.nombre.trim()) errores.nombre = "Contanos cómo se llama el colectivo";
   if (!valores.tipoColectivo) errores.tipoColectivo = "Elegí el tipo de colectivo";
@@ -118,10 +121,20 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
       {esAlta ? (
         <fieldset className="g4-form-seccion">
           <legend>Tu cuenta</legend>
-          <Field id="colectivo-email" label="Email" hint="Lo vas a usar para ingresar. No se muestra públicamente." error={errores.email}>
-            <input type="email" autoComplete="email" value={valores.email} onChange={cambiar("email")} />
+          <Field
+            id="colectivo-email"
+            label="Nombre de usuario"
+            hint="Lo vas a usar para ingresar. No hace falta que sea un email, y no se muestra públicamente."
+            error={errores.email}
+          >
+            <input type="text" autoComplete="username" value={valores.email} onChange={cambiar("email")} />
           </Field>
-          <Field id="colectivo-password" label="Contraseña" hint="Al menos 8 caracteres." error={errores.password}>
+          <Field
+            id="colectivo-password"
+            label="Contraseña"
+            hint="Al menos 8 caracteres, con mayúscula, minúscula, número y carácter especial."
+            error={errores.password}
+          >
             <input type="password" autoComplete="new-password" value={valores.password} onChange={cambiar("password")} />
           </Field>
         </fieldset>
