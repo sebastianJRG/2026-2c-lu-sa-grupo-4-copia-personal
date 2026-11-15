@@ -11,6 +11,7 @@ import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
 import { HitosProyecto } from "../components/HitosProyecto";
 import { PerfilesProyecto } from "../components/PerfilesProyecto";
+import { CrearPerfilProyecto } from "../components/CrearPerfilProyecto";
 import { NotFoundPage } from "./NotFoundPage";
 
 const FORMULARIO_INICIAL = {
@@ -44,6 +45,7 @@ export function FormularioProyectoPage({ modo = "crear" }) {
     const [guardando, setGuardando] = useState(false);
     const [errorGuardar, setErrorGuardar] = useState("");
     const [cargadoId, setCargadoId] = useState(null);
+    const [perfilesNuevos, setPerfilesNuevos] = useState([]);
 
     const colectivoId =
         usuario?.rol === ROLES.COLECTIVO
@@ -103,6 +105,23 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                 ? actual.perfiles.filter((id) => id !== perfilId)
                 : [...actual.perfiles, perfilId],
         }));
+    }
+
+    function registrarPerfilNuevo(perfil) {
+        setPerfilesNuevos((actuales) =>
+            actuales.some((item) => item.id === perfil.id)
+                ? actuales
+                : [...actuales, perfil]
+        );
+
+        setFormulario((actual) => ({
+            ...actual,
+            perfiles: actual.perfiles.includes(perfil.id)
+                ? actual.perfiles
+                : [...actual.perfiles, perfil.id],
+        }));
+
+        setErrorGuardar("");
     }
 
     async function guardar(evento) {
@@ -261,7 +280,15 @@ export function FormularioProyectoPage({ modo = "crear" }) {
         );
     }
 
-    const perfilesDisponibles = data?.perfiles ?? [];
+    const perfilesDisponibles = [
+        ...(data?.perfiles ?? []),
+        ...perfilesNuevos.filter(
+            (nuevo) =>
+                !(data?.perfiles ?? []).some(
+                    (existente) => existente.id === nuevo.id
+                )
+        ),
+    ];
 
     return (
         <div className="g4-proyecto-formulario">
@@ -389,6 +416,7 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                     )}
                 </fieldset>
 
+
                 <fieldset className="g4-form-seccion">
                     <legend>Perfiles requeridos</legend>
 
@@ -396,46 +424,71 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                         <>
                             <p className="g4-texto-ayuda">
                                 Estos son los perfiles asociados al proyecto.
-                                La edición de sus datos se realizará en la
-                                sección de perfiles.
+                                Podés administrarlos desde la sección de
+                                perfiles que aparece más abajo.
                             </p>
 
                             <ul className="g4-proyecto-perfiles-lista">
                                 {(data.proyecto?.perfiles ?? []).map((perfil) => (
-                                    <li key={perfil.id}>{perfil.nombre}</li>
+                                    <li key={perfil.id}>
+                                        {perfil.nombre}
+                                    </li>
                                 ))}
                             </ul>
                         </>
-                    ) : perfilesDisponibles.length === 0 ? (
-                        <EmptyState
-                            titulo="Todavía no hay perfiles disponibles"
-                            descripcion="Necesitás crear al menos un perfil antes de publicar el proyecto."
-                        />
                     ) : (
                         <>
+                            <h3>Seleccionar perfiles existentes</h3>
+
                             <p className="g4-texto-ayuda">
-                                Seleccioná uno o más perfiles existentes
-                                para asociarlos al nuevo proyecto.
+                                Podés seleccionar perfiles existentes o crear
+                                nuevos sin salir de esta página.
                             </p>
 
-                            <div className="g4-proyecto-perfiles-lista">
-                                {perfilesDisponibles.map((perfil) => (
-                                    <label className="g4-check" key={perfil.id}>
-                                        <input
-                                            type="checkbox"
-                                            checked={formulario.perfiles.includes(perfil.id)}
-                                            onChange={() => alternarPerfil(perfil.id)}
-                                        />
+                            {perfilesDisponibles.length === 0 ? (
+                                <p>
+                                    Todavía no hay perfiles disponibles.
+                                    Creá uno utilizando el formulario siguiente.
+                                </p>
+                            ) : (
+                                <div className="g4-proyecto-perfiles-lista">
+                                    {perfilesDisponibles.map((perfil) => (
+                                        <label
+                                            className="g4-check"
+                                            key={perfil.id}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={formulario.perfiles.includes(
+                                                    perfil.id
+                                                )}
+                                                onChange={() =>
+                                                    alternarPerfil(perfil.id)
+                                                }
+                                            />
 
-                                        <span className="g4-check-texto">
-                      <strong>{perfil.nombre}</strong>
-                                            {perfil.descripcion && (
-                                                <span>{perfil.descripcion}</span>
-                                            )}
-                    </span>
-                                    </label>
-                                ))}
-                            </div>
+                                            <span className="g4-check-texto">
+                                <strong>{perfil.nombre}</strong>
+
+                                                {perfil.descripcion && (
+                                                    <span>
+                                        {perfil.descripcion}
+                                    </span>
+                                                )}
+                            </span>
+                                        </label>
+                                    ))}
+                                </div>
+                            )}
+
+                            <p className="g4-texto-ayuda">
+                                Perfiles seleccionados:{" "}
+                                <strong>{formulario.perfiles.length}</strong>
+                            </p>
+
+                            <CrearPerfilProyecto
+                                onCreado={registrarPerfilNuevo}
+                            />
                         </>
                     )}
                 </fieldset>
@@ -452,10 +505,7 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                     <button
                         type="submit"
                         className="g4-proyecto-guardar"
-                        disabled={
-                            guardando ||
-                            (!editando && perfilesDisponibles.length === 0)
-                        }
+                        disabled={ guardando }
                     >
                         {guardando
                             ? "Guardando..."
