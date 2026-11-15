@@ -9,7 +9,6 @@ import { useFetch } from "../hooks/useFetch";
 import { ROLES } from "../utils/formato";
 import { TituloPagina } from "../components/TituloPagina";
 import { EmptyState } from "../components/EmptyState";
-import { HitosProyecto } from "../components/HitosProyecto";
 import { PerfilesProyecto } from "../components/PerfilesProyecto";
 import { CrearPerfilProyecto } from "../components/CrearPerfilProyecto";
 import { NotFoundPage } from "./NotFoundPage";
@@ -536,7 +535,23 @@ export function FormularioProyectoPage({ modo = "crear" }) {
             {editando && proyectoId && (
                 <>
                     <PerfilesProyecto proyectoId={proyectoId} />
-                    <HitosProyecto proyectoId={proyectoId} />
+
+                    <div className="g4-form-seccion">
+                        <h2>Avances del proyecto</h2>
+
+                        <p className="g4-texto-ayuda">
+                            Registrá nuevos hitos, actualizá los existentes
+                            y administrá el progreso del proyecto desde
+                            una pantalla independiente.
+                        </p>
+
+                        <Link
+                            to={`/proyecto/hitos?id=${encodeURIComponent(proyectoId)}`}
+                            className="g4-btn g4-btn-primary g4-btn-md"
+                        >
+                            Gestionar hitos
+                        </Link>
+                    </div>
                 </>
             )}
         </div>
