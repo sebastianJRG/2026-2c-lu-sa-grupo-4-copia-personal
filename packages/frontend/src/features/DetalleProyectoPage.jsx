@@ -5,6 +5,7 @@ import { useToast } from "../context/ToastContext";
 import { ROLES } from "../utils/formato";
 import { ModalPostulacion } from "../components/ModalPostulacion";
 import { proyectoService } from "../api/proyectoService";
+import { postulacionService } from "../api/postulacionService";
 import { useFetch } from "../hooks/useFetch";
 import { TituloPagina } from "../components/TituloPagina";
 import { EstadoBadge } from "../components/EstadoBadge";
@@ -39,6 +40,15 @@ function busquedaDisponible(proyecto) {
     return new Date() <= fin;
 }
 
+// Una postulación PENDIENTE, ACEPTADA o RECHAZADA a cualquier perfil del
+// proyecto impide postularse de nuevo (el backend valida lo mismo). Solo una
+// BAJA deja volver a postularse.
+const MOTIVO_POR_POSTULACION_PREVIA = {
+    PENDIENTE: "Ya tenés una postulación pendiente en este proyecto.",
+    ACEPTADA: "Ya formás parte de este proyecto.",
+    RECHAZADA: "Tu postulación a este proyecto fue rechazada.",
+};
+
 export function DetalleProyectoPage() {
     const [searchParams] = useSearchParams();
     const proyectoId = searchParams.get("id");
@@ -47,12 +57,25 @@ export function DetalleProyectoPage() {
     const { mostrar } = useToast();
 
     const [perfilSeleccionado, setPerfilSeleccionado] = useState(null);
-    const [perfilesPostulados, setPerfilesPostulados] = useState([]);
 
     const personaColaboradoraId =
         usuario?.rol === ROLES.PERSONA_COLABORADORA
             ? usuario?.perfil?.id
             : null;
+
+    const cargarMisPostulaciones = useCallback(
+        () =>
+            personaColaboradoraId
+                ? postulacionService.listarDePersona(personaColaboradoraId)
+                : Promise.resolve([]),
+        [personaColaboradoraId]
+    );
+
+    const {
+        data: misPostulaciones,
+        cargando: cargandoMisPostulaciones,
+        recargar: recargarMisPostulaciones,
+    } = useFetch(cargarMisPostulaciones);
 
     const cargar = useCallback(() => {
         if (!proyectoId) {
@@ -98,6 +121,11 @@ export function DetalleProyectoPage() {
 
     const abierta = busquedaDisponible(proyecto);
     const perfiles = proyecto.perfiles ?? [];
+    const postulacionPrevia = (misPostulaciones ?? []).find(
+        (postulacion) =>
+            postulacion.proyecto?.id === (proyecto.id ?? proyectoId) &&
+            MOTIVO_POR_POSTULACION_PREVIA[postulacion.estado]
+    );
 
     function motivoPostulacion(perfil) {
         if (!abierta) {
@@ -127,8 +155,12 @@ export function DetalleProyectoPage() {
             return "No pudimos identificar tu perfil de colaboradora.";
         }
 
-        if (perfilesPostulados.includes(perfil.id)) {
-            return "Ya enviaste una postulación para este perfil.";
+        if (cargandoMisPostulaciones) {
+            return "Estamos verificando tus postulaciones.";
+        }
+
+        if (postulacionPrevia) {
+            return MOTIVO_POR_POSTULACION_PREVIA[postulacionPrevia.estado];
         }
 
         return null;
@@ -340,10 +372,7 @@ export function DetalleProyectoPage() {
                     personaColaboradoraId={personaColaboradoraId}
                     onCerrar={() => setPerfilSeleccionado(null)}
                     onExito={() => {
-                        setPerfilesPostulados((actuales) => [
-                            ...actuales,
-                            perfilSeleccionado.id,
-                        ]);
+                        recargarMisPostulaciones();
 
                         setPerfilSeleccionado(null);
                         mostrar("Tu postulación se envió correctamente.");

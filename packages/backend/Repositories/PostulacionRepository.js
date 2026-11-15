@@ -28,4 +28,17 @@ export class PostulacionRepository extends MongoRepositorio {
         }
         return this.modelo.find(filtro).populate(POPULATE_DETALLE);
     }
+
+    /**
+     * Devuelve la primera postulación de la persona en alguno de esos perfiles
+     * cuyo estado esté entre los indicados, o null si no hay ninguna.
+     */
+    async buscarDePersonaEnPerfiles(personaColaboradoraId, perfilesIds, estados) {
+        if (!isValidObjectId(personaColaboradoraId)) return null;
+        return this.modelo.findOne({
+            personaColaboradoraId,
+            perfilId: { $in: perfilesIds },
+            estado: { $in: estados },
+        });
+    }
 }

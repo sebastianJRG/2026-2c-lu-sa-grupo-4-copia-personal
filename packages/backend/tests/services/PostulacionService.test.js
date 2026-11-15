@@ -25,7 +25,12 @@ describe("PostulacionService", () => {
         beforeEach(() => {
             colaborador = { id: "pc1", habilidades: [{ codigo: "REACT" }], agregarPostulacion: jest.fn() };
             perfil = { id: "p1", proyectoId: "pr1", habilidadesRequeridas: [{ codigo: "REACT" }], agregarPostulacion: jest.fn() };
-            proyecto = { estaCerrado: jest.fn().mockReturnValue(false), busquedaAbierta: true, busquedaAbiertaHasta: null };
+            proyecto = {
+                estaCerrado: jest.fn().mockReturnValue(false),
+                busquedaAbierta: true,
+                busquedaAbiertaHasta: null,
+                perfiles: [{ _id: "p1" }, { _id: "p2" }],
+            };
 
             perfilRepository.buscarPorId.mockResolvedValue(perfil);
             personaColaboradoraRepository = {
@@ -34,6 +39,7 @@ describe("PostulacionService", () => {
             };
             proyectoRepository = { buscarPorId: jest.fn().mockResolvedValue(proyecto) };
             postulacionRepository.crear = jest.fn().mockImplementation(async (p) => ({ id: "post1", ...p }));
+            postulacionRepository.buscarDePersonaEnPerfiles = jest.fn().mockResolvedValue(null);
             perfilRepository.actualizar = jest.fn();
 
             service = new PostulacionService(perfilRepository, postulacionRepository, personaColaboradoraRepository, proyectoRepository);
@@ -68,6 +74,29 @@ describe("PostulacionService", () => {
 
             await expect(service.crear({ personaColaboradoraId: "pc1", perfilId: "p1" }))
                 .rejects.toThrow(ConflictError);
+        });
+
+        test.each([
+            ["PENDIENTE", true],
+            ["ACEPTADA", false],
+            ["RECHAZADA", true],
+        ])("falla con ConflictError si ya tiene una postulación %s en el proyecto (anónima: %s)", async (estado, esAnonima) => {
+            postulacionRepository.buscarDePersonaEnPerfiles.mockResolvedValue({ id: "previa", estado, esAnonima });
+
+            await expect(service.crear({ personaColaboradoraId: "pc1", perfilId: "p1", esAnonima: !esAnonima }))
+                .rejects.toThrow(ConflictError);
+
+            expect(postulacionRepository.crear).not.toHaveBeenCalled();
+        });
+
+        test("busca postulaciones previas en todos los perfiles del proyecto, excluyendo las BAJA", async () => {
+            await service.crear({ personaColaboradoraId: "pc1", perfilId: "p1", esAnonima: false });
+
+            expect(postulacionRepository.buscarDePersonaEnPerfiles).toHaveBeenCalledWith(
+                "pc1",
+                ["p1", "p2"],
+                ["PENDIENTE", "ACEPTADA", "RECHAZADA"],
+            );
         });
 
         test("crea la postulación cuando el proyecto está abierto y cumple la habilidad", async () => {

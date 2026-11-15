@@ -2,6 +2,14 @@ import { ConflictError, NotFoundError, UnprocessableEntityError } from "../error
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import { Postulacion } from "../Models/postulacion.js";
 
+const ESTADOS_QUE_BLOQUEAN = [EstadoPostulacion.PENDIENTE, EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA];
+
+const MENSAJE_POSTULACION_PREVIA = {
+    [EstadoPostulacion.PENDIENTE]: "Ya tenés una postulación pendiente en este proyecto",
+    [EstadoPostulacion.ACEPTADA]: "Ya formás parte de este proyecto",
+    [EstadoPostulacion.RECHAZADA]: "Tu postulación a este proyecto fue rechazada, no podés volver a postularte",
+};
+
 export class PostulacionService {
 
     constructor(perfilRepository, postulacionRepository, personaColaboradoraRepository, proyectoRepository) {
@@ -45,6 +53,19 @@ export class PostulacionService {
             if (hoyStr > fechaLimiteStr) throw new ConflictError(
                 `el proyecto asociado al perfil ${request.perfilId} ya no se encuentra con las postulaciones abiertas`)
         }
+
+        // Una persona no puede volver a postularse a ningún perfil de un
+        // proyecto en el que ya tiene una postulación pendiente, aceptada o
+        // rechazada (sea anónima o no). Solo una BAJA la libera para volver.
+        const perfilesDelProyecto = (proyectoExistente.perfiles ?? []).map(perfil => String(perfil._id ?? perfil));
+        if (!perfilesDelProyecto.includes(String(request.perfilId))) perfilesDelProyecto.push(String(request.perfilId));
+
+        const postulacionPrevia = await this.postulacionRepository.buscarDePersonaEnPerfiles(
+            request.personaColaboradoraId,
+            perfilesDelProyecto,
+            ESTADOS_QUE_BLOQUEAN,
+        );
+        if (postulacionPrevia) throw new ConflictError(MENSAJE_POSTULACION_PREVIA[postulacionPrevia.estado]);
 
         const postulacion = new Postulacion(
             request.esAnonima,
