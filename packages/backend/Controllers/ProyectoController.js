@@ -65,6 +65,9 @@ export class ProyectoController {
             const pendientesPorProyecto =
                 await this.proyectoService.contarPendientesPorProyecto(proyectos);
 
+            const aceptadasPorPerfil =
+                await this.proyectoService.contarAceptadasPorPerfil(proyectos);
+
             const data = proyectos.map(proyecto => ({
                 id: proyecto.id,
                 titulo: proyecto.titulo,
@@ -83,6 +86,8 @@ export class ProyectoController {
                     unidadCompromiso: perfil.unidadCompromiso,
                     cantidadHoras: perfil.cantidadHoras,
                     modalidadesColaboracion: perfil.modalidadesColaboracion,
+                    limiteColaboraciones: perfil.limiteColaboraciones ?? null,
+                    colaboracionesAceptadas: aceptadasPorPerfil[perfil.id] ?? 0,
                     habilidadesRequeridas: perfil.habilidadesRequeridas.map(
                         habilidad => ({
                             id: habilidad.id,

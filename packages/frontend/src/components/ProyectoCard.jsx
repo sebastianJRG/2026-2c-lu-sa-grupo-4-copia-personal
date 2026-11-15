@@ -8,6 +8,11 @@ function capital(s) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
+function textoCupos({ ocupados, limite }) {
+  if (limite === null || limite === undefined) return "Sin límite de cupos";
+  return `${ocupados} de ${limite} cupos ocupados`;
+}
+
 export function ProyectoCard({
   titulo,
   descripcion,
@@ -54,6 +59,7 @@ export function ProyectoCard({
             {perfiles.map((perfil, i) => (
               <li key={perfil.id ?? i} className="g4-perfil">
                 <span className="g4-perfil-nombre">{perfil.nombre}</span>
+                {perfil.cupos ? <span className="g4-perfil-cupos">{textoCupos(perfil.cupos)}</span> : null}
                 <span className="g4-chip-row">
                   {(perfil.habilidades || []).map((hab) => (
                     <HabilidadChip key={`${hab.codigo}-${hab.opcional ? "o" : "r"}`} codigo={hab.codigo} opcional={hab.opcional} />
@@ -65,8 +71,9 @@ export function ProyectoCard({
           {compatibilidad ? (
             <p className="g4-match">
               <mark className={compatibilidad.cumplidas >= compatibilidad.requeridas ? undefined : "g4-match-parcial"}>
-                Cumplís {compatibilidad.cumplidas} de {compatibilidad.requeridas}
+                Coincidencia {compatibilidad.cumplidas >= compatibilidad.requeridas ? "TOTAL" : "PARCIAL"}
               </mark>
+              {` · cumplís ${compatibilidad.cumplidas} de ${compatibilidad.requeridas}`}
               {compatibilidad.requeridas === 1 ? " habilidad requerida" : " habilidades requeridas"}
             </p>
           ) : null}
