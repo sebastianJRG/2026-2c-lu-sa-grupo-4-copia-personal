@@ -69,16 +69,32 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
         });
     }
 
-    async function asociar(perfilId) {
-        await proyectoService.agregarPerfil(proyectoId, perfilId);
+    async function asociar(perfilCreado) {
+        if (proyectoId) {
+            await proyectoService.agregarPerfil(
+                proyectoId,
+                perfilCreado.id
+            );
+        }
 
         setPerfilPendiente(null);
-        setFormulario({ ...INICIAL });
+        setFormulario({
+            ...INICIAL,
+            modalidadesColaboracion: [...INICIAL.modalidadesColaboracion],
+            habilidadesRequeridas: [],
+            habilidadesOpcionales: [],
+        });
         setError("");
 
-        mostrar("Perfil creado y asociado al proyecto.");
-        onCreado();
+        mostrar(
+            proyectoId
+                ? "Perfil creado y asociado al proyecto."
+                : "Perfil creado y seleccionado para el proyecto."
+        );
+
+        onCreado?.(perfilCreado);
     }
+
 
     async function guardar(evento) {
         evento.preventDefault();
@@ -90,8 +106,16 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
 
         try {
             if (perfilPendiente) {
-                await asociar(perfilPendiente.id);
+                await asociar(perfilPendiente);
                 return;
+            }
+
+            if (!formulario.nombre.trim()) {
+                throw new Error("Ingresá un nombre para el perfil.");
+            }
+
+            if (formulario.cantidadHoras.trim() === "") {
+                throw new Error("Ingresá una cantidad de horas.");
             }
 
             const horas = Number(formulario.cantidadHoras);
@@ -118,10 +142,13 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                 habilidadesOpcionales: formulario.habilidadesOpcionales,
             });
 
-            // Guardamos el ID para evitar duplicar perfiles si falla
-            // únicamente la asociación con el proyecto.
-            setPerfilPendiente(perfilCreado);
-            await asociar(perfilCreado.id);
+            if (proyectoId) {
+                // Si falla la asociación, podemos reintentar
+                // sin crear otro perfil.
+                setPerfilPendiente(perfilCreado);
+            }
+
+            await asociar(perfilCreado);
         } catch (err) {
             setError(err.message || "No se pudo guardar el perfil.");
         } finally {
@@ -132,6 +159,8 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
     if (cargando) {
         return <p role="status">Cargando habilidades...</p>;
     }
+
+    const Contenedor = proyectoId ? "form" : "div";
 
     return (
         <section className="g4-crear-perfil">
@@ -148,7 +177,10 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                 </p>
             )}
 
-            <form onSubmit={guardar} className="g4-crear-perfil-form">
+            <Contenedor
+                onSubmit={proyectoId ? guardar : undefined}
+                className="g4-crear-perfil-form"
+            >
                 <label className="g4-proyecto-campo">
                     <span>Nombre del perfil *</span>
                     <input
@@ -284,7 +316,8 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                 )}
 
                 <button
-                    type="submit"
+                    type={proyectoId ? "submit" : "button"}
+                    onClick={proyectoId ? undefined : guardar}
                     className="g4-proyecto-guardar"
                     disabled={
                         guardando ||
@@ -295,9 +328,11 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                         ? "Guardando..."
                         : perfilPendiente
                             ? "Reintentar asociación"
-                            : "Crear y agregar perfil"}
+                            : proyectoId
+                                ? "Crear y agregar perfil"
+                                : "Crear y seleccionar perfil"}
                 </button>
-            </form>
+            </Contenedor>
         </section>
     );
 }
