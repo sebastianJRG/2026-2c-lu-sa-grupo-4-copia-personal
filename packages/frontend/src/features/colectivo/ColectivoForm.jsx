@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { catalogoService } from "../../api/catalogoService";
 import { useFetch } from "../../hooks/useFetch";
+import { Stepper } from "../../components/Stepper";
 import { Field } from "../../components/Field";
 import { Button } from "../../components/Button";
 import { Alert } from "../../components/Alert";
@@ -23,16 +24,24 @@ function estadoInicial(colectivo) {
   };
 }
 
-function validar(valores, esAlta) {
+// En el alta se recorre una sección por paso con el Stepper; en la edición
+// se muestran todas juntas (no hay sección de cuenta).
+const SECCIONES_ALTA = ["cuenta", "colectivo", "ubicacion"];
+const SECCIONES_EDICION = ["colectivo", "ubicacion"];
+const TITULOS = { cuenta: "Tu cuenta", colectivo: "El colectivo", ubicacion: "Ubicación" };
+
+function validarSeccion(seccion, valores) {
   const errores = {};
-  if (esAlta) {
+  if (seccion === "cuenta") {
     const errorUsuario = validarNombreUsuario(valores.email);
     if (errorUsuario) errores.email = errorUsuario;
     const errorPassword = validarContrasenia(valores.password);
     if (errorPassword) errores.password = errorPassword;
   }
-  if (!valores.nombre.trim()) errores.nombre = "Contanos cómo se llama el colectivo";
-  if (!valores.tipoColectivo) errores.tipoColectivo = "Elegí el tipo de colectivo";
+  if (seccion === "colectivo") {
+    if (!valores.nombre.trim()) errores.nombre = "Contanos cómo se llama el colectivo";
+    if (!valores.tipoColectivo) errores.tipoColectivo = "Elegí el tipo de colectivo";
+  }
   return errores;
 }
 
@@ -47,6 +56,20 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [paso, setPaso] = useState(0);
+  const tituloPaso = useRef(null);
+  const primerRender = useRef(true);
+
+  const secciones = esAlta ? SECCIONES_ALTA : SECCIONES_EDICION;
+  const esUltimo = !esAlta || paso === secciones.length - 1;
+
+  useEffect(() => {
+    if (primerRender.current) {
+      primerRender.current = false;
+      return;
+    }
+    tituloPaso.current?.focus();
+  }, [paso]);
 
   const cambiar = (campo) => (evento) => {
     const valor = evento.target.value;
@@ -62,12 +85,28 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
     if (errores[campo]) setErrores((previos) => ({ ...previos, [campo]: undefined }));
   };
 
-  const enviar = async (evento) => {
-    evento.preventDefault();
-    setErrorGeneral(null);
-    const nuevos = validar(valores, esAlta);
+  const continuar = () => {
+    const nuevos = validarSeccion(secciones[paso], valores);
     setErrores(nuevos);
-    if (Object.keys(nuevos).length) return;
+    if (Object.keys(nuevos).length === 0) setPaso(paso + 1);
+  };
+
+  const enviar = async () => {
+    setErrorGeneral(null);
+    if (esAlta) {
+      for (let i = 0; i < secciones.length; i++) {
+        const nuevos = validarSeccion(secciones[i], valores);
+        if (Object.keys(nuevos).length) {
+          setErrores(nuevos);
+          setPaso(i);
+          return;
+        }
+      }
+    } else {
+      const nuevos = Object.assign({}, ...secciones.map((seccion) => validarSeccion(seccion, valores)));
+      setErrores(nuevos);
+      if (Object.keys(nuevos).length) return;
+    }
 
     const datos = {
       nombre: valores.nombre.trim(),
@@ -110,17 +149,10 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
 
   const [tipos, paises, provincias] = catalogos.data;
 
-  return (
-    <form className="g4-form" onSubmit={enviar} noValidate>
-      {errorGeneral ? (
-        <Alert tono="danger" titulo="No pudimos guardar los datos">
-          {errorGeneral}
-        </Alert>
-      ) : null}
-
-      {esAlta ? (
-        <fieldset className="g4-form-seccion">
-          <legend>Tu cuenta</legend>
+  const contenidoSeccion = (seccion) => {
+    if (seccion === "cuenta") {
+      return (
+        <>
           <Field
             id="colectivo-email"
             label="Nombre de usuario"
@@ -137,31 +169,33 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
           >
             <input type="password" autoComplete="new-password" value={valores.password} onChange={cambiar("password")} />
           </Field>
-        </fieldset>
-      ) : null}
-
-      <fieldset className="g4-form-seccion">
-        <legend>El colectivo</legend>
-        <Field id="colectivo-nombre" label="Nombre" error={errores.nombre}>
-          <input type="text" autoComplete="organization" value={valores.nombre} onChange={cambiar("nombre")} />
-        </Field>
-        <Field id="colectivo-tipo" label="Tipo de colectivo" error={errores.tipoColectivo}>
-          <select value={valores.tipoColectivo} onChange={cambiar("tipoColectivo")}>
-            <option value="">Elegí una opción</option>
-            {tipos.map((tipo) => (
-              <option key={tipo.id ?? tipo.nombre} value={tipo.nombre}>
-                {capitalizar(tipo.nombre)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field id="colectivo-descripcion" label="Descripción" hint="Qué causa lleva adelante y con quiénes trabaja." opcional>
-          <textarea value={valores.descripcion} onChange={cambiar("descripcion")} />
-        </Field>
-      </fieldset>
-
-      <fieldset className="g4-form-seccion">
-        <legend>Ubicación</legend>
+        </>
+      );
+    }
+    if (seccion === "colectivo") {
+      return (
+        <>
+          <Field id="colectivo-nombre" label="Nombre" error={errores.nombre}>
+            <input type="text" autoComplete="organization" value={valores.nombre} onChange={cambiar("nombre")} />
+          </Field>
+          <Field id="colectivo-tipo" label="Tipo de colectivo" error={errores.tipoColectivo}>
+            <select value={valores.tipoColectivo} onChange={cambiar("tipoColectivo")}>
+              <option value="">Elegí una opción</option>
+              {tipos.map((tipo) => (
+                <option key={tipo.id ?? tipo.nombre} value={tipo.nombre}>
+                  {capitalizar(tipo.nombre)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id="colectivo-descripcion" label="Descripción" hint="Qué causa lleva adelante y con quiénes trabaja." opcional>
+            <textarea value={valores.descripcion} onChange={cambiar("descripcion")} />
+          </Field>
+        </>
+      );
+    }
+    return (
+      <>
         <p className="g4-texto-ayuda">Es opcional. Ayuda a que personas de tu zona encuentren tus proyectos.</p>
         <Field id="colectivo-pais" label="País" opcional>
           <select value={valores.pais} onChange={cambiar("pais")}>
@@ -198,16 +232,60 @@ export function ColectivoForm({ colectivo, textoEnviar, textoEnviando, onEnviar,
             <input type="text" value={valores.ciudad} onChange={cambiar("ciudad")} disabled={!valores.provincia} />
           </Field>
         </div>
-      </fieldset>
+      </>
+    );
+  };
 
-      <div className={onCancelar ? "g4-acciones" : "g4-acciones g4-acciones-fin"}>
-        {onCancelar ? (
+  return (
+    <form
+      className="g4-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (esUltimo) enviar();
+        else continuar();
+      }}
+    >
+      {esAlta ? (
+        <Stepper pasos={secciones.map((seccion) => TITULOS[seccion])} actual={paso} ariaLabel="Pasos del registro" />
+      ) : null}
+
+      {errorGeneral ? (
+        <Alert tono="danger" titulo="No pudimos guardar los datos">
+          {errorGeneral}
+        </Alert>
+      ) : null}
+
+      {esAlta ? (
+        <fieldset className="g4-form-seccion">
+          <legend ref={tituloPaso} tabIndex={-1}>
+            {TITULOS[secciones[paso]]}
+          </legend>
+          {contenidoSeccion(secciones[paso])}
+        </fieldset>
+      ) : (
+        secciones.map((seccion) => (
+          <fieldset key={seccion} className="g4-form-seccion">
+            <legend>{TITULOS[seccion]}</legend>
+            {contenidoSeccion(seccion)}
+          </fieldset>
+        ))
+      )}
+
+      <div className="g4-acciones">
+        {esAlta && paso > 0 ? (
+          <Button variant="quiet" onClick={() => setPaso(paso - 1)}>
+            Volver
+          </Button>
+        ) : onCancelar ? (
           <Button variant="quiet" onClick={onCancelar}>
             Cancelar
           </Button>
-        ) : null}
-        <Button type="submit" variant="primary" cargando={enviando}>
-          {enviando ? textoEnviando : textoEnviar}
+        ) : (
+          <span />
+        )}
+        <Button type="submit" variant="primary" cargando={esUltimo && enviando}>
+          {esUltimo ? (enviando ? textoEnviando : textoEnviar) : "Continuar"}
         </Button>
       </div>
     </form>
