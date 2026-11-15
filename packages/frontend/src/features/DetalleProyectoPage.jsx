@@ -10,6 +10,7 @@ import { useFetch } from "../hooks/useFetch";
 import { TituloPagina } from "../components/TituloPagina";
 import { EstadoBadge } from "../components/EstadoBadge";
 import { EmptyState } from "../components/EmptyState";
+import { Skeleton } from "../components/Skeleton";
 
 function formatearFecha(fecha) {
     if (!fecha) return null;
@@ -99,8 +100,9 @@ export function DetalleProyectoPage() {
 
     if (cargando) {
         return (
-            <div className="g4-cargando-pagina" role="status">
-                Cargando información del proyecto...
+            <div className="g4-detalle">
+                <Skeleton variante="texto" cantidad={3} etiqueta="Cargando información del proyecto…" />
+                <Skeleton variante="card" cantidad={2} etiqueta="Cargando perfiles requeridos…" />
             </div>
         );
     }

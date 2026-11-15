@@ -18,7 +18,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
   },
   "eslintConfig": {
     "extends": [
@@ -44,5 +46,8 @@
       "^react-router/dom$": "<rootDir>/../../node_modules/react-router/dist/development/dom-export.js",
       "^axios$": "<rootDir>/../../node_modules/axios/dist/node/axios.cjs"
     }
+  },
+  "devDependencies": {
+    "cypress": "^16.3.0"
   }
 }
