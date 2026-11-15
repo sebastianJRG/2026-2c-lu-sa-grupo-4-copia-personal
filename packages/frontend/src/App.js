@@ -17,7 +17,6 @@ import { AvanceProyectoPage } from "./features/AvanceProyectoPage";
 import { DetalleProyectoPage } from "./features/DetalleProyectoPage";
 import { MisProyectosPage } from "./features/MisProyectosPage";
 import { FormularioProyectoPage } from "./features/FormularioProyectoPage";
-import { BuscarProyectosPage } from "./features/busqueda/BuscarProyectosPage";
 import { BuscarColaboradorasPage } from "./features/busqueda/BuscarColaboradorasPage";
 import { PerfilColaboradoraPage } from "./features/colaboradora/PerfilColaboradoraPage";
 import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesPage";
@@ -65,7 +64,6 @@ function App() {
                   </RutaPrivada>
                 }
               />
-              <Route path="/buscar-proyectos" element={<BuscarProyectosPage />} />
               <Route path="/buscar-colaboradoras" element={<BuscarColaboradorasPage />} />
               <Route path="/colaboradora" element={<PerfilColaboradoraPage />} />
               <Route path="/mis-postulaciones" element={<MisPostulacionesPage />} />

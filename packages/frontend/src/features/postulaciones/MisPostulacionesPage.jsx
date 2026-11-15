@@ -45,7 +45,7 @@ function MisPostulaciones({ personaId }) {
           titulo="Todavía no te postulaste"
           descripcion="Cuando te postules a un perfil de un proyecto, vas a ver acá en qué estado está."
           accion={
-            <Link to="/buscar-proyectos" className="g4-btn g4-btn-secondary g4-btn-md">
+            <Link to="/" className="g4-btn g4-btn-secondary g4-btn-md">
               Buscar proyectos
             </Link>
           }

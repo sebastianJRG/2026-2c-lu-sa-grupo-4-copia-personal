@@ -87,7 +87,7 @@ test("sin postulaciones invita a buscar proyectos", async () => {
   postulacionService.listarDePersona.mockResolvedValue([]);
   renderPantalla(<MisPostulacionesPage />);
   expect(await screen.findByText("Todavía no te postulaste")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Buscar proyectos" })).toHaveAttribute("href", "/buscar-proyectos");
+  expect(screen.getByRole("link", { name: "Buscar proyectos" })).toHaveAttribute("href", "/");
 });
 
 test("si falla la carga permite reintentar", async () => {

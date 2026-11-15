@@ -17,7 +17,6 @@ const LINKS = {
   ],
   [ROLES.PERSONA_COLABORADORA]: [
     { label: "Proyectos", href: "/" },
-    { label: "Buscar proyectos", href: "/buscar-proyectos" },
     { label: "Mis postulaciones", href: "/mis-postulaciones" },
     { label: "Mensajes", href: "/mensajes" },
   ],

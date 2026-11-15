@@ -1,15 +1,17 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { proyectoService } from "../../api/proyectoService";
+import { catalogoService } from "../../api/catalogoService";
 import { useFetch } from "../../hooks/useFetch";
 import { useAuth } from "../../context/AuthContext";
 import { TituloPagina } from "../../components/TituloPagina";
 import { ProyectoCard } from "../../components/ProyectoCard";
+import { HabilidadChip } from "../../components/HabilidadChip";
 import { Skeleton } from "../../components/Skeleton";
 import { Alert } from "../../components/Alert";
 import { EmptyState } from "../../components/EmptyState";
 import { Button } from "../../components/Button";
-import { formatearFecha } from "../../utils/formato";
+import { formatearFecha, MODALIDADES } from "../../utils/formato";
 import { LandingPage } from "./LandingPage";
 
 function aCard(proyecto) {
@@ -28,6 +30,7 @@ function aCard(proyecto) {
         ...(perfil.habilidadesRequeridas ?? []).map((h) => ({ codigo: h.codigo })),
         ...(perfil.habilidadesOpcionales ?? []).map((h) => ({ codigo: h.codigo, opcional: true })),
       ],
+      modalidadesColaboracion: perfil.modalidadesColaboracion ?? [],
     })),
     compromiso: primero?.cantidadHoras ? { cantidad: primero.cantidadHoras, unidad: primero.unidadCompromiso } : undefined,
     modalidad: primero?.modalidadesColaboracion?.[0],
@@ -46,19 +49,62 @@ function coincide(proyecto, texto) {
   );
 }
 
+// Devuelve los códigos de habilidad (requeridas u opcionales) que piden los perfiles de un proyecto.
+function codigosDeProyecto(proyecto) {
+  return new Set(
+    (proyecto.perfiles ?? []).flatMap((perfil) => [
+      ...(perfil.habilidadesRequeridas ?? []).map((h) => h.codigo),
+      ...(perfil.habilidadesOpcionales ?? []).map((h) => h.codigo),
+    ]),
+  );
+}
+
+// Devuelve las modalidades de colaboración que piden los perfiles de un proyecto.
+function modalidadesDeProyecto(proyecto) {
+  return new Set(
+    (proyecto.perfiles ?? []).flatMap((perfil) => perfil.modalidadesColaboracion ?? []),
+  );
+}
+
 // GET /proyecto exige sesión, así que esto solo se monta (y solo ahí se dispara
 // el fetch) cuando ya hay un usuario logueado. Ver LandingPage para el caso anónimo.
 function ListadoProyectos() {
   const [params, setParams] = useSearchParams();
   const busqueda = params.get("q")?.trim() ?? "";
   const { data, cargando, error, recargar } = useFetch(proyectoService.listar);
+  const { data: habilidadesData } = useFetch(catalogoService.habilidades);
+
+  const [habilidadesElegidas, setHabilidadesElegidas] = useState([]);
+  const [modalidadElegida, setModalidadElegida] = useState("");
 
   const proyectos = useMemo(() => {
-    const lista = (data ?? []).filter((p) => !busqueda || coincide(p, busqueda));
-    return [...lista].sort((a, b) => (a.estado === "CERRADO") - (b.estado === "CERRADO"));
-  }, [data, busqueda]);
+    let filtrados = (data ?? []).filter((p) => !busqueda || coincide(p, busqueda));
+
+    if (habilidadesElegidas.length) {
+      filtrados = filtrados.filter((p) =>
+        habilidadesElegidas.some((codigo) => codigosDeProyecto(p).has(codigo)),
+      );
+    }
+
+    if (modalidadElegida) {
+      filtrados = filtrados.filter((p) => modalidadesDeProyecto(p).has(modalidadElegida));
+    }
+
+    // Orden por defecto: más recientes primero (fechaAlta descendente).
+    return [...filtrados].sort((a, b) => {
+      const fa = new Date(a.fechaAlta ?? 0).getTime();
+      const fb = new Date(b.fechaAlta ?? 0).getTime();
+      return fb - fa;
+    });
+  }, [data, busqueda, habilidadesElegidas, modalidadElegida]);
 
   const abiertos = (data ?? []).filter((p) => p.estado !== "CERRADO").length;
+  const opciones = useMemo(() => (habilidadesData ?? []), [habilidadesData]);
+
+  const alternarHabilidad = (codigo) =>
+    setHabilidadesElegidas((actual) =>
+      actual.includes(codigo) ? actual.filter((c) => c !== codigo) : [...actual, codigo],
+    );
 
   return (
     <>
@@ -72,6 +118,58 @@ function ListadoProyectos() {
       >
         Proyectos que buscan gente
       </TituloPagina>
+
+      <section aria-labelledby="filtros-proyectos" className="g4-filtros">
+        <div className="g4-filtros-columna">
+          {opciones.length > 1 && (
+            <div style={{ marginBottom: "12px" }}>
+              <label id="filtro-habilidades" className="g4-overline" style={{ display: "block", marginBottom: "6px" }}>
+                Filtrar por habilidad:
+              </label>
+              <div className="g4-habilidades" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {opciones.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    className="g4-habilidad-opcion"
+                    aria-pressed={habilidadesElegidas.includes(h.codigo) ? "true" : "false"}
+                    onClick={() => alternarHabilidad(h.codigo)}
+                  >
+                    <HabilidadChip codigo={h.codigo} titulo={h.titulo} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div style={{ marginBottom: "12px" }}>
+            <label htmlFor="filtro-modalidad" className="g4-overline" style={{ display: "block", marginBottom: "6px" }}>
+              Filtrar por modalidad de colaboración:
+            </label>
+            <select
+              id="filtro-modalidad"
+              value={modalidadElegida}
+              onChange={(e) => setModalidadElegida(e.target.value)}
+              style={{ width: "100%", padding: "6px 10px", boxSizing: "border-box" }}
+            >
+              <option value="">Todas</option>
+              {Object.entries(MODALIDADES).map(([clave, label]) => (
+                <option key={clave} value={clave}>{label.toUpperCase()}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            className="g4-btn g4-btn-secondary g4-btn-sm"
+            onClick={() => {
+              setHabilidadesElegidas([]);
+              setModalidadElegida("");
+            }}
+            style={{ width: "100%" }}
+          >
+            Limpiar filtros
+          </button>
+        </div>
+      </section>
 
       {cargando ? (
         <Skeleton variante="card" cantidad={6} etiqueta="Cargando proyectos…" />
