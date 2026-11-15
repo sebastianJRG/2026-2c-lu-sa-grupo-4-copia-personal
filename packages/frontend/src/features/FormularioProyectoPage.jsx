@@ -486,9 +486,7 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                                 <strong>{formulario.perfiles.length}</strong>
                             </p>
 
-                            <CrearPerfilProyecto
-                                onCreado={registrarPerfilNuevo}
-                            />
+
                         </>
                     )}
                 </fieldset>
@@ -515,6 +513,12 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                     </button>
                 </div>
             </form>
+
+            {!editando && (
+                <CrearPerfilProyecto
+                    onCreado={registrarPerfilNuevo}
+                />
+            )}
 
             {editando && proyectoId && (
                 <>
