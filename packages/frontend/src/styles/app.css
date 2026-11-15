@@ -68,6 +68,22 @@ a { color: var(--brand-text); text-decoration-thickness: 2px; text-underline-off
 .g4-cargando-pagina { padding: var(--space-8) 0; }
 .g4-aviso-mock { margin: 0; padding: var(--space-1) var(--space-4); background: var(--amarillo); color: var(--on-amarillo); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; border-bottom: 2px solid var(--trazo); }
 
+.g4-hero-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-left: var(--space-2); }
+.g4-landing-paso-num {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--trazo);
+  border-radius: var(--radius-pill);
+  background: var(--disco);
+  color: var(--on-rosa);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
 
 
 

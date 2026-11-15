@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticar.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
+import { autorizarPropioPerfil } from "../middlewares/autorizarPropioPerfil.js";
 import { ROLES } from "../Models/rol.js";
 
 /**
@@ -30,7 +31,6 @@ import { ROLES } from "../Models/rol.js";
  *   post:
  *     summary: Crea una nueva persona colaboradora
  *     tags: [Personas Colaboradoras]
- *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -43,15 +43,60 @@ import { ROLES } from "../Models/rol.js";
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/PersonaColaboradora'
+ *               $ref: '#/components/schemas/PersonaColaboradoraPropia'
  *       400:
- *         description: Datos inválidos (habilidad inexistente, campos faltantes, etc.)
+ *         description: Datos inválidos (sin nombre de fantasía ni nombre completo, campos con formato incorrecto, etc.)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+/**
+ * @swagger
+ * /persona-colaboradora/{id}:
+ *   patch:
+ *     summary: Actualiza parcialmente el perfil de una persona colaboradora
+ *     tags: [Personas Colaboradoras]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Id de la persona colaboradora
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ActualizarPersonaColaboradoraRequest'
+ *     responses:
+ *       200:
+ *         description: Persona colaboradora actualizada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PersonaColaboradoraPropia'
+ *       400:
+ *         description: Datos inválidos, body vacío o la persona queda sin nombre de fantasía ni nombre completo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No existe la persona colaboradora o alguna de las habilidades
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Solo un usuario con rol PERSONA_COLABORADORA puede realizar esta acción
+ *         description: El usuario no tiene rol PERSONA_COLABORADORA, o intenta modificar el perfil de otra persona
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -104,6 +149,14 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
       (req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next)
     );
+
+  router.route("/:id")
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      autorizarPropioPerfil,
+      (req, res, next) => personaColaboradoraController.actualizarPersonaColaboradora(req, res, next)
+    )
 
   router.route("/:id/proyectos-compatibles")
     .get(

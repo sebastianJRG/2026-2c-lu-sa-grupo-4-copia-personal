@@ -1,6 +1,7 @@
 import { Colectivo } from "../Models/colectivo.js";
+import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppError.js";
+import { MENSAJES_UBICACION } from "../Dto/crearColectivoRequest.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
-import { ConflictError, NotFoundError } from "../errors/AppError.js";
 import { OrigenBaja } from "../Models/origenBaja.js";
 
 export class ColectivoService {
@@ -20,33 +21,55 @@ export class ColectivoService {
     }
 
     async crear(request) {
-
-        const tipoColectivoExistente = await this.tipoColectivoService.buscarPorNombre(request.tipoColectivo);
-        
-        if (!tipoColectivoExistente) {
-            throw new NotFoundError(`El tipo de colectivo '${request.tipoColectivo}' no existe.`);
-        }
-
-        const paisExistente = await this.paisService.buscarPorNombre(request.pais);
-        if (!paisExistente) {
-            throw new NotFoundError(`El país '${request.pais}' no existe.`);
-        }
-
-        const provinciaExistente = await this.provinciaService.buscarPorNombre(request.provincia);
-        if (!provinciaExistente) {
-            throw new NotFoundError(`La provincia '${request.provincia}' no existe.`);
-        }
+        const tipoColectivo = await this.buscarTipoColectivo(request.tipoColectivo);
+        const pais = request.pais ? await this.buscarPais(request.pais) : null;
+        const provincia = request.provincia ? await this.buscarProvincia(request.provincia) : null;
 
         const colectivo = new Colectivo(
             request.nombre,
             request.descripcion,
-            tipoColectivoExistente,
-            paisExistente,
-            provinciaExistente,
-            request.ciudad,
+            tipoColectivo,
+            pais,
+            provincia,
+            request.ciudad ?? null,
         );
 
         return await this.colectivoRepository.crear(colectivo);
+    }
+
+    async actualizar(id, request) {
+        const colectivo = await this.colectivoRepository.buscarPorId(id);
+        if (!colectivo) throw new NotFoundError(`No existe colectivo con id '${id}'`);
+
+        if (request.nombre !== undefined) colectivo.nombre = request.nombre;
+        if (request.descripcion !== undefined) colectivo.descripcion = request.descripcion;
+        if (request.tipoColectivo !== undefined) colectivo.tipoColectivo = await this.buscarTipoColectivo(request.tipoColectivo);
+        if (request.pais !== undefined) colectivo.pais = request.pais ? await this.buscarPais(request.pais) : null;
+        if (request.provincia !== undefined) colectivo.provincia = request.provincia ? await this.buscarProvincia(request.provincia) : null;
+        if (request.ciudad !== undefined) colectivo.ciudad = request.ciudad || null;
+
+        if (colectivo.provincia && !colectivo.pais) throw new BadRequestError(MENSAJES_UBICACION.provinciaSinPais);
+        if (colectivo.ciudad && !colectivo.provincia) throw new BadRequestError(MENSAJES_UBICACION.ciudadSinProvincia);
+
+        return await this.colectivoRepository.actualizar(colectivo);
+    }
+
+    async buscarTipoColectivo(nombre) {
+        const tipoColectivo = await this.tipoColectivoService.buscarPorNombre(nombre);
+        if (!tipoColectivo) throw new NotFoundError(`El tipo de colectivo '${nombre}' no existe.`);
+        return tipoColectivo;
+    }
+
+    async buscarPais(nombre) {
+        const pais = await this.paisService.buscarPorNombre(nombre);
+        if (!pais) throw new NotFoundError(`El país '${nombre}' no existe.`);
+        return pais;
+    }
+
+    async buscarProvincia(nombre) {
+        const provincia = await this.provinciaService.buscarPorNombre(nombre);
+        if (!provincia) throw new NotFoundError(`La provincia '${nombre}' no existe.`);
+        return provincia;
     }
 
     async obtenerColectivos() {

@@ -1,6 +1,20 @@
 import { AsignarPerfilUsuarioRequest } from "../Dto/asignarPerfilUsuarioRequest.js";
 import { CrearUsuarioRequest } from "../Dto/crearUsuario.js";
 import { LoginRequest } from "../Dto/loginRequest.js";
+import { aColectivoResponse } from "../Dto/colectivoResponse.js";
+import { aPersonaColaboradoraPropia } from "../Dto/personaColaboradoraResponse.js";
+import { ROLES } from "../Models/rol.js";
+
+// usuario.perfilId llega poblado por el repositorio con el documento de Mongoose
+// crudo (Colectivo o PersonaColaboradora), con sus referencias (tipoColectivo,
+// habilidades, etc.) sin resolver. Lo pasamos por el mismo mapper que ya usan
+// los endpoints dedicados de cada entidad, para no filtrar ObjectIds crudos
+// donde el resto de la app espera nombres/objetos legibles.
+function aPerfilResponse(usuario) {
+    if (!usuario.perfilId) return null;
+    if (usuario.rol === ROLES.COLECTIVO) return aColectivoResponse(usuario.perfilId);
+    return aPersonaColaboradoraPropia(usuario.perfilId);
+}
 
 export class UsuarioController {
 
@@ -96,8 +110,7 @@ export class UsuarioController {
                 nombreUsuario: usuario.nombreUsuario,
                 rol: usuario.rol,
                 activo: usuario.activo,
-                // Al estar populado por el repositorio, perfilId contiene el objeto Colectivo o PersonaColaboradora
-                perfil: usuario.perfilId 
+                perfil: aPerfilResponse(usuario)
             });
         } catch (error) {
             return next(error);

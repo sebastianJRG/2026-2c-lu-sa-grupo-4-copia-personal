@@ -1,21 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { authService } from "../api/authService";
-import { alExpirarSesion, guardarToken, leerToken } from "../api/sesion";
+import { alExpirarSesion, guardarTokens, leerToken } from "../api/sesion";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // const [usuario, setUsuario] = useState(null);
-    // PARA EL AUTH MOCKEADO
-    const [usuario, setUsuario] = useState({
-        id: "u-colectivo",
-        email: "colectivo@demo.com",
-        rol: "COLECTIVO",
-        perfil: {
-            id: "6af513db83cba6d57835416b",
-            nombre: "Fundación Código Solidario",
-        },
-    });
+  const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(() => Boolean(leerToken()));
 
   useEffect(() => alExpirarSesion(() => setUsuario(null)), []);
@@ -27,7 +17,7 @@ export function AuthProvider({ children }) {
       .yo()
       .then((yo) => activo && setUsuario(yo))
       .catch(() => {
-        guardarToken(null);
+        guardarTokens();
         if (activo) setUsuario(null);
       })
       .finally(() => activo && setCargando(false));
@@ -36,8 +26,9 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const iniciarSesion = useCallback(({ token, usuario: nuevo }) => {
-    guardarToken(token);
+  // authService ya se encarga de guardar los tokens (login/registro de a 4
+  // llamados en el caso del registro); acá solo queda actualizar el estado.
+  const iniciarSesion = useCallback((nuevo) => {
     setUsuario(nuevo);
     return nuevo;
   }, []);
@@ -50,9 +41,11 @@ export function AuthProvider({ children }) {
       registrarColectivo: async (datos) => iniciarSesion(await authService.registrarColectivo(datos)),
       registrarPersona: async (datos) => iniciarSesion(await authService.registrarPersona(datos)),
       actualizarPerfil: (perfil) => setUsuario((actual) => (actual ? { ...actual, perfil } : actual)),
+      // authService.logout ya borra los tokens locales de forma sincrónica
+      // y avisa al backend (que revoca el refreshToken) sin bloquear la UI.
       logout: () => {
-        guardarToken(null);
         setUsuario(null);
+        authService.logout();
       },
     }),
     [usuario, cargando, iniciarSesion],

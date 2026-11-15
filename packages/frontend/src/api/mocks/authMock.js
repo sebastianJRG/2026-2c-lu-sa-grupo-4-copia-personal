@@ -1,6 +1,7 @@
 import { ErrorApi } from "../apiCliente";
 import { catalogoService } from "../catalogoService";
-import { leerToken, notificarSesionExpirada } from "../sesion";
+import { guardarTokens, leerToken, notificarSesionExpirada } from "../sesion";
+import { validarContrasenia, validarNombreUsuario } from "../../utils/validaciones";
 
 const CLAVE = "g4-mock-db";
 const LATENCIA = 400;
@@ -64,8 +65,12 @@ function armarUsuario(db, usuario) {
   return { id: usuario.id, email: usuario.email, rol: usuario.rol, perfil };
 }
 
-function sesion(db, usuario) {
-  return { token: `mock.${usuario.id}`, usuario: armarUsuario(db, usuario) };
+// El authService "real" resuelve login/registro al objeto usuario, no a
+// {token, usuario}: los tokens ya quedan guardados acá adentro, igual que
+// hace authService.js con los suyos. Mantiene el mismo contrato en los dos modos.
+function iniciarSesion(db, usuario) {
+  guardarTokens({ accessToken: `mock.${usuario.id}`, refreshToken: `mock-refresh.${usuario.id}` });
+  return armarUsuario(db, usuario);
 }
 
 function usuarioActual(db) {
@@ -79,9 +84,11 @@ function usuarioActual(db) {
 }
 
 function validarCredenciales(db, { email, password }) {
-  if (!email || !/^\S+@\S+\.\S+$/.test(email)) throw new ErrorApi("Ingresá un email válido", 400);
-  if (!password || password.length < 8) throw new ErrorApi("La contraseña tiene que tener al menos 8 caracteres", 400);
-  if (db.usuarios.some((u) => u.email === email.toLowerCase())) throw new ErrorApi("Ya existe una cuenta con ese email", 409);
+  const errorUsuario = validarNombreUsuario(email);
+  if (errorUsuario) throw new ErrorApi(errorUsuario, 400);
+  const errorPassword = validarContrasenia(password);
+  if (errorPassword) throw new ErrorApi(errorPassword, 400);
+  if (db.usuarios.some((u) => u.email === email.trim().toLowerCase())) throw new ErrorApi("Ya existe una cuenta con ese nombre de usuario", 409);
 }
 
 async function resolverHabilidades(ids = []) {
@@ -105,8 +112,8 @@ export const authMock = {
     await esperar();
     const db = leerDb();
     const usuario = db.usuarios.find((u) => u.email === String(email).trim().toLowerCase() && u.password === password);
-    if (!usuario) throw new ErrorApi("Email o contraseña incorrectos", 401);
-    return sesion(db, usuario);
+    if (!usuario) throw new ErrorApi("Nombre de usuario o contraseña incorrectos", 401);
+    return iniciarSesion(db, usuario);
   },
 
   async yo() {
@@ -124,7 +131,7 @@ export const authMock = {
     const usuario = { id: nuevoId("u"), email: email.toLowerCase(), password, rol: "COLECTIVO", perfilId: id };
     db.usuarios.push(usuario);
     guardarDb(db);
-    return sesion(db, usuario);
+    return iniciarSesion(db, usuario);
   },
 
   async registrarPersona({ email, password, habilidadesIds, ...persona }) {
@@ -148,7 +155,12 @@ export const authMock = {
     const usuario = { id: nuevoId("u"), email: email.toLowerCase(), password, rol: "PERSONA_COLABORADORA", perfilId: id };
     db.usuarios.push(usuario);
     guardarDb(db);
-    return sesion(db, usuario);
+    return iniciarSesion(db, usuario);
+  },
+
+  async logout() {
+    await esperar();
+    guardarTokens();
   },
 };
 

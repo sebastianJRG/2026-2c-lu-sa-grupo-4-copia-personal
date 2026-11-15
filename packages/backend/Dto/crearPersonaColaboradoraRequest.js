@@ -5,7 +5,9 @@ import { TipoMedioContacto } from "../Models/tipoMedioContacto.js";
 import { z } from "zod";
 import { campoTextoRequerido, enumRequerido, validarArray } from "../validadoresZod/zodHelpers.js";
 
-const Cuenta = z.object({
+export const MENSAJE_NOMBRE = "Indicá un nombre de fantasía, o nombre y apellido";
+
+export const CuentaSchema = z.object({
     nombreUsuario: campoTextoRequerido("nombreUsuario"),
     tipoCuenta: enumRequerido(TipoCuenta, "tipoCuenta")
 }, 
@@ -16,25 +18,29 @@ const Cuenta = z.object({
     return undefined
 }});
 
-const MedioContactoSchema = z.object({
+export const MedioContactoSchema = z.object({
     tipo: enumRequerido(TipoMedioContacto, "tipo"),
     valor: campoTextoRequerido("valor")
 });
 
 const personaColaboradoraSchema = z.object({
     nombreFantasia: z.string("nombreFantasia debe ser string").optional(),
-    nombre: campoTextoRequerido("nombre"),
-    apellido: campoTextoRequerido("apellido"),
+    nombre: z.string("nombre debe ser un string").trim().optional(),
+    apellido: z.string("apellido debe ser un string").trim().optional(),
     pronombres: z.enum(Pronombres, `pronombres debe ser uno de ${Object.values(Pronombres).join(', ')}`).default(Pronombres.OTHERS),
     presentacion: z.string("presentacion debe ser un string").default(""),
-    cuentas: validarArray(Cuenta, "cuentas").default([]),
-    habilidadesIds: validarArray(campoTextoRequerido("habilidadesIds"), "habilidadesIds"),
+    cuentas: validarArray(CuentaSchema, "cuentas").default([]),
+    habilidadesIds: validarArray(campoTextoRequerido("habilidadesIds"), "habilidadesIds").default([]),
     mediosContacto: validarArray(
         MedioContactoSchema,
         "mediosContacto"
     ).default([]),
     aceptaMensajeriaInterna: z.boolean().default(false)
-}).strict()
+}).strict().superRefine((persona, ctx) => {
+    if (!persona.nombreFantasia?.trim() && !(persona.nombre && persona.apellido)) {
+        ctx.addIssue({ code: "custom", path: ["nombreFantasia"], message: MENSAJE_NOMBRE });
+    }
+})
 
 export class CrearPersonaColaboradoraRequest {
     constructor(data) {
