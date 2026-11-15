@@ -16,7 +16,7 @@ const proyectoSchema = z
             "perfiles debe tener por lo menos un elemento",
         ),
         busquedaAbierta: campoBooleanoRequerido("busquedaAbierta"),
-        busquedaAbiertaHasta: z.iso.date().optional(),
+        busquedaAbiertaHasta: z.iso.date().nullable().optional(),
         urlRepositorio: z
             .url("Ingresá una URL válida para el repositorio")
             .refine(

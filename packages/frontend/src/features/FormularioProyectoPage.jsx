@@ -448,10 +448,19 @@ export function FormularioProyectoPage({ modo = "crear" }) {
                             </p>
 
                             {perfilesDisponibles.length === 0 ? (
-                                <p>
-                                    Todavía no hay perfiles disponibles.
-                                    Creá uno utilizando el formulario siguiente.
-                                </p>
+                                <div className="g4-perfiles-vacio">
+                                    <h3>Todavía no hay perfiles disponibles</h3>
+
+                                    <p>
+                                        Tu proyecto necesita al menos un perfil
+                                        para recibir postulaciones.
+                                    </p>
+
+                                    <p>
+                                        Podés crear uno completando el formulario
+                                        que aparece a continuación.
+                                    </p>
+                                </div>
                             ) : (
                                 <div className="g4-proyecto-perfiles-lista">
                                     {perfilesDisponibles.map((perfil) => (
