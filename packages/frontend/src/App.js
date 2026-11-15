@@ -23,7 +23,7 @@ import { MisPostulacionesPage } from "./features/postulaciones/MisPostulacionesP
 import { PostulacionesRecibidasPage } from "./features/postulaciones/PostulacionesRecibidasPage";
 import { MensajesPage } from "./features/mensajes/MensajesPage";
 import { registrarNavegador } from "./utils/navegacion";
-import { GestionHitosPage } from "./features/GestionHitosPage";
+import { GestionHitosPage } from "./features/GestionarHitosPage";
 
 // apiCliente.js (fuera de React) necesita poder navegar a /login cuando se
 // vence la sesión; useNavigate() solo existe acá adentro, así que lo registra
