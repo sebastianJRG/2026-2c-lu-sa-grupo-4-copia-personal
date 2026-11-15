@@ -24,9 +24,16 @@ export class PostulacionService {
         const habilidadRequerida = habilidadesRequeridas.some(habRequerida =>
             colaboradorExistente.habilidades.some(habColab => habColab.codigo === habRequerida.codigo)
         );
-        if (!habilidadRequerida) throw new UnprocessableEntityError(`La persona colaboradora no cumple con ninguna habilidad requerida para el proyecto`);
+        if (!habilidadRequerida) throw new UnprocessableEntityError(`No tenés ninguna de las habilidades que requiere este perfil`);
 
         const proyectoExistente = await this.proyectoRepository.buscarPorId(perfilExistente.proyectoId);
+
+        // Chequeo aparte de busquedaAbierta: cerrar() ya la apaga, pero
+        // PATCH /proyecto/:id permite volver a prender busquedaAbierta sin
+        // tocar el estado, así que un proyecto CERRADO no debe aceptar
+        // postulaciones pase lo que pase con ese otro campo.
+        if (proyectoExistente.estaCerrado()) throw new ConflictError(
+            `el proyecto asociado al perfil ${request.perfilId} está cerrado`)
 
         if (!proyectoExistente.busquedaAbierta) throw new ConflictError(
             `el proyecto asociado al perfil ${request.perfilId} no se encuentra con las postulaciones abiertas`)
@@ -76,10 +83,23 @@ export class PostulacionService {
         if (postulacion.estado == EstadoPostulacion.RECHAZADA && estado == EstadoPostulacion.RECHAZADA)
             throw new ConflictError("El estado de la postulacion ya es RECHAZADA")
 
-        const perfilPostulado = await this.perfilRepository.buscarPorId(postulacion.perfilId)
-        
-        if (perfilPostulado.limiteColaboraciones === perfilPostulado.postulaciones.length) 
-            throw new ConflictError("Se alcanzó el limite de colaboraciones")
+        // perfil.postulaciones acumula TODAS las postulaciones que pasaron por
+        // este perfil (pendientes, rechazadas, de baja, todo) desde que se
+        // crean, no solo las aceptadas: no sirve para medir el cupo ocupado.
+        // Y el límite solo tiene sentido al aceptar, nunca al rechazar.
+        if (estado === EstadoPostulacion.ACEPTADA) {
+            const perfilPostulado = await this.perfilRepository.buscarPorId(postulacion.perfilId)
+
+            if (perfilPostulado.limiteColaboraciones != null) {
+                const aceptadas = await this.postulacionRepository.buscarPorFiltro({
+                    perfilId: postulacion.perfilId,
+                    estado: EstadoPostulacion.ACEPTADA,
+                });
+
+                if (aceptadas.length >= perfilPostulado.limiteColaboraciones)
+                    throw new ConflictError("Se alcanzó el limite de colaboraciones")
+            }
+        }
 
         postulacion.estado = estado;
         postulacion.fechaRevision = new Date();

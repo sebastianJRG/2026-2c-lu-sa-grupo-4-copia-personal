@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals";
 import { PostulacionService } from "../../Services/PostulacionService.js";
+import { ConflictError, NotFoundError, UnprocessableEntityError } from "../../errors/AppError.js";
 
 describe("PostulacionService", () => {
     let perfilRepository;
@@ -12,6 +13,129 @@ describe("PostulacionService", () => {
             buscarConDetalle: jest.fn(),
         };
         service = new PostulacionService(perfilRepository, postulacionRepository, {}, {});
+    });
+
+    describe("crear", () => {
+        let personaColaboradoraRepository;
+        let proyectoRepository;
+        let colaborador;
+        let perfil;
+        let proyecto;
+
+        beforeEach(() => {
+            colaborador = { id: "pc1", habilidades: [{ codigo: "REACT" }], agregarPostulacion: jest.fn() };
+            perfil = { id: "p1", proyectoId: "pr1", habilidadesRequeridas: [{ codigo: "REACT" }], agregarPostulacion: jest.fn() };
+            proyecto = { estaCerrado: jest.fn().mockReturnValue(false), busquedaAbierta: true, busquedaAbiertaHasta: null };
+
+            perfilRepository.buscarPorId.mockResolvedValue(perfil);
+            personaColaboradoraRepository = {
+                buscarPorId: jest.fn().mockResolvedValue(colaborador),
+                actualizar: jest.fn(),
+            };
+            proyectoRepository = { buscarPorId: jest.fn().mockResolvedValue(proyecto) };
+            postulacionRepository.crear = jest.fn().mockImplementation(async (p) => ({ id: "post1", ...p }));
+            perfilRepository.actualizar = jest.fn();
+
+            service = new PostulacionService(perfilRepository, postulacionRepository, personaColaboradoraRepository, proyectoRepository);
+        });
+
+        test("falla con NotFoundError si la persona colaboradora no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.crear({ personaColaboradoraId: "noexiste", perfilId: "p1" }))
+                .rejects.toThrow(NotFoundError);
+        });
+
+        test("falla con UnprocessableEntityError si no tiene ninguna habilidad requerida", async () => {
+            colaborador.habilidades = [{ codigo: "NODE" }];
+
+            await expect(service.crear({ personaColaboradoraId: "pc1", perfilId: "p1" }))
+                .rejects.toThrow(UnprocessableEntityError);
+        });
+
+        test("falla con ConflictError si el proyecto ya está cerrado, aunque busquedaAbierta siga en true", async () => {
+            proyecto.estaCerrado.mockReturnValue(true);
+            proyecto.busquedaAbierta = true;
+
+            await expect(service.crear({ personaColaboradoraId: "pc1", perfilId: "p1" }))
+                .rejects.toThrow(ConflictError);
+
+            expect(postulacionRepository.crear).not.toHaveBeenCalled();
+        });
+
+        test("falla con ConflictError si busquedaAbierta es false", async () => {
+            proyecto.busquedaAbierta = false;
+
+            await expect(service.crear({ personaColaboradoraId: "pc1", perfilId: "p1" }))
+                .rejects.toThrow(ConflictError);
+        });
+
+        test("crea la postulación cuando el proyecto está abierto y cumple la habilidad", async () => {
+            const resultado = await service.crear({ personaColaboradoraId: "pc1", perfilId: "p1", esAnonima: false });
+
+            expect(resultado.id).toBe("post1");
+            expect(postulacionRepository.crear).toHaveBeenCalledTimes(1);
+            expect(colaborador.agregarPostulacion).toHaveBeenCalledWith("post1");
+        });
+    });
+
+    describe("actualizarEstadoPostulacion", () => {
+        let postulacion;
+
+        beforeEach(() => {
+            postulacion = { id: "post1", estado: "PENDIENTE", perfilId: "p1" };
+            postulacionRepository.buscarPorId = jest.fn().mockResolvedValue(postulacion);
+            postulacionRepository.actualizar = jest.fn().mockImplementation(async (p) => p);
+            postulacionRepository.buscarPorFiltro = jest.fn().mockResolvedValue([]);
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: null });
+        });
+
+        test("rechaza con ConflictError si el estado pedido no es ACEPTADA ni RECHAZADA", async () => {
+            await expect(service.actualizarEstadoPostulacion("post1", "BAJA")).rejects.toThrow(ConflictError);
+        });
+
+        test("falla si ya está ACEPTADA y se pide ACEPTADA de nuevo", async () => {
+            postulacion.estado = "ACEPTADA";
+            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA")).rejects.toThrow(ConflictError);
+        });
+
+        test("falla si ya está RECHAZADA y se pide RECHAZADA de nuevo", async () => {
+            postulacion.estado = "RECHAZADA";
+            await expect(service.actualizarEstadoPostulacion("post1", "RECHAZADA")).rejects.toThrow(ConflictError);
+        });
+
+        test("acepta sin problema cuando el perfil no tiene límite de colaboraciones", async () => {
+            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA");
+            expect(resultado.estado).toBe("ACEPTADA");
+            expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
+        });
+
+        test("acepta cuando hay límite pero todavía queda cupo", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 2 });
+            postulacionRepository.buscarPorFiltro.mockResolvedValue([{ id: "otra" }]);
+
+            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA");
+
+            expect(resultado.estado).toBe("ACEPTADA");
+            expect(postulacionRepository.buscarPorFiltro).toHaveBeenCalledWith({ perfilId: "p1", estado: "ACEPTADA" });
+        });
+
+        test("falla con ConflictError cuando ya se alcanzó el límite de colaboraciones aceptadas", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 1 });
+            postulacionRepository.buscarPorFiltro.mockResolvedValue([{ id: "ya-aceptada" }]);
+
+            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA")).rejects.toThrow(ConflictError);
+            expect(postulacionRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("rechazar funciona aunque el cupo del perfil ya esté lleno", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 1 });
+
+            const resultado = await service.actualizarEstadoPostulacion("post1", "RECHAZADA");
+
+            expect(resultado.estado).toBe("RECHAZADA");
+            expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
+        });
     });
 
     describe("obtenerPostulaciones", () => {

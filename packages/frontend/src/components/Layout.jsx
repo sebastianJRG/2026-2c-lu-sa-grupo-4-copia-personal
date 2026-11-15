@@ -10,6 +10,17 @@ const LINKS = {
   publico: [{ label: "Inicio", href: "/" }],
   [ROLES.COLECTIVO]: [
     { label: "Proyectos", href: "/" },
+    { label: "Mis proyectos", href: "/mis-proyectos" },
+    { label: "Postulaciones", href: "/postulaciones" },
+    { label: "Mensajes", href: "/mensajes" },
+    { label: "Mis datos", href: "/colectivo/editar" },
+  ],
+  [ROLES.PERSONA_COLABORADORA]: [
+    { label: "Proyectos", href: "/" },
+    { label: "Buscar proyectos", href: "/buscar-proyectos" },
+    { label: "Mis postulaciones", href: "/mis-postulaciones" },
+    { label: "Mensajes", href: "/mensajes" },
+    { label: "Mi perfil", href: "/colaboradora/editar" },
     { label: "Buscar colaboradoras", href: "/buscar-colaboradoras" },
   ],
   [ROLES.PERSONA_COLABORADORA]: [{ label: "Proyectos", href: "/" }],

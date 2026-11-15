@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { personaColaboradoraService } from "../../api/personaColaboradoraService";
 import { Alert } from "../../components/Alert";
 import { HabilidadChip } from "../../components/HabilidadChip";
@@ -53,6 +53,7 @@ function Contacto({ personaId, colectivoId, nombre }) {
 }
 
 function PerfilColaboradora({ id }) {
+  const navigate = useNavigate();
   const identidad = useIdentidad();
   const cargar = useCallback(() => personaColaboradoraService.obtener(id), [id]);
   const persona = useFetch(cargar);
@@ -72,6 +73,14 @@ function PerfilColaboradora({ id }) {
 
   return (
     <>
+      {/* Se puede llegar acá desde la búsqueda de colaboradoras o desde las
+          postulaciones recibidas: navigate(-1) vuelve a donde sea que vino,
+          en vez de un destino fijo que estaría mal la mitad de las veces.
+          Mismo lugar y estilo que el "Volver" de DetalleProyectoPage/AvanceProyectoPage. */}
+      <button type="button" className="g4-detalle-volver g4-boton-volver" onClick={() => navigate(-1)}>
+        Volver
+      </button>
+
       <TituloPagina contador={subtitulo || undefined} bajada={p.presentacion || undefined}>
         {nombre}
       </TituloPagina>

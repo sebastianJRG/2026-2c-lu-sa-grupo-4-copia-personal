@@ -237,6 +237,17 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
       (req, res, next) => personaColaboradoraController.crearPersonaColaboradora(req, res, next)
     );
 
+  // "/baja-postulacion" tiene que registrarse antes que "/:id": Express matchea
+  // por orden de registro, y "/:id" (un solo segmento, igual que "baja-postulacion")
+  // la taparía, cayendo en autorizarPropietario con id="baja-postulacion" en vez
+  // de llegar nunca al controller real.
+  router.route("/baja-postulacion")
+    .patch(
+      autenticar,
+      autorizarRoles(ROLES.PERSONA_COLABORADORA),
+      (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next)
+    )
+
   router.route("/:id")
     .get(
       autenticar,
@@ -264,13 +275,6 @@ export function personaColaboradoraRoutes(personaColaboradoraController) {
       autorizarRoles(ROLES.PERSONA_COLABORADORA),
       autorizarPropietario((req) => req.params.id),
       (req, res, next) => personaColaboradoraController.obtenerProyectosCompatibles(req, res, next)
-    )
-
-  router.route("/baja-postulacion")
-    .patch(
-      autenticar,
-      autorizarRoles(ROLES.PERSONA_COLABORADORA),
-      (req, res, next) => personaColaboradoraController.desanotarPostulacion(req, res, next)
     )
 
   return router;

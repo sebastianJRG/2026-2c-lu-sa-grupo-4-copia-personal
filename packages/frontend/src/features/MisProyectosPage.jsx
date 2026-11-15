@@ -9,6 +9,7 @@ import { ROLES } from "../utils/formato";
 import { TituloPagina } from "../components/TituloPagina";
 import { EstadoBadge } from "../components/EstadoBadge";
 import { EmptyState } from "../components/EmptyState";
+import { NotFoundPage } from "./NotFoundPage";
 
 function formatearFecha(fecha) {
     if (!fecha) return "Sin fecha";
@@ -93,14 +94,10 @@ export function MisProyectosPage() {
         );
     }
 
+    // Rol incorrecto (ya logueado, pero no como colectivo): 404, no un mensaje
+    // que le confirme a una persona colaboradora que esto es cosa de colectivos.
     if (usuario.rol !== ROLES.COLECTIVO) {
-        return (
-            <EmptyState
-                titulo="Acceso restringido"
-                descripcion="Esta sección está disponible para colectivos."
-                accion={<Link to="/">Volver al inicio</Link>}
-            />
-        );
+        return <NotFoundPage />;
     }
 
     if (!colectivoId) {

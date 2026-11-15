@@ -53,6 +53,7 @@ export class Proyecto {
 
         this.estado = EstadoProyecto.CERRADO;
         this.fechaCierre = new Date();
+        this.busquedaAbierta = false;
 
         return this;
     }
