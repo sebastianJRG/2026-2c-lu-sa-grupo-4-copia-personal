@@ -281,7 +281,9 @@ export function FormularioProyectoPage({ modo = "crear" }) {
     }
 
     const perfilesDisponibles = [
-        ...(data?.perfiles ?? []),
+        ...(data?.perfiles ?? []).filter(
+            (perfil) => !perfil.proyectoId
+        ),
         ...perfilesNuevos.filter(
             (nuevo) =>
                 !(data?.perfiles ?? []).some(
@@ -515,9 +517,11 @@ export function FormularioProyectoPage({ modo = "crear" }) {
             </form>
 
             {!editando && (
-                <CrearPerfilProyecto
-                    onCreado={registrarPerfilNuevo}
-                />
+                <div className="g4-form">
+                    <CrearPerfilProyecto
+                        onCreado={registrarPerfilNuevo}
+                    />
+                </div>
             )}
 
             {editando && proyectoId && (
