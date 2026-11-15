@@ -160,7 +160,6 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
         return <p role="status">Cargando habilidades...</p>;
     }
 
-    const Contenedor = proyectoId ? "form" : "div";
 
     return (
         <section className="g4-crear-perfil">
@@ -177,8 +176,8 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                 </p>
             )}
 
-            <Contenedor
-                onSubmit={proyectoId ? guardar : undefined}
+            <form
+                onSubmit={guardar}
                 className="g4-crear-perfil-form"
             >
                 <label className="g4-proyecto-campo">
@@ -316,8 +315,7 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                 )}
 
                 <button
-                    type={proyectoId ? "submit" : "button"}
-                    onClick={proyectoId ? undefined : guardar}
+                    type="submit"
                     className="g4-proyecto-guardar"
                     disabled={
                         guardando ||
@@ -332,7 +330,7 @@ export function CrearPerfilProyecto({ proyectoId, onCreado }) {
                                 ? "Crear y agregar perfil"
                                 : "Crear y seleccionar perfil"}
                 </button>
-            </Contenedor>
+            </form>
         </section>
     );
 }
