@@ -3,6 +3,7 @@ import { NotificacionService } from "../../Services/NotificacionService.js";
 import { NotFoundError, UnprocessableEntityError } from "../../errors/AppError.js";
 import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
 import { Colectivo } from "../../Models/colectivo.js";
+import { registroExternos } from "../../Services/NotificadorExternos.js";
 
 describe("NotificacionService", () => {
     let notificacionRepository;
@@ -21,11 +22,13 @@ describe("NotificacionService", () => {
     };
 
     beforeEach(() => {
+        registroExternos.envíos = [];
         colectivo = new Colectivo("ONG", "", "ONG", "Argentina", "CABA", "Palermo");
         colectivo.id = "c1";
 
         notificacionRepository = {
             crear: jest.fn(async (notificacion) => Object.assign(notificacion, { id: "n1" })),
+            actualizar: jest.fn(async (notificacion) => notificacion),
             buscarPorPersonaColaboradora: jest.fn(),
             buscarPorColectivo: jest.fn(),
         };
@@ -50,6 +53,11 @@ describe("NotificacionService", () => {
     describe("enviar", () => {
         test("crea la notificacion, la vincula con la persona y el colectivo y los persiste", async () => {
             const persona = crearPersona(true);
+            persona.mediosContacto = [
+                { tipo: "EMAIL", valor: "juan@example.com" },
+                { tipo: "WHATSAPP", valor: "5491122223333" },
+                { tipo: "SMS", valor: "5491122224444" },
+            ];
             personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
 
             const resultado = await service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", perfilId: "p2", contenido: "Hola" });
@@ -64,13 +72,40 @@ describe("NotificacionService", () => {
                 colectivo,
                 personaColaboradora: persona,
                 perfil,
-                mediosExternosUtilizados: [],
+                mediosExternosUtilizados: [
+                    { tipo: "EMAIL", valor: "juan@example.com" },
+                    { tipo: "WHATSAPP", valor: "5491122223333" },
+                    { tipo: "SMS", valor: "5491122224444" },
+                ],
             });
             expect(resultado.fecha).toBeInstanceOf(Date);
             expect(persona.notificacionesRecibidas).toEqual([resultado]);
             expect(colectivo.notificacionesEnviadas).toEqual([resultado]);
             expect(personaColaboradoraRepository.actualizar).toHaveBeenCalledWith(persona);
             expect(colectivoRepository.actualizar).toHaveBeenCalledWith(colectivo);
+            expect(notificacionRepository.actualizar).toHaveBeenCalledWith(expect.objectContaining({
+                mediosExternosUtilizados: expect.arrayContaining([
+                    expect.objectContaining({ tipo: "EMAIL" }),
+                ]),
+            }));
+        });
+
+        test("envía a cada medio de contacto y lo registra en el mock", async () => {
+            const persona = crearPersona(true);
+            persona.mediosContacto = [
+                { tipo: "EMAIL", valor: "juan@example.com" },
+                { tipo: "WHATSAPP", valor: "5491122223333" },
+                { tipo: "SMS", valor: "5491122224444" },
+            ];
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+
+            await service.enviar({ personaColaboradoraId: "pc5", colectivoId: "c1", perfilId: "p2", contenido: "Hola" });
+
+            expect(registroExternos.envíos).toEqual([
+                { tipo: "EMAIL", valor: "juan@example.com", contenido: "Hola", notificacionId: "n1" },
+                { tipo: "WHATSAPP", valor: "5491122223333", contenido: "Hola", notificacionId: "n1" },
+                { tipo: "SMS", valor: "5491122224444", contenido: "Hola", notificacionId: "n1" },
+            ]);
         });
 
         test("el perfil es opcional", async () => {

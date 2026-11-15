@@ -1,5 +1,6 @@
 import { NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 import { Notificacion } from "../Models/notificacion.js";
+import { enviarExternos } from "./NotificadorExternos.js";
 
 export class NotificacionService {
 
@@ -30,11 +31,14 @@ export class NotificacionService {
             new Notificacion(colectivo, personaColaboradora, perfil, request.contenido)
         );
 
+        await this.enviarCanalesExternos(personaColaboradora, notificacion);
+
         colectivo.registrarNotificacionEnviada(notificacion);
         personaColaboradora.recibirNotificacion(notificacion);
 
         await this.colectivoRepository.actualizar(colectivo);
         await this.personaColaboradoraRepository.actualizar(personaColaboradora);
+        await this.notificacionRepository.actualizar(notificacion);
 
         return notificacion;
     }
@@ -48,6 +52,19 @@ export class NotificacionService {
         const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
         if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${colectivoId}`);
         return await this.notificacionRepository.buscarPorColectivo(colectivo.id);
+    }
+
+    async enviarCanalesExternos(personaColaboradora, notificacion) {
+        const mediosUtilizados = enviarExternos(
+            personaColaboradora.mediosContacto ?? [],
+            notificacion
+        );
+
+        for (const medioUtilizado of mediosUtilizados) {
+            notificacion.mediosExternosUtilizados.push(medioUtilizado);
+        }
+
+        return mediosUtilizados;
     }
 
     async buscarPersonaColaboradora(personaColaboradoraId) {
