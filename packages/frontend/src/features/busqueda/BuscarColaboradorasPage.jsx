@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { perfilService } from "../../api/perfilService";
-import { Alert } from "../../components/Alert";
+import { proyectoService } from "../../api/proyectoService";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
+import { Field } from "../../components/Field";
 import { HabilidadChip } from "../../components/HabilidadChip";
 import { Skeleton } from "../../components/Skeleton";
 import { TituloPagina } from "../../components/TituloPagina";
@@ -13,6 +14,8 @@ import { ErrorCarga } from "../comun/ErrorCarga";
 import { iniciales, nombrePersona } from "../comun/persona";
 import { RequiereRol } from "../comun/RequiereRol";
 import { ContactoInline } from "./ContactoInline";
+
+const ESTADO_CERRADO = "CERRADO";
 
 function FilaPersona({ persona, colectivoId, perfilId, abierta, onAbrir, onCerrar }) {
   const nombre = nombrePersona(persona);
@@ -50,7 +53,67 @@ function FilaPersona({ persona, colectivoId, perfilId, abierta, onAbrir, onCerra
   );
 }
 
-function BuscarColaboradoras({ colectivoId, perfilId }) {
+/** Arma las opciones del filtro: los perfiles de los proyectos no cerrados del colectivo. */
+export function opcionesDePerfiles(proyectos) {
+  return (proyectos ?? [])
+    .filter((proyecto) => proyecto.estado !== ESTADO_CERRADO)
+    .flatMap((proyecto) =>
+      (proyecto.perfiles ?? []).map((perfil) => ({ id: perfil.id, label: `${perfil.nombre} - ${proyecto.titulo}` }))
+    );
+}
+
+function FiltroPerfil({ colectivoId, perfilId, onBuscar }) {
+  const cargarProyectos = useCallback(() => proyectoService.listarPorColectivo(colectivoId), [colectivoId]);
+  const proyectos = useFetch(cargarProyectos);
+  const [seleccionado, setSeleccionado] = useState(perfilId ?? "");
+
+  useEffect(() => {
+    setSeleccionado(perfilId ?? "");
+  }, [perfilId]);
+
+  const opciones = useMemo(() => opcionesDePerfiles(proyectos.data), [proyectos.data]);
+
+  if (proyectos.cargando) return <Skeleton variante="texto" cantidad={1} etiqueta="Cargando tus perfiles…" />;
+  if (proyectos.error) {
+    return <ErrorCarga titulo="No pudimos cargar tus perfiles" error={proyectos.error} onReintentar={proyectos.recargar} />;
+  }
+  if (!opciones.length) {
+    return (
+      <EmptyState
+        titulo="Todavía no tenés perfiles para cubrir"
+        descripcion="Para buscar colaboradoras necesitás un proyecto abierto con al menos un perfil."
+        accion={<Link to="/mis-proyectos">Ir a mis proyectos</Link>}
+      />
+    );
+  }
+
+  return (
+    <form
+      className="g4-filtros-fila g4-filtros-accion"
+      aria-label="Buscar colaboradoras por perfil"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (seleccionado) onBuscar(seleccionado);
+      }}
+    >
+      <Field id="filtro-perfil" label="Perfil">
+        <select value={seleccionado} onChange={(e) => setSeleccionado(e.target.value)}>
+          <option value="">Elegí un perfil</option>
+          {opciones.map((o) => (
+            <option key={o.id} value={o.id}>{o.label}</option>
+          ))}
+        </select>
+      </Field>
+      <div>
+        <Button type="submit" variant="primary" disabled={!seleccionado}>
+          Buscar
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function ResultadosBusqueda({ colectivoId, perfilId }) {
   const cargarPerfil = useCallback(() => perfilService.obtener(perfilId), [perfilId]);
   const cargarPersonas = useCallback(() => perfilService.colaboradoresCompatibles(perfilId), [perfilId]);
   const perfil = useFetch(cargarPerfil);
@@ -58,16 +121,14 @@ function BuscarColaboradoras({ colectivoId, perfilId }) {
   const [abierta, setAbierta] = useState(null);
 
   const lista = personas.data ?? [];
-  const contador = personas.data ? (lista.length === 1 ? "1 persona compatible" : `${lista.length} personas compatibles`) : undefined;
+  const contador = personas.data ? (lista.length === 1 ? "1 persona compatible" : `${lista.length} personas compatibles`) : null;
 
   return (
-    <>
-      <TituloPagina
-        contador={contador}
-        bajada={perfil.data ? `Personas que tienen todas las habilidades que pide el perfil ${perfil.data.nombre}.` : undefined}
-      >
-        Buscar colaboradoras
-      </TituloPagina>
+    <section className="g4-seccion" aria-label="Resultados de la búsqueda">
+      {contador ? <p className="g4-overline">{contador}</p> : null}
+      {perfil.data ? (
+        <p className="g4-titulo-bajada">Personas que tienen todas las habilidades que pide el perfil {perfil.data.nombre}.</p>
+      ) : null}
 
       {perfil.data?.habilidadesRequeridas?.length ? (
         <div className="g4-filtros">
@@ -104,24 +165,24 @@ function BuscarColaboradoras({ colectivoId, perfilId }) {
           ))}
         </ul>
       )}
-    </>
+    </section>
   );
 }
 
 export function BuscarColaboradorasPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const perfilId = params.get("perfilId");
   return (
     <RequiereRol rol={ROLES.COLECTIVO}>
-      {({ perfilId: colectivoId }) =>
-        perfilId ? (
-          <BuscarColaboradoras colectivoId={colectivoId} perfilId={perfilId} />
-        ) : (
-          <Alert tono="info" titulo="Elegí un perfil para buscar colaboradoras">
-            Entrá a uno de tus proyectos y tocá “Buscar colaboradoras” en el perfil que querés cubrir.
-          </Alert>
-        )
-      }
+      {({ perfilId: colectivoId }) => (
+        <>
+          <TituloPagina bajada="Elegí uno de los perfiles de tus proyectos y buscá personas que tengan las habilidades que pide.">
+            Buscar colaboradoras
+          </TituloPagina>
+          <FiltroPerfil colectivoId={colectivoId} perfilId={perfilId} onBuscar={(id) => setParams({ perfilId: id })} />
+          {perfilId ? <ResultadosBusqueda key={perfilId} colectivoId={colectivoId} perfilId={perfilId} /> : null}
+        </>
+      )}
     </RequiereRol>
   );
 }

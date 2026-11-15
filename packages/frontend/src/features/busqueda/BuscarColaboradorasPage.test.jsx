@@ -2,13 +2,15 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { perfilService } from "../../api/perfilService";
 import { notificacionService } from "../../api/notificacionService";
+import { proyectoService } from "../../api/proyectoService";
 import { ErrorApi } from "../../api/apiCliente";
 import { useIdentidad } from "../../hooks/useIdentidad";
 import { identidadColectivo, identidadPersona, renderPantalla } from "../../test/utils";
-import { BuscarColaboradorasPage } from "./BuscarColaboradorasPage";
+import { BuscarColaboradorasPage, opcionesDePerfiles } from "./BuscarColaboradorasPage";
 
 jest.mock("../../hooks/useIdentidad", () => ({ useIdentidad: jest.fn() }));
 jest.mock("../../api/perfilService", () => ({ perfilService: { obtener: jest.fn(), colaboradoresCompatibles: jest.fn() } }));
+jest.mock("../../api/proyectoService", () => ({ proyectoService: { listarPorColectivo: jest.fn() } }));
 jest.mock("../../api/notificacionService", () => ({ notificacionService: { enviar: jest.fn() } }));
 jest.mock("../../api/apiCliente", () => {
   class ErrorApi extends Error {
@@ -29,12 +31,18 @@ const tomas = {
   aceptaMensajeriaInterna: false, habilidades: [],
 };
 
+const proyectos = [
+  { id: "pr1", titulo: "Huerta", estado: "PUBLICADO", perfiles: [{ id: "perf1", nombre: "Backend" }, { id: "perf2", nombre: "Diseño" }] },
+  { id: "pr2", titulo: "Archivo", estado: "CERRADO", perfiles: [{ id: "perf3", nombre: "Docs" }] },
+];
+
 const abrir = () => renderPantalla(<BuscarColaboradorasPage />, { ruta: "/buscar-colaboradoras?perfilId=perf1" });
 
 beforeEach(() => {
   useIdentidad.mockReturnValue(identidadColectivo("col1"));
   perfilService.obtener.mockResolvedValue({ id: "perf1", nombre: "Backend", habilidadesRequeridas: [{ id: "h1", codigo: "NODE", titulo: "Node" }] });
   perfilService.colaboradoresCompatibles.mockResolvedValue([lucia, tomas]);
+  proyectoService.listarPorColectivo.mockResolvedValue(proyectos);
 });
 
 test("lista las personas compatibles con el perfil", async () => {
@@ -105,10 +113,48 @@ test("sin personas compatibles lo explica", async () => {
   expect(await screen.findByText("Todavía no hay personas compatibles")).toBeInTheDocument();
 });
 
-test("sin perfilId pide elegir un perfil", () => {
+test("opcionesDePerfiles arma 'Perfil - Proyecto' y excluye proyectos cerrados", () => {
+  expect(opcionesDePerfiles(proyectos)).toEqual([
+    { id: "perf1", label: "Backend - Huerta" },
+    { id: "perf2", label: "Diseño - Huerta" },
+  ]);
+  expect(opcionesDePerfiles(null)).toEqual([]);
+});
+
+test("sin perfilId muestra el filtro con los perfiles del colectivo y no busca", async () => {
   renderPantalla(<BuscarColaboradorasPage />, { ruta: "/buscar-colaboradoras" });
-  expect(screen.getByText("Elegí un perfil para buscar colaboradoras")).toBeInTheDocument();
+
+  const select = await screen.findByLabelText("Perfil");
+  expect(within(select).getByRole("option", { name: "Backend - Huerta" })).toBeInTheDocument();
+  expect(within(select).getByRole("option", { name: "Diseño - Huerta" })).toBeInTheDocument();
+  expect(within(select).queryByRole("option", { name: "Docs - Archivo" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Buscar" })).toBeDisabled();
+  expect(proyectoService.listarPorColectivo).toHaveBeenCalledWith("col1");
   expect(perfilService.colaboradoresCompatibles).not.toHaveBeenCalled();
+});
+
+test("al elegir un perfil y buscar, lista las personas compatibles", async () => {
+  renderPantalla(<BuscarColaboradorasPage />, { ruta: "/buscar-colaboradoras" });
+
+  userEvent.selectOptions(await screen.findByLabelText("Perfil"), "perf2");
+  const buscar = screen.getByRole("button", { name: "Buscar" });
+  expect(buscar).toBeEnabled();
+  userEvent.click(buscar);
+
+  expect(await screen.findByRole("link", { name: "Lucía Ferreyra" })).toBeInTheDocument();
+  expect(perfilService.colaboradoresCompatibles).toHaveBeenCalledWith("perf2");
+});
+
+test("con perfilId en la URL el filtro arranca con ese perfil elegido", async () => {
+  abrir();
+  expect(await screen.findByLabelText("Perfil")).toHaveValue("perf1");
+});
+
+test("si el colectivo no tiene perfiles abiertos lo explica", async () => {
+  proyectoService.listarPorColectivo.mockResolvedValue([proyectos[1]]);
+  renderPantalla(<BuscarColaboradorasPage />, { ruta: "/buscar-colaboradoras" });
+  expect(await screen.findByText("Todavía no tenés perfiles para cubrir")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Ir a mis proyectos" })).toHaveAttribute("href", "/mis-proyectos");
 });
 
 test("una persona colaboradora no puede usar la pantalla", () => {
