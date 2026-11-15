@@ -1,4 +1,6 @@
 import { CrearColectivoRequest } from "../Dto/crearColectivoRequest.js";
+import { ActualizarColectivoRequest } from "../Dto/actualizarColectivoRequest.js";
+import { aColectivoResponse } from "../Dto/colectivoResponse.js";
 import { BajaColaboradorRequest } from "../Dto/bajaColaboradorRequest.js";
 import { aPostulacionDetalleResponse } from "../Dto/postulacionDetalleResponse.js";
 import { AppError } from "../errors/AppError.js";
@@ -16,17 +18,19 @@ export class ColectivoController {
 
             const colectivoCreado = await this.colectivoService.crear(colectivo);
 
-            return res.status(201).json({
-                id: colectivoCreado.id,
-                nombre: colectivoCreado.nombre,
-                descripcion: colectivoCreado.descripcion,
-                tipoColectivo: colectivoCreado.tipoColectivo.nombre,
-                pais: colectivoCreado.pais.nombre,
-                provincia: colectivoCreado.provincia.nombre,
-                ciudad: colectivoCreado.ciudad,
-            });
+            return res.status(201).json(aColectivoResponse(colectivoCreado));
         } catch (error) {
             return next(error)
+        }
+    }
+
+    actualizarColectivo = async (req, res, next) => {
+        try {
+            const request = new ActualizarColectivoRequest(req.body ?? {});
+            const colectivo = await this.colectivoService.actualizar(req.params.id, request);
+            return res.status(200).json(aColectivoResponse(colectivo));
+        } catch (error) {
+            return next(error);
         }
     }
 

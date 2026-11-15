@@ -20,7 +20,8 @@ describe("PersonaColaboradoraService", () => {
         personaColaboradoraRepository = {
             crear: jest.fn(),
             obtenerTodos: jest.fn(),
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         habilidadRepository = {
@@ -331,6 +332,89 @@ describe("PersonaColaboradoraService", () => {
 
             await expect(service.obtenerContacto("pc1", "noexiste")).rejects.toThrow(NotFoundError);
             expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("actualizar", () => {
+        const react = { id: "h1", titulo: "Desarrollo Web React", codigo: "desarrollo_web_react" };
+        const node = { id: "h2", titulo: "Desarrollo Backend Node", codigo: "desarrollo_backend_node" };
+        let persona;
+
+        beforeEach(() => {
+            persona = {
+                id: "p1",
+                nombreFantasia: "riso",
+                nombre: null,
+                apellido: null,
+                pronombres: "OTHERS",
+                presentacion: "Presentación vieja",
+                cuentas: [new Cuenta("riso-dev", "GITHUB")],
+                habilidades: [react],
+                mediosContacto: [new MedioContacto("EMAIL", "riso@mail.com")],
+                aceptaMensajeriaInterna: false,
+            };
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(persona);
+            personaColaboradoraRepository.actualizar.mockImplementation(async (p) => p);
+        });
+
+        test("actualiza la presentación sin tocar lo demás", async () => {
+            const resultado = await service.actualizar("p1", { presentacion: "Nueva presentación" });
+
+            expect(resultado.presentacion).toBe("Nueva presentación");
+            expect(resultado.habilidades).toEqual([react]);
+            expect(resultado.cuentas).toHaveLength(1);
+            expect(habilidadRepository.buscarPorId).not.toHaveBeenCalled();
+            expect(personaColaboradoraRepository.actualizar).toHaveBeenCalledWith(persona);
+        });
+
+        test("reemplaza las habilidades por las nuevas", async () => {
+            habilidadRepository.buscarPorId.mockResolvedValue(node);
+
+            const resultado = await service.actualizar("p1", { habilidadesIds: ["h2"] });
+
+            expect(habilidadRepository.buscarPorId).toHaveBeenCalledWith("h2");
+            expect(resultado.habilidades).toEqual([node]);
+        });
+
+        test("reemplaza las cuentas y los medios de contacto", async () => {
+            const resultado = await service.actualizar("p1", {
+                cuentas: [{ nombreUsuario: "riso-lab", tipoCuenta: "GITLAB" }],
+                mediosContacto: [{ tipo: "WHATSAPP", valor: "1122334455" }, { tipo: "SMS", valor: "1122334455" }],
+            });
+
+            expect(resultado.cuentas).toEqual([new Cuenta("riso-lab", "GITLAB")]);
+            expect(resultado.mediosContacto).toEqual([
+                new MedioContacto("WHATSAPP", "1122334455"),
+                new MedioContacto("SMS", "1122334455"),
+            ]);
+        });
+
+        test("lanza NotFoundError si una habilidad no existe", async () => {
+            habilidadRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.actualizar("p1", { habilidadesIds: ["inexistente"] })).rejects.toThrow(NotFoundError);
+            expect(personaColaboradoraRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("lanza NotFoundError si la persona no existe", async () => {
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.actualizar("inexistente", { presentacion: "X" })).rejects.toThrow(NotFoundError);
+            expect(personaColaboradoraRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("no permite quedar sin nombre de fantasía ni nombre completo", async () => {
+            await expect(service.actualizar("p1", { nombreFantasia: null }))
+                .rejects.toThrow(new BadRequestError("Indicá un nombre de fantasía, o nombre y apellido"));
+            expect(personaColaboradoraRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("permite borrar el nombre de fantasía si tiene nombre y apellido", async () => {
+            const resultado = await service.actualizar("p1", { nombreFantasia: null, nombre: "Ana", apellido: "Pérez" });
+
+            expect(resultado.nombreFantasia).toBeNull();
+            expect(resultado.nombre).toBe("Ana");
+            expect(resultado.apellido).toBe("Pérez");
         });
     });
 });

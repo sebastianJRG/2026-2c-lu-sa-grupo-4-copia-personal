@@ -212,9 +212,8 @@ app.use("/provincia", provinciaRoutes(provinciaController));
 app.use("/tipo-colectivo", tipoColectivoRoutes(tipoColectivoController));
 app.use("/usuario", usuarioRoutes(usuarioController));
 
-// Estos dos aplican autenticar adentro de su router: el alta (POST /) queda publica
-// porque es el registro, y de ahi sale el perfilId que exige POST /usuario.
-// El resto de sus endpoints si requiere token.
+// Estos dos aplican autenticar y autorizarRoles adentro de su propio router
+// (ver colectivoRoutes.js / personaColaboradoraRoutes.js), incluido el POST /.
 app.use("/colectivo", colectivoRoutes(colectivoController));
 app.use(
   "/persona-colaboradora",
@@ -249,6 +248,7 @@ async function iniciar() {
   await paisRepository.sembrar();
   await provinciaRepository.sembrar();
   await tipoColectivoRepository.sembrar();
+  await habilidadRepository.sembrar();
 
   app.listen(process.env.SERVER_PORT, () => {
     console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);

@@ -1,27 +1,8 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
+import { ActualizarPersonaColaboradoraRequest } from "../Dto/actualizarPersonaColaboradoraRequest.js";
+import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/personaColaboradoraResponse.js";
 import { AppError } from "../errors/AppError.js";
 import { BajaPostulacionRequest } from "../Dto/bajaPostulacionRequest.js";
-
-function aRespuestaPublica(persona) {
-    return {
-        id: persona.id,
-        nombreFantasia: persona.nombreFantasia,
-        nombre: persona.nombre,
-        apellido: persona.apellido,
-        pronombres: persona.pronombres,
-        presentacion: persona.presentacion,
-        aceptaMensajeriaInterna: persona.aceptaMensajeriaInterna,
-        cuentas: persona.cuentas.map((cuenta) => ({
-            nombreUsuario: cuenta.nombreUsuario,
-            tipoCuenta: cuenta.tipoCuenta,
-        })),
-        habilidades: persona.habilidades.map((habilidad) => ({
-            id: habilidad.id,
-            titulo: habilidad.titulo,
-            codigo: habilidad.codigo,
-        })),
-    };
-}
 
 function aHabilidadResumen(habilidad) {
     return { id: habilidad.id, titulo: habilidad.titulo, codigo: habilidad.codigo };
@@ -37,16 +18,29 @@ export class PersonaColaboradoraController {
         try {
             const colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
             const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
-            return res.status(201).json(aRespuestaPublica(colaboradorCreado));
+
+            return res.status(201).json(aPersonaColaboradoraPropia(colaboradorCreado));
         } catch (error) {
             return next(error)
+        }
+    }
+
+    actualizarPersonaColaboradora = async (req, res, next) => {
+        try {
+            const request = new ActualizarPersonaColaboradoraRequest(req.body ?? {});
+            const persona = await this.personaColaboradoraService.actualizar(req.params.id, request);
+            return res.status(200).json(aPersonaColaboradoraPropia(persona));
+        } catch (error) {
+            return next(error);
         }
     }
 
     obtenerPersonasColaboradoras = async (req, res, next) => {
         try {
             const colaboradores = await this.personaColaboradoraService.obtenerPersonasColaboradoras();
-            return res.status(200).json({ data: colaboradores.map(aRespuestaPublica) });
+            const data = colaboradores.map(aPersonaColaboradoraPublica);
+
+            return res.status(200).json({ data });
         } catch (error) {
             return next(error);
         }
@@ -55,7 +49,7 @@ export class PersonaColaboradoraController {
     obtenerPersonaColaboradora = async (req, res, next) => {
         try {
             const persona = await this.personaColaboradoraService.obtenerPorId(req.params.id);
-            return res.status(200).json(aRespuestaPublica(persona));
+            return res.status(200).json(aPersonaColaboradoraPublica(persona));
         } catch (error) {
             return next(error);
         }
