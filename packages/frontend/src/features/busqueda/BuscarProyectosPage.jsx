@@ -12,7 +12,7 @@ import { useFetch } from "../../hooks/useFetch";
 import { ROLES } from "../../utils/formato";
 import { ErrorCarga } from "../comun/ErrorCarga";
 import { RequiereRol } from "../comun/RequiereRol";
-import { aProyectoCardProps, codigosDeProyecto, filtrarPorHabilidades } from "./proyectosCompatibles";
+import { aProyectoCardProps, codigosDeProyecto, filtrarPorHabilidades, proyectoTieneCuposCompletos } from "./proyectosCompatibles";
 
 function BuscarProyectos({ personaId }) {
   const cargarProyectos = useCallback(() => personaColaboradoraService.proyectosCompatibles(personaId), [personaId]);
@@ -23,12 +23,14 @@ function BuscarProyectos({ personaId }) {
   const lista = useMemo(() => proyectos.data ?? [], [proyectos.data]);
 
   // Cuando se aplica un filtro de habilidad solo se muestran proyectos
-  // publicados con búsqueda abierta. Sin filtro, está bien que aparezcan
-  // también los cerrados.
+  // publicados con búsqueda abierta y con cupos disponibles. Sin filtro,
+  // está bien que aparezcan también los cerrados y con cupos alcanzados.
   const visibles = useMemo(() => {
     let resultado = filtrarPorHabilidades(lista, elegidas);
     if (elegidas.length) {
-      resultado = resultado.filter((p) => p.estado === "PUBLICADO" && p.busquedaAbierta);
+      resultado = resultado.filter(
+        (p) => p.estado === "PUBLICADO" && p.busquedaAbierta && !proyectoTieneCuposCompletos(p),
+      );
     }
     return resultado;
   }, [lista, elegidas]);

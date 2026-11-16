@@ -56,6 +56,37 @@ test("filtra por habilidad y ofrece solo las que piden los proyectos", async () 
   expect(screen.queryByRole("link", { name: "Web del comedor" })).not.toBeInTheDocument();
 });
 
+test("al filtrar no muestra proyectos con todos sus perfiles con cupos alcanzados", async () => {
+  const lleno = {
+    ...api,
+    id: "p3",
+    titulo: "API sin cupos",
+    perfilesCompatibles: [
+      {
+        ...api.perfilesCompatibles[0],
+        limiteColaboraciones: 1,
+        colaboracionesAceptadas: 1,
+      },
+    ],
+  };
+
+  personaColaboradoraService.proyectosCompatibles.mockResolvedValue([web, api, lleno]);
+  renderPantalla(<BuscarProyectosPage />);
+
+  // Sin filtro, todos aparecen
+  expect(await screen.findByRole("link", { name: "Web del comedor" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "API de turnos" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "API sin cupos" })).toBeInTheDocument();
+
+  // Al filtrar por NODE, el que tiene cupos llenos desaparece
+  const filtroNode = screen.getByRole("button", { name: /NODE/ });
+  userEvent.click(filtroNode);
+
+  expect(screen.getByRole("link", { name: "API de turnos" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "API sin cupos" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Web del comedor" })).not.toBeInTheDocument();
+});
+
 test("sin proyectos compatibles invita a agregar habilidades", async () => {
   personaColaboradoraService.proyectosCompatibles.mockResolvedValue([]);
   renderPantalla(<BuscarProyectosPage />);

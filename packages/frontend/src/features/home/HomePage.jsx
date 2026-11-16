@@ -15,6 +15,22 @@ import { formatearFecha, MODALIDADES, ROLES } from "../../utils/formato";
 import { LandingPage } from "./LandingPage";
 import { coincidenciaDeProyecto } from "./coincidencia";
 
+export function perfilTieneCuposCompletos(perfil) {
+  if (perfil?.cupos) {
+    const { ocupados = 0, limite } = perfil.cupos;
+    return limite !== null && limite !== undefined && ocupados >= limite;
+  }
+  return (
+    perfil?.limiteColaboraciones != null &&
+    (perfil.colaboracionesAceptadas ?? 0) >= perfil.limiteColaboraciones
+  );
+}
+
+export function proyectoTieneCuposCompletos(proyecto) {
+  const perfiles = proyecto?.perfiles ?? proyecto?.perfilesCompatibles ?? [];
+  return perfiles.length > 0 && perfiles.every(perfilTieneCuposCompletos);
+}
+
 function aCard(proyecto, codigosPersona) {
   const perfiles = proyecto.perfiles ?? [];
   const primero = perfiles[0];
@@ -34,13 +50,7 @@ function aCard(proyecto, codigosPersona) {
       modalidadesColaboracion: perfil.modalidadesColaboracion ?? [],
       cupos: { ocupados: perfil.colaboracionesAceptadas ?? 0, limite: perfil.limiteColaboraciones ?? null },
     })),
-    cuposAlcanzados:
-      perfiles.length > 0 &&
-      perfiles.every(
-        (p) =>
-          p.limiteColaboraciones != null &&
-          (p.colaboracionesAceptadas ?? 0) >= p.limiteColaboraciones,
-      ),
+    cuposAlcanzados: proyectoTieneCuposCompletos(proyecto),
     compatibilidad: codigosPersona ? coincidenciaDeProyecto(proyecto, codigosPersona) : undefined,
     compromiso: primero?.cantidadHoras ? { cantidad: primero.cantidadHoras, unidad: primero.unidadCompromiso } : undefined,
     modalidad: primero?.modalidadesColaboracion?.map(m => MODALIDADES[m] || m).join(" | "),
@@ -110,12 +120,17 @@ function ListadoProyectos() {
     }
 
     // Cuando se aplica algún filtro (búsqueda, habilidad o modalidad) solo
-    // se muestran proyectos publicados con búsqueda abierta. Un proyecto
-    // cerrado nunca aparece entre los filtrados. Sin filtros, está bien que
-    // se muestren también los cerrados.
-    const hayFiltro = busqueda || habilidadesElegidas.length || modalidadElegida;
+    // se muestran proyectos disponibles para postularse: publicados con
+    // búsqueda abierta y con cupos disponibles (es decir, no tener todos sus
+    // perfiles con cupos alcanzados). Un proyecto cerrado o con todos sus cupos
+    // ocupados nunca aparece entre los filtrados. Sin filtros, figuran todos
+    // los proyectos del sistema (abiertos, con cupos alcanzados, con cupos
+    // disponibles y cerrados).
+    const hayFiltro = Boolean(busqueda || habilidadesElegidas.length || modalidadElegida);
     if (hayFiltro) {
-      filtrados = filtrados.filter((p) => p.estado === "PUBLICADO" && p.busquedaAbierta);
+      filtrados = filtrados.filter(
+        (p) => p.estado === "PUBLICADO" && p.busquedaAbierta && !proyectoTieneCuposCompletos(p),
+      );
     }
 
     // Orden por defecto: más recientes primero (fechaAlta descendente).
@@ -206,6 +221,7 @@ function ListadoProyectos() {
               setHabilidadesElegidas([]);
               setModalidadElegida("");
               setOrden("recientes");
+              setParams({});
             }}
             style={{ width: "100%" }}
           >
@@ -229,11 +245,26 @@ function ListadoProyectos() {
           {error.message}
         </Alert>
       ) : proyectos.length === 0 ? (
-        busqueda ? (
+        busqueda || habilidadesElegidas.length || modalidadElegida ? (
           <EmptyState
-            titulo={`Ningún proyecto coincide con "${busqueda}"`}
-            descripcion="Probá con otra palabra o con el código de una habilidad, por ejemplo REACT."
-            accion={<Button onClick={() => setParams({})}>Ver todos los proyectos</Button>}
+            titulo={
+              busqueda
+                ? `Ningún proyecto coincide con "${busqueda}"`
+                : "Ningún proyecto disponible coincide con los filtros aplicados"
+            }
+            descripcion="Probá con otras opciones o limpiá los filtros para ver todos los proyectos."
+            accion={
+              <Button
+                onClick={() => {
+                  setHabilidadesElegidas([]);
+                  setModalidadElegida("");
+                  setOrden("recientes");
+                  setParams({});
+                }}
+              >
+                Ver todos los proyectos
+              </Button>
+            }
           />
         ) : (
           <EmptyState

@@ -24,6 +24,22 @@ export function filtrarPorHabilidades(proyectos, codigos) {
   });
 }
 
+export function perfilTieneCuposCompletos(perfil) {
+  if (perfil?.cupos) {
+    const { ocupados = 0, limite } = perfil.cupos;
+    return limite !== null && limite !== undefined && ocupados >= limite;
+  }
+  return (
+    perfil?.limiteColaboraciones != null &&
+    (perfil.colaboracionesAceptadas ?? 0) >= perfil.limiteColaboraciones
+  );
+}
+
+export function proyectoTieneCuposCompletos(proyecto) {
+  const perfiles = proyecto?.perfilesCompatibles ?? proyecto?.perfiles ?? [];
+  return perfiles.length > 0 && perfiles.every(perfilTieneCuposCompletos);
+}
+
 /**
  * Props de ProyectoCard para un resultado de /proyectos-compatibles.
  * Los perfiles que llegan son los compatibles: la persona cumple todas sus habilidades requeridas.
@@ -46,6 +62,7 @@ export function aProyectoCardProps(proyecto) {
       ...(perfil.cupos ? { cupos: perfil.cupos } : {}),
       ...(perfil.limiteColaboraciones != null ? { cupos: { ocupados: perfil.colaboracionesAceptadas ?? 0, limite: perfil.limiteColaboraciones } } : {}),
     })),
+    cuposAlcanzados: proyectoTieneCuposCompletos(proyecto),
     compatibilidad: requeridas ? { cumplidas: requeridas, requeridas } : undefined,
     compromiso: principal ? { cantidad: principal.cantidadHoras, unidad: principal.unidadCompromiso } : undefined,
     modalidad: principal?.modalidadesColaboracion?.map(m => MODALIDADES[m] || m).join(" | "),

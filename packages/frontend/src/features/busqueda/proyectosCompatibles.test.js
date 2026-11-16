@@ -1,4 +1,4 @@
-import { aProyectoCardProps, filtrarPorHabilidades } from "./proyectosCompatibles";
+import { aProyectoCardProps, filtrarPorHabilidades, perfilTieneCuposCompletos, proyectoTieneCuposCompletos } from "./proyectosCompatibles";
 
 const hab = (codigo) => ({ id: `h-${codigo}`, codigo, titulo: codigo });
 const proyecto = (id, perfiles, extra = {}) => ({
@@ -62,5 +62,35 @@ describe("aProyectoCardProps", () => {
 
   test("sin habilidades requeridas no muestra compatibilidad", () => {
     expect(aProyectoCardProps(proyecto("p1", [perfil("a", [])])).compatibilidad).toBeUndefined();
+  });
+});
+
+describe("proyectoTieneCuposCompletos", () => {
+  test("da false si no tiene perfiles", () => {
+    expect(proyectoTieneCuposCompletos(proyecto("p1", []))).toBe(false);
+  });
+
+  test("da true si todos sus perfiles alcanzaron el cupo", () => {
+    const p = proyecto("p1", [
+      perfil("a", ["REACT"], [], { limiteColaboraciones: 2, colaboracionesAceptadas: 2 }),
+      perfil("b", ["NODE"], [], { cupos: { ocupados: 1, limite: 1 } }),
+    ]);
+    expect(proyectoTieneCuposCompletos(p)).toBe(true);
+  });
+
+  test("da false si al menos un perfil tiene cupos disponibles", () => {
+    const p = proyecto("p1", [
+      perfil("a", ["REACT"], [], { limiteColaboraciones: 2, colaboracionesAceptadas: 2 }),
+      perfil("b", ["NODE"], [], { limiteColaboraciones: 2, colaboracionesAceptadas: 1 }),
+    ]);
+    expect(proyectoTieneCuposCompletos(p)).toBe(false);
+  });
+
+  test("da false si al menos un perfil no tiene límite de cupos", () => {
+    const p = proyecto("p1", [
+      perfil("a", ["REACT"], [], { limiteColaboraciones: 1, colaboracionesAceptadas: 1 }),
+      perfil("b", ["NODE"], [], { limiteColaboraciones: null, colaboracionesAceptadas: 5 }),
+    ]);
+    expect(proyectoTieneCuposCompletos(p)).toBe(false);
   });
 });
