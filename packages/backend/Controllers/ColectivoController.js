@@ -16,7 +16,7 @@ export class ColectivoController {
         try {
             colectivo = new CrearColectivoRequest(req.body ?? {});
 
-            const colectivoCreado = await this.colectivoService.crear(colectivo);
+            const colectivoCreado = await this.colectivoService.crear(colectivo, req.usuario.id);
 
             return res.status(201).json(aColectivoResponse(colectivoCreado));
         } catch (error) {
@@ -56,7 +56,7 @@ export class ColectivoController {
     desanotarColaborador = async (req, res, next) => {
         try {
             const bajaColaboradorRequest = new BajaColaboradorRequest(req.body ?? {});
-            const resultado = await this.colectivoService.desanotarColaborador(bajaColaboradorRequest);
+            const resultado = await this.colectivoService.desanotarColaborador(bajaColaboradorRequest, req.usuario.perfilId);
 
             res.status(200).json({resultado})
         } catch(error) {

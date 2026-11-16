@@ -26,6 +26,7 @@ const personaColaboradoraSchema = new mongoose.Schema({
     aceptaMensajeriaInterna: { type: Boolean, default: false },
     postulaciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Postulacion" }],
     notificacionesRecibidas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
+    usuarioCreador: { type: mongoose.Schema.Types.ObjectId, ref: "Usuario" },
 });
 
 personaColaboradoraSchema.loadClass(PersonaColaboradora);

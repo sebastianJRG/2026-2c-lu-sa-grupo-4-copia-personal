@@ -1,7 +1,7 @@
 import { Usuario } from "../Models/usuario.js";
 import { hashearContrasenia, verificarContrasenia } from "../utils/hashing.js";
 import { generarAccessToken, generarRefreshToken, verificarToken } from "../utils/jwt.js";
-import { ConflictError, NotFoundError, UnauthorizedError } from "../errors/AppError.js";
+import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError } from "../errors/AppError.js";
 import { ROLES } from "../Models/rol.js";
 
 // usuario.perfilId puede llegar como el id crudo o, si el usuario salio de un
@@ -158,6 +158,10 @@ export class UsuarioService {
 
         if (!perfilExistente) {
             throw new NotFoundError(`No existe el perfil de tipo ${usuario.rol} con el ID proporcionado`);
+        }
+
+        if (!perfilExistente.usuarioCreador || String(perfilExistente.usuarioCreador) !== String(usuario.id)) {
+            throw new ForbiddenError("Solo podés asociar un perfil creado por tu propio usuario");
         }
 
         usuario.asignarPerfil(perfilId);

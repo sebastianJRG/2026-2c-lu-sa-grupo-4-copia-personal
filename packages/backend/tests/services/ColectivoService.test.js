@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { ColectivoService } from "../../Services/ColectivoService.js";
-import { BadRequestError, NotFoundError } from "../../errors/AppError.js";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../../errors/AppError.js";
 import { TipoColectivo } from "../../Models/tipoColectivo.js";
 import { Pais } from "../../Models/pais.js";
 import { Provincia } from "../../Models/provincia.js";
@@ -12,6 +12,7 @@ describe("ColectivoService", () => {
     let provinciaService;
     let tipoColectivoService;
     let postulacionRepository;
+    let personaColaboradoraRepository;
     let service;
 
     beforeEach(() => {
@@ -24,6 +25,12 @@ describe("ColectivoService", () => {
 
         postulacionRepository = {
             buscarConDetalle: jest.fn(),
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn(async (postulacion) => postulacion),
+        };
+
+        personaColaboradoraRepository = {
+            buscarPorId: jest.fn(),
         };
 
         paisService = {
@@ -43,7 +50,8 @@ describe("ColectivoService", () => {
             paisService,
             provinciaService,
             tipoColectivoService,
-            postulacionRepository
+            postulacionRepository,
+            personaColaboradoraRepository
         );
     });
 
@@ -299,6 +307,47 @@ describe("ColectivoService", () => {
             await expect(service.actualizar("c1", { pais: null }))
                 .rejects.toThrow(new BadRequestError("Para indicar una provincia tenés que indicar el país"));
             expect(colectivoRepository.actualizar).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("desanotarColaborador", () => {
+        let postulacion;
+
+        function colectivoConPerfiles(...perfilesIds) {
+            const colectivo = new Colectivo("ONG", "", "ONG", null, null, null);
+            colectivo.proyectos = [{ perfiles: perfilesIds.map((id) => ({ id })) }];
+            return colectivo;
+        }
+
+        beforeEach(() => {
+            postulacion = { id: "post1", estado: "ACEPTADA", perfilId: "perfil-a", personaColaboradoraId: "persona-1" };
+            personaColaboradoraRepository.buscarPorId.mockResolvedValue({ id: "persona-1" });
+            postulacionRepository.buscarPorId.mockResolvedValue(postulacion);
+        });
+
+        test("da de baja a un colaborador de un proyecto propio", async () => {
+            colectivoRepository.buscarPorId.mockResolvedValue(colectivoConPerfiles("perfil-a"));
+
+            const resultado = await service.desanotarColaborador(
+                { personaColaboradoraId: "persona-1", postulacionId: "post1" },
+                "colectivo-a"
+            );
+
+            expect(colectivoRepository.buscarPorId).toHaveBeenCalledWith("colectivo-a");
+            expect(resultado.estado).toBe("BAJA");
+            expect(resultado.origenBaja).toBe("COLECTIVO");
+        });
+
+        test("no permite dar de baja a un colaborador de un proyecto de otro colectivo", async () => {
+            colectivoRepository.buscarPorId.mockResolvedValue(colectivoConPerfiles("perfil-b"));
+
+            await expect(service.desanotarColaborador(
+                { personaColaboradoraId: "persona-1", postulacionId: "post1" },
+                "colectivo-b"
+            )).rejects.toThrow(ForbiddenError);
+
+            expect(postulacionRepository.actualizar).not.toHaveBeenCalled();
+            expect(postulacion.estado).toBe("ACEPTADA");
         });
     });
 });

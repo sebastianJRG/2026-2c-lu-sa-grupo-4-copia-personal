@@ -14,6 +14,7 @@ const colectivoSchema = new mongoose.Schema({
     ciudad: String,
     proyectos: [{ type: mongoose.Schema.Types.ObjectId, ref: "Proyecto" }],
     notificacionesEnviadas: [{ type: mongoose.Schema.Types.ObjectId, ref: "Notificacion" }],
+    usuarioCreador: { type: mongoose.Schema.Types.ObjectId, ref: "Usuario" },
 });
 
 colectivoSchema.loadClass(Colectivo);

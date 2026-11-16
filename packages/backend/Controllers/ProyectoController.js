@@ -11,7 +11,7 @@ export class ProyectoController {
         try {
             const request = new CrearProyectoRequest(req.body ?? {});
 
-            const proyectoCreado = await this.proyectoService.crear(request);
+            const proyectoCreado = await this.proyectoService.crear(request, req.usuario.perfilId);
 
             return res.status(201).json({
                 id: proyectoCreado.id,
@@ -187,7 +187,8 @@ export class ProyectoController {
 
             const proyecto = await this.proyectoService.actualizar(
                 req.params.id,
-                request
+                request,
+                req.usuario.perfilId
             );
 
             return res.status(200).json({
@@ -218,7 +219,7 @@ export class ProyectoController {
     cerrarProyecto = async (req, res, next) => {
         try {
             const proyectoCerrado =
-                await this.proyectoService.cerrar(req.params.id);
+                await this.proyectoService.cerrar(req.params.id, req.usuario.perfilId);
 
             return res.status(200).json({
                 id: proyectoCerrado.id,
@@ -246,7 +247,8 @@ export class ProyectoController {
 
             const proyecto = await this.proyectoService.agregarPerfil(
                 req.params.id,
-                perfilId
+                perfilId,
+                req.usuario.perfilId
             );
 
             return res.status(200).json({
@@ -285,7 +287,8 @@ export class ProyectoController {
                 await this.proyectoService.actualizarLimitePerfil(
                     req.params.id,
                     req.params.perfilId,
-                    limiteColaboraciones
+                    limiteColaboraciones,
+                    req.usuario.perfilId
                 );
 
             return res.status(200).json({

@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { PostulacionService } from "../../Services/PostulacionService.js";
-import { ConflictError, NotFoundError, UnprocessableEntityError } from "../../errors/AppError.js";
+import { ConflictError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../errors/AppError.js";
 
 describe("PostulacionService", () => {
     let perfilRepository;
@@ -110,60 +110,74 @@ describe("PostulacionService", () => {
 
     describe("actualizarEstadoPostulacion", () => {
         let postulacion;
+        let proyectoRepository;
 
         beforeEach(() => {
             postulacion = { id: "post1", estado: "PENDIENTE", perfilId: "p1" };
             postulacionRepository.buscarPorId = jest.fn().mockResolvedValue(postulacion);
             postulacionRepository.actualizar = jest.fn().mockImplementation(async (p) => p);
             postulacionRepository.buscarPorFiltro = jest.fn().mockResolvedValue([]);
-            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: null });
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: "proy1", limiteColaboraciones: null });
+            proyectoRepository = { buscarPorId: jest.fn().mockResolvedValue({ id: "proy1", colectivo: { id: "colectivo-a" } }) };
+            service = new PostulacionService(perfilRepository, postulacionRepository, {}, proyectoRepository);
         });
 
         test("rechaza con ConflictError si el estado pedido no es ACEPTADA ni RECHAZADA", async () => {
-            await expect(service.actualizarEstadoPostulacion("post1", "BAJA")).rejects.toThrow(ConflictError);
+            await expect(service.actualizarEstadoPostulacion("post1", "BAJA", "colectivo-a")).rejects.toThrow(ConflictError);
         });
 
         test("falla si ya está ACEPTADA y se pide ACEPTADA de nuevo", async () => {
             postulacion.estado = "ACEPTADA";
-            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA")).rejects.toThrow(ConflictError);
+            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA", "colectivo-a")).rejects.toThrow(ConflictError);
         });
 
         test("falla si ya está RECHAZADA y se pide RECHAZADA de nuevo", async () => {
             postulacion.estado = "RECHAZADA";
-            await expect(service.actualizarEstadoPostulacion("post1", "RECHAZADA")).rejects.toThrow(ConflictError);
+            await expect(service.actualizarEstadoPostulacion("post1", "RECHAZADA", "colectivo-a")).rejects.toThrow(ConflictError);
         });
 
         test("acepta sin problema cuando el perfil no tiene límite de colaboraciones", async () => {
-            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA");
+            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA", "colectivo-a");
             expect(resultado.estado).toBe("ACEPTADA");
             expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
         });
 
         test("acepta cuando hay límite pero todavía queda cupo", async () => {
-            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 2 });
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: "proy1", limiteColaboraciones: 2 });
             postulacionRepository.buscarPorFiltro.mockResolvedValue([{ id: "otra" }]);
 
-            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA");
+            const resultado = await service.actualizarEstadoPostulacion("post1", "ACEPTADA", "colectivo-a");
 
             expect(resultado.estado).toBe("ACEPTADA");
             expect(postulacionRepository.buscarPorFiltro).toHaveBeenCalledWith({ perfilId: "p1", estado: "ACEPTADA" });
         });
 
         test("falla con ConflictError cuando ya se alcanzó el límite de colaboraciones aceptadas", async () => {
-            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 1 });
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: "proy1", limiteColaboraciones: 1 });
             postulacionRepository.buscarPorFiltro.mockResolvedValue([{ id: "ya-aceptada" }]);
 
-            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA")).rejects.toThrow(ConflictError);
+            await expect(service.actualizarEstadoPostulacion("post1", "ACEPTADA", "colectivo-a")).rejects.toThrow(ConflictError);
             expect(postulacionRepository.actualizar).not.toHaveBeenCalled();
         });
 
         test("rechazar funciona aunque el cupo del perfil ya esté lleno", async () => {
-            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", limiteColaboraciones: 1 });
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: "proy1", limiteColaboraciones: 1 });
 
-            const resultado = await service.actualizarEstadoPostulacion("post1", "RECHAZADA");
+            const resultado = await service.actualizarEstadoPostulacion("post1", "RECHAZADA", "colectivo-a");
 
             expect(resultado.estado).toBe("RECHAZADA");
             expect(postulacionRepository.buscarPorFiltro).not.toHaveBeenCalled();
+        });
+
+        test("falla con ForbiddenError si la postulación es a un proyecto de otro colectivo", async () => {
+            await expect(service.actualizarEstadoPostulacion("post1", "RECHAZADA", "colectivo-b")).rejects.toThrow(ForbiddenError);
+            expect(postulacionRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("falla con NotFoundError si la postulación no existe", async () => {
+            postulacionRepository.buscarPorId.mockResolvedValue(null);
+
+            await expect(service.actualizarEstadoPostulacion("inexistente", "ACEPTADA", "colectivo-a")).rejects.toThrow(NotFoundError);
         });
     });
 

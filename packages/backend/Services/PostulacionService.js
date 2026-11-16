@@ -1,6 +1,7 @@
 import { ConflictError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import { Postulacion } from "../Models/postulacion.js";
+import { idDeReferencia, verificarProyectoPropio } from "../utils/propiedad.js";
 
 const ESTADOS_QUE_BLOQUEAN = [EstadoPostulacion.PENDIENTE, EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA];
 
@@ -88,7 +89,7 @@ export class PostulacionService {
         return await this.postulacionRepository.buscarConDetalle(filtros);
     }
 
-    async actualizarEstadoPostulacion(id, estado) {
+    async actualizarEstadoPostulacion(id, estado, colectivoId) {
 
         const estadosValidos = [EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA];
 
@@ -97,6 +98,16 @@ export class PostulacionService {
         }
 
         const postulacion = await this.postulacionRepository.buscarPorId(id);
+        if (!postulacion) throw new NotFoundError(`no existe postulacion con id ${id}`);
+
+        const perfilPostulado = await this.perfilRepository.buscarPorId(postulacion.perfilId);
+        if (!perfilPostulado) throw new NotFoundError(`no existe perfil con id ${postulacion.perfilId}`);
+
+        const proyectoId = idDeReferencia(perfilPostulado.proyectoId);
+        const proyecto = proyectoId ? await this.proyectoRepository.buscarPorId(proyectoId) : null;
+        if (!proyecto) throw new NotFoundError(`el perfil ${postulacion.perfilId} no pertenece a ningún proyecto`);
+
+        verificarProyectoPropio(proyecto, colectivoId);
 
         if (postulacion.estado == EstadoPostulacion.ACEPTADA && estado == EstadoPostulacion.ACEPTADA)
             throw new ConflictError("El estado de la postulacion ya es ACEPTADA")
@@ -109,8 +120,6 @@ export class PostulacionService {
         // crean, no solo las aceptadas: no sirve para medir el cupo ocupado.
         // Y el límite solo tiene sentido al aceptar, nunca al rechazar.
         if (estado === EstadoPostulacion.ACEPTADA) {
-            const perfilPostulado = await this.perfilRepository.buscarPorId(postulacion.perfilId)
-
             if (perfilPostulado.limiteColaboraciones != null) {
                 const aceptadas = await this.postulacionRepository.buscarPorFiltro({
                     perfilId: postulacion.perfilId,

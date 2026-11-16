@@ -16,6 +16,7 @@ const perfilSchema = new mongoose.Schema({
     habilidadesOpcionales: [{ type: mongoose.Schema.Types.ObjectId, ref: "Habilidad" }],
     limiteColaboraciones: { type: Number, required: false },
     proyectoId: { type: mongoose.Schema.Types.ObjectId, ref: "Proyecto" },
+    colectivo: { type: mongoose.Schema.Types.ObjectId, ref: "Colectivo" },
     postulaciones: [{ type: mongoose.Schema.Types.ObjectId, ref: "Postulacion" }],
 });
 

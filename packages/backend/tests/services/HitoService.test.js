@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { Hito } from "../../Models/hito.js";
 import { HitoService } from "../../Services/HitoService.js";
-import { NotFoundError } from "../../errors/AppError.js";
+import { ForbiddenError, NotFoundError } from "../../errors/AppError.js";
 
 describe("HitoService", () => {
     let hitoRepository;
@@ -52,6 +52,7 @@ describe("HitoService", () => {
         const proyecto = {
             id: 10,
             titulo: "Proyecto de prueba",
+            colectivo: { id: "colectivo-a" },
             hitos: [],
             agregarHito: jest.fn()
         };
@@ -71,7 +72,7 @@ describe("HitoService", () => {
             proyectoId: 10
         };
 
-        const resultado = await service.crear(request);
+        const resultado = await service.crear(request, "colectivo-a");
 
         expect(resultado).toBeInstanceOf(Hito);
         expect(resultado.id).toBe(1);
@@ -136,10 +137,12 @@ describe("HitoService", () => {
             id: 1,
             fecha: "2026-10-01",
             porcentajeConcrecion: 20,
-            descripcion: "Estado inicial"
+            descripcion: "Estado inicial",
+            proyecto: { id: 10 }
         };
 
         hitoRepository.buscarPorId.mockResolvedValue(hito);
+        proyectoRepository.buscarPorId.mockResolvedValue({ id: 10, colectivo: { id: "colectivo-a" } });
         hitoRepository.actualizar.mockImplementation(
             async (hitoActualizado) => hitoActualizado
         );
@@ -150,7 +153,7 @@ describe("HitoService", () => {
             descripcion: "Proyecto a mitad de camino"
         };
 
-        const resultado = await service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request, "colectivo-a");
 
         expect(resultado.fecha).toBe("2026-10-15");
         expect(resultado.porcentajeConcrecion).toBe(50);
@@ -165,10 +168,12 @@ describe("HitoService", () => {
             id: 1,
             fecha: "2026-10-01",
             porcentajeConcrecion: 20,
-            descripcion: "Estado inicial"
+            descripcion: "Estado inicial",
+            proyecto: { id: 10 }
         };
 
         hitoRepository.buscarPorId.mockResolvedValue(hito);
+        proyectoRepository.buscarPorId.mockResolvedValue({ id: 10, colectivo: { id: "colectivo-a" } });
         hitoRepository.actualizar.mockImplementation(
             async (hitoActualizado) => hitoActualizado
         );
@@ -177,7 +182,7 @@ describe("HitoService", () => {
             porcentajeConcrecion: 75
         };
 
-        const resultado = await service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request, "colectivo-a");
 
         expect(resultado.fecha).toBe("2026-10-01");
         expect(resultado.porcentajeConcrecion).toBe(75);
@@ -212,6 +217,7 @@ describe("HitoService", () => {
 
         const proyecto = {
             id: 10,
+            colectivo: { id: "colectivo-a" },
             hitos: [hito, otroHito]
         };
 
@@ -220,7 +226,7 @@ describe("HitoService", () => {
         proyectoRepository.actualizar.mockResolvedValue(proyecto);
         hitoRepository.eliminar.mockResolvedValue(hito);
 
-        const resultado = await service.eliminar(1);
+        const resultado = await service.eliminar(1, "colectivo-a");
 
         expect(proyecto.hitos).toEqual([otroHito]);
         expect(hitoRepository.eliminar).toHaveBeenCalledWith(1);
@@ -243,10 +249,12 @@ describe("HitoService", () => {
             id: 1,
             fecha: "2026-10-01",
             porcentajeConcrecion: 20,
-            descripcion: "Estado inicial"
+            descripcion: "Estado inicial",
+            proyecto: { id: 10 }
         };
 
         hitoRepository.buscarPorId.mockResolvedValue(hito);
+        proyectoRepository.buscarPorId.mockResolvedValue({ id: 10, colectivo: { id: "colectivo-a" } });
         hitoRepository.actualizar.mockImplementation(
             async (hitoActualizado) => hitoActualizado
         );
@@ -255,7 +263,7 @@ describe("HitoService", () => {
             descripcion: "Nueva descripción"
         };
 
-        const resultado = await service.actualizar(1, request);
+        const resultado = await service.actualizar(1, request, "colectivo-a");
 
         expect(resultado.fecha).toBe("2026-10-01");
         expect(resultado.porcentajeConcrecion).toBe(20);
@@ -263,5 +271,34 @@ describe("HitoService", () => {
 
         expect(hitoRepository.actualizar)
             .toHaveBeenCalledWith(hito);
+    });
+
+    describe("hitos de un proyecto de otro colectivo", () => {
+        const proyectoAjeno = { id: 10, colectivo: { id: "colectivo-a" }, hitos: [], agregarHito: jest.fn() };
+        const hitoAjeno = { id: 1, descripcion: "Hito ajeno", proyecto: { id: 10 } };
+
+        beforeEach(() => {
+            proyectoRepository.buscarPorId.mockResolvedValue(proyectoAjeno);
+            hitoRepository.buscarPorId.mockResolvedValue({ ...hitoAjeno });
+        });
+
+        test("no permite crearle un hito", async () => {
+            await expect(service.crear({ fecha: "2026-10-15", porcentajeConcrecion: 10, descripcion: "X", proyectoId: 10 }, "colectivo-b"))
+                .rejects.toThrow(ForbiddenError);
+            expect(hitoRepository.crear).not.toHaveBeenCalled();
+        });
+
+        test("no permite editar uno de sus hitos", async () => {
+            await expect(service.actualizar(1, { descripcion: "Otro" }, "colectivo-b"))
+                .rejects.toThrow(ForbiddenError);
+            expect(hitoRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("no permite eliminar uno de sus hitos", async () => {
+            await expect(service.eliminar(1, "colectivo-b"))
+                .rejects.toThrow(ForbiddenError);
+            expect(hitoRepository.eliminar).not.toHaveBeenCalled();
+            expect(proyectoRepository.actualizar).not.toHaveBeenCalled();
+        });
     });
 });

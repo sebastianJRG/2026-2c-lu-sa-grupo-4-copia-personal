@@ -1,5 +1,6 @@
 import { Perfil } from "../Models/perfil.js";
 import { NotFoundError } from "../errors/AppError.js";
+import { idDeReferencia, verificarPerfilPropio } from "../utils/propiedad.js";
 
 export class PerfilService {
     constructor(perfilRepository, habilidadRepository, proyectoRepository, personaColaboradoraRepository) {
@@ -9,22 +10,19 @@ export class PerfilService {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
-    async crear(request) {
-        const habilidadesRequeridas = await Promise.all(
-            request.habilidadesRequeridas.map(async id => {
+    async resolverHabilidades(ids) {
+        return await Promise.all(
+            ids.map(async id => {
                 const habilidad = await this.habilidadRepository.buscarPorId(id);
                 if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
                 return habilidad;
             }),
         );
+    }
 
-        const habilidadesOpcionales = await Promise.all(
-            request.habilidadesOpcionales.map(async id => {
-                const habilidad = await this.habilidadRepository.buscarPorId(id);
-                if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
-                return habilidad;
-            }),
-        );
+    async crear(request, colectivoId) {
+        const habilidadesRequeridas = await this.resolverHabilidades(request.habilidadesRequeridas);
+        const habilidadesOpcionales = await this.resolverHabilidades(request.habilidadesOpcionales);
 
         const perfil = new Perfil(
             request.nombre,
@@ -36,6 +34,7 @@ export class PerfilService {
             habilidadesOpcionales,
             request.limiteColaboraciones ?? null,
         );
+        perfil.colectivo = colectivoId;
 
         return await this.perfilRepository.crear(perfil);
     }
@@ -54,12 +53,14 @@ export class PerfilService {
         return perfil;
     }
 
-    async actualizar(id, request) {
+    async actualizar(id, request, colectivoId) {
         const perfil = await this.perfilRepository.buscarPorId(id);
 
         if (!perfil) {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
         }
+
+        await this.verificarPropiedad(perfil, colectivoId);
 
         if (request.nombre !== undefined) {
             perfil.nombre = request.nombre;
@@ -82,26 +83,36 @@ export class PerfilService {
         }
 
         if (request.habilidadesRequeridas !== undefined) {
-            perfil.habilidadesRequeridas = request.habilidadesRequeridas;
+            perfil.habilidadesRequeridas = await this.resolverHabilidades(request.habilidadesRequeridas);
         }
 
         if (request.habilidadesOpcionales !== undefined) {
-            perfil.habilidadesOpcionales = request.habilidadesOpcionales;
+            perfil.habilidadesOpcionales = await this.resolverHabilidades(request.habilidadesOpcionales);
         }
 
         return await this.perfilRepository.actualizar(perfil);
     }
 
-    async eliminar(id) {
+    async eliminar(id, colectivoId) {
         const perfil = await this.perfilRepository.buscarPorId(id);
 
         if (!perfil) {
             throw new NotFoundError(`no existe el perfil con id ${id}`);
         }
 
+        await this.verificarPropiedad(perfil, colectivoId);
+
         await this.proyectoRepository.modelo.updateMany({ perfiles: id }, { $pull: { perfiles: id } });
 
         return await this.perfilRepository.eliminar(id);
+    }
+
+    async verificarPropiedad(perfil, colectivoId) {
+        const proyecto = !perfil.colectivo && perfil.proyectoId
+            ? await this.proyectoRepository.buscarPorId(idDeReferencia(perfil.proyectoId))
+            : null;
+
+        verificarPerfilPropio(perfil, colectivoId, proyecto);
     }
 
     async obtenerColaboradoresCompatibles(perfilId) {

@@ -1,5 +1,6 @@
 import { Colectivo } from "../Models/colectivo.js";
-import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppError.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../errors/AppError.js";
+import { idDeReferencia } from "../utils/propiedad.js";
 import { MENSAJES_UBICACION } from "../Dto/crearColectivoRequest.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import { OrigenBaja } from "../Models/origenBaja.js";
@@ -20,7 +21,7 @@ export class ColectivoService {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
-    async crear(request) {
+    async crear(request, usuarioCreadorId) {
         const tipoColectivo = await this.buscarTipoColectivo(request.tipoColectivo);
         const pais = request.pais ? await this.buscarPais(request.pais) : null;
         const provincia = request.provincia ? await this.buscarProvincia(request.provincia) : null;
@@ -33,6 +34,7 @@ export class ColectivoService {
             provincia,
             request.ciudad ?? null,
         );
+        colectivo.usuarioCreador = usuarioCreadorId;
 
         return await this.colectivoRepository.crear(colectivo);
     }
@@ -86,7 +88,7 @@ export class ColectivoService {
         });
     }
 
-    async desanotarColaborador(request) {
+    async desanotarColaborador(request, colectivoId) {
 
         const colaborador = await this.personaColaboradoraRepository.buscarPorId(request.personaColaboradoraId);
         if (!colaborador) throw new NotFoundError(`No existe colaborador con id '${request.personaColaboradoraId}'`);
@@ -96,6 +98,11 @@ export class ColectivoService {
 
         if (!postulacion.personaColaboradoraId || String(postulacion.personaColaboradoraId) !== String(request.personaColaboradoraId))
             throw new NotFoundError("No se encontró al colaborador en la postulación seleccionada")
+
+        const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
+        const perfilesPropios = (colectivo?.perfilesIds() ?? []).map(String);
+        if (!perfilesPropios.includes(idDeReferencia(postulacion.perfilId)))
+            throw new ForbiddenError("Solo podés dar de baja colaboradores de proyectos de tu propio colectivo")
 
         if (postulacion.estado !== EstadoPostulacion.ACEPTADA) 
             throw new ConflictError("Para dar de baja a un colaborador de un proyecto, el estado de su postulacion debe ser ACEPTADA")
