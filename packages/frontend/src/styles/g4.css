@@ -28,6 +28,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .g4-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 var(--space-2) 0 6px; box-sizing: border-box; border: 2px solid var(--trazo); border-radius: var(--radius-0); background: var(--surface-raised); color: var(--ink); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .g4-badge .g4-icon { width: 14px; height: 14px; stroke-width: 2.5; }
 .g4-badge-abierto { background: var(--amarillo); color: var(--on-amarillo); font-family: var(--font-display); font-weight: 900; font-size: 16px; line-height: 20px; padding: 2px var(--space-3) 2px var(--space-2); transform: rotate(-3deg); }
+.g4-badge-cupos-alcanzados, .g4-badge-cupos_alcanzados { background: var(--naranja, #ffaa00); color: var(--on-naranja, var(--on-amarillo)); font-family: var(--font-display); font-weight: 900; font-size: 16px; line-height: 20px; padding: 2px var(--space-3) 2px var(--space-2); transform: rotate(-3deg); }
 .g4-badge-pendiente { background: var(--amarillo); color: var(--on-amarillo); }
 .g4-badge-aceptada { background: var(--brand); color: var(--on-brand); }
 .g4-badge-rechazada { color: var(--danger); border-color: var(--danger); }

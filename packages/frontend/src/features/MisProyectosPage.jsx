@@ -157,6 +157,18 @@ export function MisProyectosPage() {
                 <div className="g4-mis-proyectos-grilla">
                     {lista.map((proyecto) => {
                         const cerrado = proyecto.estado === "CERRADO";
+                        const perfiles = proyecto.perfiles ?? [];
+                        const cuposAlcanzados =
+                            perfiles.length > 0 &&
+                            perfiles.every(
+                                (p) =>
+                                    p.limiteColaboraciones != null &&
+                                    (p.colaboracionesAceptadas ?? 0) >= p.limiteColaboraciones
+                            );
+                        const estadoBadge =
+                            proyecto.estado === "PUBLICADO" && cuposAlcanzados
+                                ? "CUPOS_ALCANZADOS"
+                                : proyecto.estado;
 
                         return (
                             <article
@@ -165,7 +177,7 @@ export function MisProyectosPage() {
                             >
                                 <div className="g4-mis-proyectos-tarjeta-cabecera">
                                     <h2>{proyecto.titulo}</h2>
-                                    <EstadoBadge estado={proyecto.estado} />
+                                    <EstadoBadge estado={estadoBadge} />
                                 </div>
 
                                 <p className="g4-mis-proyectos-descripcion">

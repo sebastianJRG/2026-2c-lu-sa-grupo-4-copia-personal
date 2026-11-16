@@ -123,6 +123,17 @@ export function DetalleProyectoPage() {
 
     const abierta = busquedaDisponible(proyecto);
     const perfiles = proyecto.perfiles ?? [];
+    const cuposAlcanzados =
+        perfiles.length > 0 &&
+        perfiles.every(
+            (p) =>
+                p.limiteColaboraciones != null &&
+                (p.colaboracionesAceptadas ?? 0) >= p.limiteColaboraciones
+        );
+    const estadoProyecto =
+        proyecto.estado === "PUBLICADO" && cuposAlcanzados
+            ? "CUPOS_ALCANZADOS"
+            : proyecto.estado;
     const postulacionPrevia = (misPostulaciones ?? []).find(
         (postulacion) =>
             postulacion.proyecto?.id === (proyecto.id ?? proyectoId) &&
@@ -182,7 +193,7 @@ export function DetalleProyectoPage() {
                     {proyecto.titulo}
                 </TituloPagina>
 
-                <EstadoBadge estado={proyecto.estado} />
+                <EstadoBadge estado={estadoProyecto} />
             </div>
 
             <section className="g4-detalle-seccion">

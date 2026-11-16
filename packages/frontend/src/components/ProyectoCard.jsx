@@ -13,6 +13,18 @@ function textoCupos({ ocupados, limite }) {
   return `${ocupados} de ${limite} cupos ocupados`;
 }
 
+function perfilAlcanzoCupo(perfil) {
+  if (perfil?.cupos) {
+    const { ocupados = 0, limite } = perfil.cupos;
+    return limite !== null && limite !== undefined && ocupados >= limite;
+  }
+  if (perfil?.limiteColaboraciones !== null && perfil?.limiteColaboraciones !== undefined) {
+    const ocupados = perfil.colaboracionesAceptadas ?? 0;
+    return ocupados >= perfil.limiteColaboraciones;
+  }
+  return false;
+}
+
 export function ProyectoCard({
   titulo,
   descripcion,
@@ -26,7 +38,16 @@ export function ProyectoCard({
   busquedaAbiertaHasta,
   href,
   accion,
+  cuposAlcanzados,
 }) {
+  const tieneCuposAlcanzados =
+    cuposAlcanzados ?? (perfiles.length > 0 && perfiles.every(perfilAlcanzoCupo));
+
+  const estadoBadge =
+    tieneCuposAlcanzados && estado !== "CERRADO"
+      ? "CUPOS_ALCANZADOS"
+      : estado;
+
   const partes = [];
   if (compromiso) partes.push(UNIDADES[compromiso.unidad] || compromiso.unidad);
   if (modalidad) partes.push(MODALIDADES[modalidad] || modalidad);
@@ -40,7 +61,7 @@ export function ProyectoCard({
           {colectivo}
           {ubicacion ? ` · ${ubicacion}` : null}
         </p>
-        {estado ? <EstadoBadge estado={estado} /> : null}
+        {estadoBadge ? <EstadoBadge estado={estadoBadge} /> : null}
       </div>
       <h3 className="g4-card-title">
         {href ? (

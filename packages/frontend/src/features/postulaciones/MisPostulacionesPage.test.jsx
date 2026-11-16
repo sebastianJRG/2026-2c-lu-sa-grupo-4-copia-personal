@@ -67,7 +67,7 @@ test("confirmar da de baja, actualiza la fila y avisa con un toast", async () =>
   userEvent.click(within(confirmacion).getByRole("button", { name: "Darme de baja" }));
 
   expect(await screen.findByText("Te diste de baja de API de turnos")).toBeInTheDocument();
-  expect(personaColaboradoraService.darseDeBaja).toHaveBeenCalledWith("per1", "2");
+  expect(personaColaboradoraService.darseDeBaja).toHaveBeenCalledWith("2");
   expect(within(fila("API de turnos")).getByText("Dada de baja")).toBeInTheDocument();
   expect(within(fila("API de turnos")).queryByRole("button", { name: "Darme de baja" })).not.toBeInTheDocument();
 });

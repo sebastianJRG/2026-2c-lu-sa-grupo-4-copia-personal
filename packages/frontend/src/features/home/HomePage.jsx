@@ -34,6 +34,13 @@ function aCard(proyecto, codigosPersona) {
       modalidadesColaboracion: perfil.modalidadesColaboracion ?? [],
       cupos: { ocupados: perfil.colaboracionesAceptadas ?? 0, limite: perfil.limiteColaboraciones ?? null },
     })),
+    cuposAlcanzados:
+      perfiles.length > 0 &&
+      perfiles.every(
+        (p) =>
+          p.limiteColaboraciones != null &&
+          (p.colaboracionesAceptadas ?? 0) >= p.limiteColaboraciones,
+      ),
     compatibilidad: codigosPersona ? coincidenciaDeProyecto(proyecto, codigosPersona) : undefined,
     compromiso: primero?.cantidadHoras ? { cantidad: primero.cantidadHoras, unidad: primero.unidadCompromiso } : undefined,
     modalidad: primero?.modalidadesColaboracion?.map(m => MODALIDADES[m] || m).join(" | "),

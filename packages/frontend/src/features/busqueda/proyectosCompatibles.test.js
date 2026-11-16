@@ -54,7 +54,7 @@ describe("aProyectoCardProps", () => {
       href: "/proyecto?id=p1",
       compatibilidad: { cumplidas: 2, requeridas: 2 },
       compromiso: { cantidad: 6, unidad: "HORAS_SEMANALES" },
-      modalidad: "GRATUITA",
+      modalidad: "gratuita",
       busquedaAbiertaHasta: "30/11/2026",
     });
     expect(props.perfiles[0].habilidades).toEqual([{ codigo: "REACT" }, { codigo: "JS" }, { codigo: "CSS", opcional: true }]);
