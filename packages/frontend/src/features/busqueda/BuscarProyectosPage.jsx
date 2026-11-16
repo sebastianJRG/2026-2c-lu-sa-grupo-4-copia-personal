@@ -21,7 +21,17 @@ function BuscarProyectos({ personaId }) {
   const [elegidas, setElegidas] = useState([]);
 
   const lista = useMemo(() => proyectos.data ?? [], [proyectos.data]);
-  const visibles = useMemo(() => filtrarPorHabilidades(lista, elegidas), [lista, elegidas]);
+
+  // Cuando se aplica un filtro de habilidad solo se muestran proyectos
+  // publicados con búsqueda abierta. Sin filtro, está bien que aparezcan
+  // también los cerrados.
+  const visibles = useMemo(() => {
+    let resultado = filtrarPorHabilidades(lista, elegidas);
+    if (elegidas.length) {
+      resultado = resultado.filter((p) => p.estado === "PUBLICADO" && p.busquedaAbierta);
+    }
+    return resultado;
+  }, [lista, elegidas]);
   // Solo se ofrecen como filtro las habilidades que pide algún proyecto de la lista.
   const opciones = useMemo(() => {
     const pedidas = new Set(lista.flatMap((p) => [...codigosDeProyecto(p)]));

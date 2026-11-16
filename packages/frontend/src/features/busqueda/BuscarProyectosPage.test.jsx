@@ -16,6 +16,7 @@ const proyecto = (id, titulo, requeridas) => ({
   titulo,
   descripcion: "desc",
   estado: "PUBLICADO",
+  busquedaAbierta: true,
   colectivo: { id: "c1", nombre: "Cooperativa La Huella" },
   perfilesCompatibles: [
     { id: `perf-${id}`, nombre: "Perfil", unidadCompromiso: "HORAS_SEMANALES", cantidadHoras: 4, modalidadesColaboracion: ["GRATUITA"], habilidadesRequeridas: requeridas.map(hab), habilidadesOpcionales: [] },

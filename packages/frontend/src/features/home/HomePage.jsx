@@ -102,6 +102,15 @@ function ListadoProyectos() {
       filtrados = filtrados.filter((p) => modalidadesDeProyecto(p).has(modalidadElegida));
     }
 
+    // Cuando se aplica algún filtro (búsqueda, habilidad o modalidad) solo
+    // se muestran proyectos publicados con búsqueda abierta. Un proyecto
+    // cerrado nunca aparece entre los filtrados. Sin filtros, está bien que
+    // se muestren también los cerrados.
+    const hayFiltro = busqueda || habilidadesElegidas.length || modalidadElegida;
+    if (hayFiltro) {
+      filtrados = filtrados.filter((p) => p.estado === "PUBLICADO" && p.busquedaAbierta);
+    }
+
     // Orden por defecto: más recientes primero (fechaAlta descendente).
     return [...filtrados].sort((a, b) => {
       const fa = new Date(a.fechaAlta ?? 0).getTime();
