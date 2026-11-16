@@ -48,7 +48,7 @@ describe ("Perfil", () => {
 
         perfil.agregarProyecto(proyecto);
 
-        expect(perfil.proyecto).toBe(proyecto);
+        expect(perfil.proyectoId).toBe(proyecto);
     });
 
     test("el perfil es compatible con ciertas habilidades", () => {

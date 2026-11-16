@@ -22,7 +22,8 @@ describe("ProyectoService", () => {
         };
 
         perfilRepository = {
-            buscarPorId: jest.fn()
+            buscarPorId: jest.fn(),
+            actualizar: jest.fn()
         };
 
         service = new ProyectoService(
