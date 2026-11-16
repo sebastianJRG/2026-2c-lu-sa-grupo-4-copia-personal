@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "entrega-*"
+  workflow_dispatch:
 
 # Un deploy a la vez. No cancelamos el que ya esta corriendo para no dejar
 # la VM a mitad de un docker compose up.
