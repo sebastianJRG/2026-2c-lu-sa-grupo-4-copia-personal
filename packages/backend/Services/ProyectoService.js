@@ -2,6 +2,7 @@ import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { Proyecto } from "../Models/proyecto.js";
 import { EstadoPostulacion } from "../Models/estadoPostulacion.js";
 import mongoose from "mongoose";
+import { verificarPerfilPropio, verificarProyectoPropio } from "../utils/propiedad.js";
 
 export class ProyectoService {
     constructor(proyectoRepository, colectivoRepository, perfilRepository, postulacionRepository) {
@@ -11,14 +12,16 @@ export class ProyectoService {
         this.postulacionRepository = postulacionRepository;
     }
 
-    async crear(request) {
-        const colectivo = await this.colectivoRepository.buscarPorId(request.colectivoId);
-        if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${request.colectivoId}`);
+    async crear(request, colectivoId) {
+        const colectivo = await this.colectivoRepository.buscarPorId(colectivoId);
+        if (!colectivo) throw new NotFoundError(`no existe el colectivo con id ${colectivoId}`);
 
         const perfiles = await Promise.all(
             request.perfiles.map(async id => {
                 const perfil = await this.perfilRepository.buscarPorId(id);
                 if (!perfil) throw new NotFoundError(`no existe el perfil con id ${id}`);
+                if (perfil.proyectoId) throw new BadRequestError(`el perfil con id ${id} ya está asociado a otro proyecto`);
+                verificarPerfilPropio(perfil, colectivoId);
                 return perfil;
             }),
         );
@@ -126,12 +129,14 @@ export class ProyectoService {
     }
 
 
-    async actualizar(id, request) {
+    async actualizar(id, request, colectivoId) {
         const proyecto = await this.proyectoRepository.buscarPorId(id);
 
         if (!proyecto) {
             throw new NotFoundError(`no existe el proyecto con id ${id}`);
         }
+
+        verificarProyectoPropio(proyecto, colectivoId);
 
         if (proyecto.estaCerrado()) {
             throw new BadRequestError(
@@ -170,12 +175,14 @@ export class ProyectoService {
         return await this.proyectoRepository.actualizar(proyecto);
     }
 
-    async cerrar(id) {
+    async cerrar(id, colectivoId) {
         const proyecto = await this.proyectoRepository.buscarPorId(id);
 
         if (!proyecto) {
             throw new NotFoundError(`no existe el proyecto con id: ${id}`);
         }
+
+        verificarProyectoPropio(proyecto, colectivoId);
 
         proyecto.cerrar();
 
@@ -183,12 +190,14 @@ export class ProyectoService {
     }
 
 
-    async agregarPerfil(idProyecto, idPerfil) {
+    async agregarPerfil(idProyecto, idPerfil, colectivoId) {
         const proyecto = await this.proyectoRepository.buscarPorId(idProyecto);
 
         if (!proyecto) {
             throw new NotFoundError("No existe el proyecto.");
         }
+
+        verificarProyectoPropio(proyecto, colectivoId);
 
         if (proyecto.estado === "CERRADO") {
             throw new BadRequestError(
@@ -222,6 +231,8 @@ export class ProyectoService {
             );
         }
 
+        verificarPerfilPropio(perfil, colectivoId);
+
         proyecto.perfiles.push(perfil._id);
 
         await this.proyectoRepository.actualizar(proyecto);
@@ -232,12 +243,14 @@ export class ProyectoService {
         return this.proyectoRepository.buscarPorId(idProyecto);
     }
 
-    async actualizarLimitePerfil(idProyecto, idPerfil, limite) {
+    async actualizarLimitePerfil(idProyecto, idPerfil, limite, colectivoId) {
         const proyecto = await this.proyectoRepository.buscarPorId(idProyecto);
 
         if (!proyecto) {
             throw new NotFoundError("No existe el proyecto.");
         }
+
+        verificarProyectoPropio(proyecto, colectivoId);
 
         if (proyecto.estado === "CERRADO") {
             throw new BadRequestError(

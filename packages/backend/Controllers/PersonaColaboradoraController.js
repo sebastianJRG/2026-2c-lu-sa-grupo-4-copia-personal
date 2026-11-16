@@ -17,7 +17,7 @@ export class PersonaColaboradoraController {
     crearPersonaColaboradora = async (req, res, next) => {
         try {
             const colaborador = new CrearPersonaColaboradoraRequest(req.body ?? {});
-            const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador);
+            const colaboradorCreado = await this.personaColaboradoraService.crear(colaborador, req.usuario.id);
 
             return res.status(201).json(aPersonaColaboradoraPropia(colaboradorCreado));
         } catch (error) {

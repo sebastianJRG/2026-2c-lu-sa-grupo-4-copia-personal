@@ -11,7 +11,7 @@ export class HitoController {
         try {
             const request = new CrearHitoRequest(req.body ?? {});
 
-            const hitoCreado = await this.hitoService.crear(request);
+            const hitoCreado = await this.hitoService.crear(request, req.usuario.perfilId);
 
             return res.status(201).json({
                 id: hitoCreado.id,
@@ -79,7 +79,8 @@ export class HitoController {
 
             const hito = await this.hitoService.actualizar(
                 req.params.id,
-                request
+                request,
+                req.usuario.perfilId
             );
 
             return res.status(200).json({
@@ -100,7 +101,7 @@ export class HitoController {
 
     eliminarHito = async (req, res, next) => {
         try {
-            await this.hitoService.eliminar(req.params.id);
+            await this.hitoService.eliminar(req.params.id, req.usuario.perfilId);
 
             return res.status(204).send();
 

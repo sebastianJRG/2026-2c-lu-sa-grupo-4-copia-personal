@@ -16,7 +16,7 @@ export class PersonaColaboradoraService {
         this.postulacionRepository = postulacionRepository;
     }
 
-    async crear(request) {
+    async crear(request, usuarioCreadorId) {
         const personaColaboradora = new PersonaColaboradora(
             request.nombreFantasia,
             request.nombre,
@@ -28,6 +28,7 @@ export class PersonaColaboradoraService {
             this.armarMediosContacto(request.mediosContacto),
             request.aceptaMensajeriaInterna
         );
+        personaColaboradora.usuarioCreador = usuarioCreadorId;
 
         return await this.personaColaboradoraRepository.crear(personaColaboradora);
     }

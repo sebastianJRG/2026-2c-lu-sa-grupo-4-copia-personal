@@ -12,7 +12,7 @@ export class PerfilController {
         try {
             perfil = new CrearPerfilRequest(req.body ?? {});
 
-            const perfilCreado = await this.perfilService.crear(perfil);
+            const perfilCreado = await this.perfilService.crear(perfil, req.usuario.perfilId);
 
             return res.status(201).json({
                 id: perfilCreado.id,
@@ -100,7 +100,7 @@ export class PerfilController {
         try {
             const request = new ActualizarPerfilRequest(req.body ?? {});
 
-            const perfil = await this.perfilService.actualizar(req.params.id, request);
+            const perfil = await this.perfilService.actualizar(req.params.id, request, req.usuario.perfilId);
 
             return res.status(201).json({
                 id: perfil.id,
@@ -128,7 +128,7 @@ export class PerfilController {
 
     eliminarPerfil = async (req, res, next) => {
         try {
-            await this.perfilService.eliminar(req.params.id);
+            await this.perfilService.eliminar(req.params.id, req.usuario.perfilId);
 
             return res.status(204).send();
         } catch (error) {

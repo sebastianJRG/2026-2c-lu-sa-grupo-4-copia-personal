@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { PerfilService } from "../../Services/PerfilService.js";
-import { NotFoundError } from "../../errors/AppError.js";
+import { ForbiddenError, NotFoundError } from "../../errors/AppError.js";
 import { PersonaColaboradora } from "../../Models/personaColaboradora.js";
 import { Perfil } from "../../Models/perfil.js";
 
@@ -88,9 +88,10 @@ describe("PerfilService", () => {
             habilidadRepository.buscarPorId.mockResolvedValueOnce(react).mockResolvedValueOnce(node);
             perfilRepository.crear.mockResolvedValue(perfil);
 
-            const resultado = await service.crear(perfil);
+            const resultado = await service.crear(perfil, "colectivo-a");
 
             expect(resultado).toEqual(perfil);
+            expect(perfilRepository.crear).toHaveBeenCalledWith(expect.objectContaining({ colectivo: "colectivo-a" }));
             expect(habilidadRepository.buscarPorId).toHaveBeenCalledWith("h1");
             expect(habilidadRepository.buscarPorId).toHaveBeenCalledWith("h2");
         });
@@ -132,7 +133,8 @@ describe("PerfilService", () => {
             cantidadHoras: 10,
             modalidadesColaboracion: [],
             habilidadesRequeridas: [],
-            habilidadesOpcionales: []
+            habilidadesOpcionales: [],
+            colectivo: "colectivo-a"
         };
 
         const updateRequest = {
@@ -148,7 +150,7 @@ describe("PerfilService", () => {
         perfilRepository.buscarPorId.mockResolvedValue({ ...perfilExistente });
         perfilRepository.actualizar.mockImplementation(p => Promise.resolve(p));
 
-        const resultado = await service.actualizar("p1", updateRequest);
+        const resultado = await service.actualizar("p1", updateRequest, "colectivo-a");
 
         expect(resultado.nombre).toBe("Desarrollador Full Stack");
         expect(resultado.habilidadesOpcionales).toEqual(["h2"]);
@@ -164,7 +166,8 @@ describe("PerfilService", () => {
             cantidadHoras: 15,
             modalidadesColaboracion: ["GRATUITA"],
             habilidadesRequeridas: ["h1"],
-            habilidadesOpcionales: ["h2"]
+            habilidadesOpcionales: ["h2"],
+            colectivo: "colectivo-a"
         };
 
         const updateRequestVacio = {};
@@ -172,7 +175,7 @@ describe("PerfilService", () => {
         perfilRepository.buscarPorId.mockResolvedValue({ ...perfilExistente });
         perfilRepository.actualizar.mockImplementation(p => Promise.resolve(p));
 
-        const resultado = await service.actualizar("p1", updateRequestVacio);
+        const resultado = await service.actualizar("p1", updateRequestVacio, "colectivo-a");
 
         expect(resultado.nombre).toBe("Nombre Original");
         expect(resultado.habilidadesOpcionales).toEqual(["h2"]);
@@ -188,13 +191,13 @@ describe("PerfilService", () => {
 
     describe("eliminar perfiles", () => {
         test("eliminar perfil", async () => {
-            const perfil = { id: "p1", habilidadesRequeridas: ["h1"], habilidadesOpcionales: [] };
+            const perfil = { id: "p1", habilidadesRequeridas: ["h1"], habilidadesOpcionales: [], colectivo: "colectivo-a" };
 
             perfilRepository.buscarPorId.mockResolvedValue(perfil);
             perfilRepository.eliminar.mockResolvedValue(perfil);
             proyectoRepository.modelo.updateMany.mockResolvedValue({ acknowledged: true, modifiedCount: 1 });
 
-            await expect(service.eliminar("p1")).resolves.toEqual(perfil);
+            await expect(service.eliminar("p1", "colectivo-a")).resolves.toEqual(perfil);
 
             expect(perfilRepository.buscarPorId).toHaveBeenCalledWith("p1");
             expect(proyectoRepository.modelo.updateMany).toHaveBeenCalledWith(
@@ -208,6 +211,41 @@ describe("PerfilService", () => {
             perfilRepository.buscarPorId.mockResolvedValue(null);
 
             await expect(service.eliminar("p1")).rejects.toThrow(NotFoundError);
+        });
+    });
+
+    describe("perfiles de otro colectivo", () => {
+        test("no permite editar un perfil suelto de otro colectivo", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", colectivo: "colectivo-a", proyectoId: null });
+
+            await expect(service.actualizar("p1", { nombre: "Otro" }, "colectivo-b")).rejects.toThrow(ForbiddenError);
+            expect(perfilRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("no permite eliminar un perfil de otro colectivo", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", colectivo: "colectivo-a", proyectoId: null });
+
+            await expect(service.eliminar("p1", "colectivo-b")).rejects.toThrow(ForbiddenError);
+            expect(proyectoRepository.modelo.updateMany).not.toHaveBeenCalled();
+            expect(perfilRepository.eliminar).not.toHaveBeenCalled();
+        });
+
+        test("en un perfil viejo sin colectivo toma el dueño de su proyecto", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: "proyecto-1" });
+            proyectoRepository.buscarPorId.mockResolvedValue({ id: "proyecto-1", colectivo: { id: "colectivo-a" } });
+            perfilRepository.actualizar.mockImplementation(p => Promise.resolve(p));
+
+            await expect(service.actualizar("p1", { nombre: "Otro" }, "colectivo-b")).rejects.toThrow(ForbiddenError);
+
+            const resultado = await service.actualizar("p1", { nombre: "Nuevo" }, "colectivo-a");
+            expect(resultado.nombre).toBe("Nuevo");
+            expect(proyectoRepository.buscarPorId).toHaveBeenCalledWith("proyecto-1");
+        });
+
+        test("no permite editar un perfil viejo sin colectivo ni proyecto", async () => {
+            perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", proyectoId: null });
+
+            await expect(service.actualizar("p1", { nombre: "Otro" }, "colectivo-a")).rejects.toThrow(ForbiddenError);
         });
     });
 });

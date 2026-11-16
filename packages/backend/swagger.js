@@ -150,7 +150,7 @@ const options = {
         },
         CrearProyectoRequest: {
           type: 'object',
-          required: ['titulo', 'unidadCompromiso', 'cantidadHoras', 'modalidadesColaboracion', 'colectivoId'],
+          required: ['titulo', 'unidadCompromiso', 'cantidadHoras', 'modalidadesColaboracion'],
           properties: {
             titulo: { type: 'string', example: 'Sitio web institucional' },
             descripcion: { type: 'string', example: 'Desarrollo del sitio web del colectivo' },
@@ -179,7 +179,7 @@ const options = {
               nullable: true,
               description: 'Debe ser posterior a fechaAlta',
             },
-            colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678' },
+            colectivoId: { type: 'string', example: '665f1c2e8b3a4d0012345678', deprecated: true, description: 'Se ignora: el colectivo se toma del token' },
             habilidadesRequeridasIds: {
               type: 'array',
               items: { type: 'string' },

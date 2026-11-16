@@ -10,7 +10,7 @@ const proyectoSchema = z
             .date("fechaAlta debe ser en formato aaaa-mm-dd")
             .default(() => new Date().toISOString().split("T")[0]),
         fechaCierre: z.iso.date().optional(),
-        colectivoId: campoTextoRequerido("colectivoId"),
+        colectivoId: z.string().optional(),
         perfiles: validarArray(campoTextoRequerido("perfiles"), "perfiles").min(
             1,
             "perfiles debe tener por lo menos un elemento",
