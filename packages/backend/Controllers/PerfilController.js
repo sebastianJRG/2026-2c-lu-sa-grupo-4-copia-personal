@@ -60,6 +60,8 @@ export class PerfilController {
                     codigo: habilidad.codigo,
                 })),
                 limiteColaboraciones: perfil.limiteColaboraciones,
+                proyectoId: perfil.proyectoId ?? null,
+                colectivo: perfil.colectivo ?? null,
             }));
 
             return res.status(200).json({ data });
