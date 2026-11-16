@@ -23,6 +23,15 @@ beforeEach(() => {
 });
 
 describe("postulacionService", () => {
+  test("crea una postulación sin enviar personaColaboradoraId (viene del JWT)", async () => {
+    await postulacionService.crear({ perfilId: "p1", esAnonima: false });
+    expect(apiCliente.post).toHaveBeenCalledWith("/postulacion", { perfilId: "p1", esAnonima: false });
+    expect(apiCliente.post).not.toHaveBeenCalledWith(
+      "/postulacion",
+      expect.objectContaining({ personaColaboradoraId: expect.anything() })
+    );
+  });
+
   test("lista las postulaciones de una persona filtrando por query param", async () => {
     await expect(postulacionService.listarDePersona("p1")).resolves.toBe("get");
     expect(apiCliente.get).toHaveBeenCalledWith("/postulacion", { params: { personaColaboradoraId: "p1" } });
@@ -96,10 +105,10 @@ describe("bajas (endpoints de E3_Desanotar)", () => {
 
   test("la persona se da de baja y se devuelve solo lo que cambió", async () => {
     apiCliente.patch.mockImplementation(() => respuesta(undefined).then(() => ({ data: { resultado } })));
-    await expect(personaColaboradoraService.darseDeBaja("p1", "post1")).resolves.toEqual({
+    await expect(personaColaboradoraService.darseDeBaja("post1")).resolves.toEqual({
       estado: "BAJA", fechaBaja: "2026-11-14T00:00:00Z", origenBaja: "COLECTIVO",
     });
-    expect(apiCliente.patch).toHaveBeenCalledWith("/persona-colaboradora/baja-postulacion", { personaColaboradoraId: "p1", postulacionId: "post1" });
+    expect(apiCliente.patch).toHaveBeenCalledWith("/persona-colaboradora/baja-postulacion", { postulacionId: "post1" });
   });
 
   test("el colectivo desasocia a una persona", async () => {

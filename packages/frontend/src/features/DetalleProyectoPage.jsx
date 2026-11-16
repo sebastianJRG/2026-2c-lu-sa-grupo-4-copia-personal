@@ -371,7 +371,6 @@ export function DetalleProyectoPage() {
             {perfilSeleccionado && (
                 <ModalPostulacion
                     perfil={perfilSeleccionado}
-                    personaColaboradoraId={personaColaboradoraId}
                     onCerrar={() => setPerfilSeleccionado(null)}
                     onExito={() => {
                         recargarMisPostulaciones();

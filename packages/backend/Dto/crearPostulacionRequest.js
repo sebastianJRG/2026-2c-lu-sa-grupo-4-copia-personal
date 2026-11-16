@@ -4,7 +4,6 @@ import { campoBooleanoRequerido, campoTextoRequerido } from "../validadoresZod/z
 
 const postulacionSchema = z.object({
     esAnonima: campoBooleanoRequerido("esAnonima"),
-    personaColaboradoraId: campoTextoRequerido("personaColaboradoraId"),
     perfilId: campoTextoRequerido("perfilId")
 }).strict()
 

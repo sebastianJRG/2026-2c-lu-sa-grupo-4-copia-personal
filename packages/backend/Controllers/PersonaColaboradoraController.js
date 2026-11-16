@@ -1,7 +1,7 @@
 import { CrearPersonaColaboradoraRequest } from "../Dto/crearPersonaColaboradoraRequest.js";
 import { ActualizarPersonaColaboradoraRequest } from "../Dto/actualizarPersonaColaboradoraRequest.js";
 import { aPersonaColaboradoraPropia, aPersonaColaboradoraPublica } from "../Dto/personaColaboradoraResponse.js";
-import { AppError } from "../errors/AppError.js";
+import { AppError, ForbiddenError } from "../errors/AppError.js";
 import { BajaPostulacionRequest } from "../Dto/bajaPostulacionRequest.js";
 
 function aHabilidadResumen(habilidad) {
@@ -107,7 +107,16 @@ export class PersonaColaboradoraController {
 
     desanotarPostulacion = async (req, res, next) => {
         try {
-            const bajaPostulacionRequest = new BajaPostulacionRequest(req.body ?? {})
+            if (!req.usuario || !req.usuario.perfilId) {
+                return next(new ForbiddenError("No se pudo identificar a la persona colaboradora autenticada"));
+            }
+
+            const bajaPostulacionRequest = new BajaPostulacionRequest(req.body ?? {});
+
+            // La persona colaboradora se infiere del JWT, nunca del body.
+            // Esto evita que un usuario autenticado cancele postulaciones ajenas.
+            bajaPostulacionRequest.personaColaboradoraId = req.usuario.perfilId;
+
             const resultado = await this.personaColaboradoraService.desanotarPostulacion(bajaPostulacionRequest);
 
             res.status(200).json({resultado});

@@ -3,7 +3,6 @@ import { campoTextoRequerido } from "../validadoresZod/zodHelpers.js";
 import { z } from "zod";
 
 const bajaPostulacionSchema = z.object({
-    personaColaboradoraId: campoTextoRequerido("personaColaboradoraId"),
     postulacionId: campoTextoRequerido("postulacionId"),
 }).strict()
 

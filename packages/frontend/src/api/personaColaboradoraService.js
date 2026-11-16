@@ -9,8 +9,9 @@ const real = {
     obtenerDatos(apiCliente.get(`/persona-colaboradora/${encodeURIComponent(id)}/contacto`, { params: { colectivoId } })),
   proyectosCompatibles: (id) =>
     obtenerDatos(apiCliente.get(`/persona-colaboradora/${encodeURIComponent(id)}/proyectos-compatibles`)),
-  darseDeBaja: async (personaColaboradoraId, postulacionId) =>
-    cambiosDeBaja(await obtenerDatos(apiCliente.patch("/persona-colaboradora/baja-postulacion", { personaColaboradoraId, postulacionId }))),
+  // personaColaboradoraId se infiere del JWT en el backend; no se envía en el body.
+  darseDeBaja: async (postulacionId) =>
+    cambiosDeBaja(await obtenerDatos(apiCliente.patch("/persona-colaboradora/baja-postulacion", { postulacionId }))),
 };
 
 // El mock solo reemplaza lo que simula (la edición del perfil); el resto va al back real.

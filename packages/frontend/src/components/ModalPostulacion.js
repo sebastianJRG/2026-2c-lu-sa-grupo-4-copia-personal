@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { postulacionService } from "../api/postulacionService";
 
 export function ModalPostulacion({
                                      perfil,
-                                     personaColaboradoraId,
-                                     onCerrar,
+                                                                          onCerrar,
                                      onExito,
                                  }) {
     const [esAnonima, setEsAnonima] = useState(false);
@@ -31,21 +30,20 @@ export function ModalPostulacion({
     async function enviar(evento) {
         evento.preventDefault();
 
-        if (enviando || !personaColaboradoraId) return;
+        if (enviando) return;
 
         setEnviando(true);
         setError("");
 
         try {
             await postulacionService.crear({
-                personaColaboradoraId,
                 perfilId: perfil.id,
                 esAnonima,
             });
 
             onExito();
         } catch (err) {
-            setError(err.message || "No se pudo enviar la postulación.");
+            setError(err.message || "No se pudo enviar la postulaciÃ³n.");
         } finally {
             setEnviando(false);
         }
@@ -72,7 +70,7 @@ export function ModalPostulacion({
                 </p>
 
                 <p>
-                    El colectivo deberá revisar tu postulación antes de
+                    El colectivo deberÃ¡ revisar tu postulaciÃ³n antes de
                     aceptarla. Enviarla no garantiza que obtengas el cupo.
                 </p>
 
@@ -88,10 +86,10 @@ export function ModalPostulacion({
                         />
 
                         <span className="g4-check-texto">
-              <strong>Postularme de forma anónima</strong>
+              <strong>Postularme de forma anÃ³nima</strong>
               <span>
-                Si se acepta tu postulación, tu identidad no se
-                mostrará públicamente en el proyecto.
+                Si se acepta tu postulaciÃ³n, tu identidad no se
+                mostrarÃ¡ pÃºblicamente en el proyecto.
               </span>
             </span>
                     </label>
@@ -114,10 +112,10 @@ export function ModalPostulacion({
 
                         <button
                             type="submit"
-                            disabled={enviando || !personaColaboradoraId}
+                            disabled={enviando}
                             className="g4-modal-confirmar"
                         >
-                            {enviando ? "Enviando..." : "Enviar postulación"}
+                            {enviando ? "Enviando..." : "Enviar postulaciÃ³n"}
                         </button>
                     </div>
                 </form>
@@ -125,3 +123,4 @@ export function ModalPostulacion({
         </div>
     );
 }
+

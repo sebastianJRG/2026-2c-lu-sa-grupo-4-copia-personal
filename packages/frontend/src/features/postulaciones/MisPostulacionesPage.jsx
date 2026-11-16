@@ -26,7 +26,7 @@ function MisPostulaciones({ personaId }) {
   const darDeBaja = (p) =>
     accion.ejecutar(
       p.id,
-      () => personaColaboradoraService.darseDeBaja(personaId, p.id),
+      () => personaColaboradoraService.darseDeBaja(p.id),
       `Te diste de baja de ${p.proyecto?.titulo ?? "la postulación"}`,
     );
 

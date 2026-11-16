@@ -1,6 +1,7 @@
 import { ActualizarPostulacionRequest } from "../Dto/actualizarPostulacionRequest.js";
 import { CrearPostulacionRequest } from "../Dto/crearPostulacionRequest.js";
 import { aPostulacionDetalleResponse } from "../Dto/postulacionDetalleResponse.js";
+import { ForbiddenError } from "../errors/AppError.js";
 
 export class PostulacionController {
     constructor(postulacionService) {
@@ -10,7 +11,15 @@ export class PostulacionController {
     crearPostulacion = async (req, res, next) => {
         let postulacion;
         try {
+            if (!req.usuario || !req.usuario.perfilId) {
+                return next(new ForbiddenError("No se pudo identificar a la persona colaboradora autenticada"));
+            }
+
             postulacion = new CrearPostulacionRequest(req.body ?? {});
+
+            // La persona colaboradora se infiere del JWT, nunca del body.
+            // Esto evita que un usuario autenticado postule en nombre de otro.
+            postulacion.personaColaboradoraId = req.usuario.perfilId;
 
             const postulacionCreada = await this.postulacionService.crear(postulacion);
 
