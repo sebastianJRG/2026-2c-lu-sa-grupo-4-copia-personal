@@ -155,7 +155,8 @@ export function PerfilesProyecto({ proyectoId }) {
     const perfilesParaAgregar = disponibles.filter(
         (perfil) =>
             !idsActuales.has(perfil.id) &&
-            !perfil.proyectoId
+            !perfil.proyectoId &&
+            perfil.colectivo === proyecto?.colectivo?.id
     );
 
     return (

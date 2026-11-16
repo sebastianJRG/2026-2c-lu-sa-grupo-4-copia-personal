@@ -281,7 +281,7 @@ export function FormularioProyectoPage({ modo = "crear" }) {
 
     const perfilesDisponibles = [
         ...(data?.perfiles ?? []).filter(
-            (perfil) => !perfil.proyectoId
+            (perfil) => !perfil.proyectoId && perfil.colectivo === colectivoId
         ),
         ...perfilesNuevos.filter(
             (nuevo) =>
