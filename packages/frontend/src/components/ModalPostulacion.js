@@ -43,7 +43,7 @@ export function ModalPostulacion({
 
             onExito();
         } catch (err) {
-            setError(err.message || "No se pudo enviar la postulaciÃ³n.");
+            setError(err.message || "No se pudo enviar la postulación.");
         } finally {
             setEnviando(false);
         }
@@ -70,7 +70,7 @@ export function ModalPostulacion({
                 </p>
 
                 <p>
-                    El colectivo deberÃ¡ revisar tu postulaciÃ³n antes de
+                    El colectivo deberá revisar tu postulación antes de
                     aceptarla. Enviarla no garantiza que obtengas el cupo.
                 </p>
 
@@ -86,10 +86,10 @@ export function ModalPostulacion({
                         />
 
                         <span className="g4-check-texto">
-              <strong>Postularme de forma anÃ³nima</strong>
+              <strong>Postularme de forma anónima</strong>
               <span>
-                Si se acepta tu postulaciÃ³n, tu identidad no se
-                mostrarÃ¡ pÃºblicamente en el proyecto.
+                Si se acepta tu postulación, tu identidad no se
+                mostrará públicamente en el proyecto.
               </span>
             </span>
                     </label>
@@ -115,7 +115,7 @@ export function ModalPostulacion({
                             disabled={enviando}
                             className="g4-modal-confirmar"
                         >
-                            {enviando ? "Enviando..." : "Enviar postulaciÃ³n"}
+                            {enviando ? "Enviando..." : "Enviar postulación"}
                         </button>
                     </div>
                 </form>
