@@ -109,6 +109,9 @@ export class PostulacionService {
 
         verificarProyectoPropio(proyecto, colectivoId);
 
+        if (postulacion.estado !== EstadoPostulacion.PENDIENTE) {
+            throw new ConflictError("Sólo se puede aceptar o rechazar una postulación en estado PENDIENTE");
+        }
         if (postulacion.estado == EstadoPostulacion.ACEPTADA && estado == EstadoPostulacion.ACEPTADA)
             throw new ConflictError("El estado de la postulacion ya es ACEPTADA")
 
