@@ -147,13 +147,17 @@ describe("PerfilService", () => {
             habilidadesOpcionales: ["h2"] 
         };
 
+        const h1 = { id: "h1", codigo: "REACT" };
+        const h2 = { id: "h2", codigo: "NODE" };
+        habilidadRepository.buscarPorId.mockImplementation(async id => ({ h1, h2 })[id] ?? null);
         perfilRepository.buscarPorId.mockResolvedValue({ ...perfilExistente });
         perfilRepository.actualizar.mockImplementation(p => Promise.resolve(p));
 
         const resultado = await service.actualizar("p1", updateRequest, "colectivo-a");
 
         expect(resultado.nombre).toBe("Desarrollador Full Stack");
-        expect(resultado.habilidadesOpcionales).toEqual(["h2"]);
+        expect(resultado.habilidadesRequeridas).toEqual([h1]);
+        expect(resultado.habilidadesOpcionales).toEqual([h2]);
         expect(perfilRepository.actualizar).toHaveBeenCalled();
     });
 
@@ -180,6 +184,15 @@ describe("PerfilService", () => {
         expect(resultado.nombre).toBe("Nombre Original");
         expect(resultado.habilidadesOpcionales).toEqual(["h2"]);
         expect(perfilRepository.actualizar).toHaveBeenCalledWith(perfilExistente);
+    });
+
+    test("actualizar perfil con una habilidad que no existe falla sin guardar", async () => {
+        perfilRepository.buscarPorId.mockResolvedValue({ id: "p1", colectivo: "colectivo-a" });
+        habilidadRepository.buscarPorId.mockResolvedValue(null);
+
+        await expect(service.actualizar("p1", { habilidadesRequeridas: ["000000000000000000000000"] }, "colectivo-a"))
+            .rejects.toThrow(NotFoundError);
+        expect(perfilRepository.actualizar).not.toHaveBeenCalled();
     });
 
     test("actualizar perfil inexistente", async () => {

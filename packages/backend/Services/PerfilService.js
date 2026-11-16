@@ -10,22 +10,19 @@ export class PerfilService {
         this.personaColaboradoraRepository = personaColaboradoraRepository;
     }
 
-    async crear(request, colectivoId) {
-        const habilidadesRequeridas = await Promise.all(
-            request.habilidadesRequeridas.map(async id => {
+    async resolverHabilidades(ids) {
+        return await Promise.all(
+            ids.map(async id => {
                 const habilidad = await this.habilidadRepository.buscarPorId(id);
                 if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
                 return habilidad;
             }),
         );
+    }
 
-        const habilidadesOpcionales = await Promise.all(
-            request.habilidadesOpcionales.map(async id => {
-                const habilidad = await this.habilidadRepository.buscarPorId(id);
-                if (!habilidad) throw new NotFoundError(`no existe la habilidad con id ${id}`);
-                return habilidad;
-            }),
-        );
+    async crear(request, colectivoId) {
+        const habilidadesRequeridas = await this.resolverHabilidades(request.habilidadesRequeridas);
+        const habilidadesOpcionales = await this.resolverHabilidades(request.habilidadesOpcionales);
 
         const perfil = new Perfil(
             request.nombre,
@@ -86,11 +83,11 @@ export class PerfilService {
         }
 
         if (request.habilidadesRequeridas !== undefined) {
-            perfil.habilidadesRequeridas = request.habilidadesRequeridas;
+            perfil.habilidadesRequeridas = await this.resolverHabilidades(request.habilidadesRequeridas);
         }
 
         if (request.habilidadesOpcionales !== undefined) {
-            perfil.habilidadesOpcionales = request.habilidadesOpcionales;
+            perfil.habilidadesOpcionales = await this.resolverHabilidades(request.habilidadesOpcionales);
         }
 
         return await this.perfilRepository.actualizar(perfil);

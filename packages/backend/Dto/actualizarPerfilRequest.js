@@ -20,15 +20,11 @@ const actualizarPerfilSchema = z.object({
         "modalidadesColaboracion"
     ).optional(),
 
-    habilidadesRequeridas: validarArray(
-        z.number("habilidadesRequeridas debe ser un array de ids numericos"),
-        "habilidadesRequeridas"
-    ).optional(),
+    habilidadesRequeridas: validarArray(campoTextoRequerido("habilidadesRequeridas"), "habilidadesRequeridas")
+        .min(1, "habilidadesRequeridas debe tener por lo menos un elemento")
+        .optional(),
 
-    habilidadesOpcionales: validarArray(
-        z.number("habilidadesOpcionales debe ser un array de ids numericos"),
-        "habilidadesOpcionales"
-    ).optional()
+    habilidadesOpcionales: validarArray(campoTextoRequerido("habilidadesOpcionales"), "habilidadesOpcionales").optional()
 })
     .strict()
     .refine(
