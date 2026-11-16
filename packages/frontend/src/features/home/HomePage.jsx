@@ -36,7 +36,7 @@ function aCard(proyecto, codigosPersona) {
     })),
     compatibilidad: codigosPersona ? coincidenciaDeProyecto(proyecto, codigosPersona) : undefined,
     compromiso: primero?.cantidadHoras ? { cantidad: primero.cantidadHoras, unidad: primero.unidadCompromiso } : undefined,
-    modalidad: primero?.modalidadesColaboracion?.[0],
+    modalidad: primero?.modalidadesColaboracion?.map(m => MODALIDADES[m] || m).join(" | "),
     busquedaAbiertaHasta: proyecto.busquedaAbierta ? formatearFecha(proyecto.busquedaAbiertaHasta) : undefined,
     href: `/proyecto?id=${proyecto.id}`,
   };

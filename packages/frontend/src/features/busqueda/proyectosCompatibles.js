@@ -1,4 +1,4 @@
-import { formatearFecha, formatearUbicacion } from "../../utils/formato";
+import { formatearFecha, formatearUbicacion, MODALIDADES } from "../../utils/formato";
 
 /** Habilidades de un perfil para ProyectoCard: requeridas y opcionales marcadas. */
 function habilidadesDePerfil(perfil) {
@@ -42,7 +42,7 @@ export function aProyectoCardProps(proyecto) {
     perfiles: perfiles.map((perfil) => ({ id: perfil.id, nombre: perfil.nombre, habilidades: habilidadesDePerfil(perfil) })),
     compatibilidad: requeridas ? { cumplidas: requeridas, requeridas } : undefined,
     compromiso: principal ? { cantidad: principal.cantidadHoras, unidad: principal.unidadCompromiso } : undefined,
-    modalidad: principal?.modalidadesColaboracion?.[0],
+    modalidad: principal?.modalidadesColaboracion?.map(m => MODALIDADES[m] || m).join(" | "),
     busquedaAbiertaHasta: formatearFecha(proyecto.busquedaAbiertaHasta),
   };
 }
